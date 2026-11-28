@@ -409,7 +409,11 @@ PanelWindow {
         id: gpuCheck
         command: ["sh", "-c", "nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | head -n1"]
         stdout: StdioCollector {
-            onTextChanged: root.gpuTemp = (text.trim() || "00") + "°C"
+            onTextChanged: {
+                // Newer drivers print "41.00"; show whole degrees like the CPU
+                const t = parseFloat(text);
+                root.gpuTemp = (isNaN(t) ? "00" : Math.round(t)) + "°C";
+            }
         }
     }
     Process {
