@@ -203,6 +203,16 @@ FocusScope {
                      : rowMouse.containsMouse ? root.theme.surfaceAlt : "transparent"
                 Behavior on color { ColorAnimation { duration: 100 } }
 
+                // Thin accent strip marks the selected row
+                Rectangle {
+                    visible: current
+                    width: 3
+                    height: parent.height - 18
+                    radius: 2
+                    anchors { left: parent.left; leftMargin: 3; verticalCenter: parent.verticalCenter }
+                    color: root.theme.accent
+                }
+
                 RowLayout {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                     spacing: 12
@@ -217,7 +227,7 @@ FocusScope {
                         Text {
                             Layout.fillWidth: true
                             text: modelData.name
-                            color: current ? root.theme.accent : root.theme.fg
+                            color: root.theme.fg   // accent can be a mid-grey (Graphite, Solitude): too faint on the highlight
                             elide: Text.ElideRight
                             font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
                         }
