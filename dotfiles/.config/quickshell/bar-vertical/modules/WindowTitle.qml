@@ -16,19 +16,32 @@ Item {
     // Material Symbols icon for common apps; a generic window otherwise
     readonly property string icon: {
         const a = appId, t = title.toLowerCase();
-        if (a.includes("kitty") || a.includes("terminal")) return "terminal";
-        if (a.includes("firefox") || a.includes("zen") || a.includes("brave") || a.includes("chrom")) return "language";
-        if (a.includes("codium") || a.includes("code")) return "code";
-        if (a.includes("spotify")) return "music_note";
-        if (a.includes("nautilus") || a.includes("files")) return "folder";
-        if (a.includes("vesktop") || a.includes("discord")) return "forum";
-        if (a.includes("thunderbird") || a.includes("betterbird")) return "mail";
-        if (a.includes("steam")) return "sports_esports";
-        if (a.includes("qbittorrent")) return "download";
-        if (a.includes("libreoffice")) return "description";
-        if (a.includes("imv") || a.includes("image")) return "image";
-        if (a.includes("vlc") || a.includes("mpv")) return "movie";
-        if (t.includes("whatsapp") || a.includes("zapzap")) return "chat";
+        if (a.includes("kitty") || a.includes("terminal"))
+            return "terminal";
+        if (a.includes("firefox") || a.includes("zen") || a.includes("brave") || a.includes("chrom"))
+            return "󰈹";
+        if (a.includes("codium") || a.includes("code"))
+            return "";
+        if (a.includes("spotify"))
+            return "󰓇";
+        if (a.includes("nautilus") || a.includes("files"))
+            return "folder";
+        if (a.includes("vesktop") || a.includes("discord"))
+            return "󰙯";
+        if (a.includes("thunderbird") || a.includes("betterbird"))
+            return "mail";
+        if (a.includes("steam"))
+            return "sports_esports";
+        if (a.includes("qbittorrent"))
+            return "download";
+        if (a.includes("libreoffice"))
+            return "description";
+        if (a.includes("imv") || a.includes("image"))
+            return "image";
+        if (a.includes("vlc") || a.includes("mpv"))
+            return "movie";
+        if (t.includes("whatsapp") || a.includes("zapzap"))
+            return "󰖣";
         return "web_asset";
     }
 
@@ -45,7 +58,10 @@ Item {
         Text {
             text: root.icon
             color: root.theme.accent
-            font { family: "Material Symbols Outlined"; pixelSize: 17 }
+            font {
+                family: "Material Symbols Outlined"
+                pixelSize: 17
+            }
         }
         VerticalText {
             theme: root.theme
