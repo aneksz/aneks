@@ -1,6 +1,6 @@
 // modules/MediaCell.qml
 // Music icon, a small vertical Cava visualiser while audio plays, and the
-// song title turned on its side.
+// "Artist - Track" turned on its side.
 // Click: play/pause · scroll: next/previous · right-click: open the details.
 import QtQuick
 
@@ -108,7 +108,8 @@ Item {
         VerticalText {
             anchors.horizontalCenter: parent.horizontalCenter
             theme: root.theme
-            text: root.media ? root.media.title : ""
+            // "Artist - Track", like bar2; just the track when there is no artist
+            text: !root.media ? "" : root.media.artist !== "" ? root.media.artist + " - " + root.media.title : root.media.title
             color: root.media && root.media.playing ? root.theme.fg : root.theme.fg1
             maxLength: root.titleLength
         }
