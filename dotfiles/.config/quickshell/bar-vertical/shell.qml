@@ -24,6 +24,8 @@ ShellRoot {
     Services.Toggles { id: toggles }
 
     Bar {
+        id: bar
+        morph: cardWindow.morph
         theme: root.theme
         stats: stats
         network: network
@@ -31,6 +33,19 @@ ShellRoot {
         weather: weather
         notifications: notifications
         toggles: toggles
+    }
+
+    // Cards and the control centre grow out of the bar in this window
+    CardWindow {
+        id: cardWindow
+        theme: root.theme
+        stats: stats
+        network: network
+        media: media
+        weather: weather
+        notifications: notifications
+        toggles: toggles
+        barRect: bar.background
     }
 
     // ── Notifications → toasts ──────────────────────────────────

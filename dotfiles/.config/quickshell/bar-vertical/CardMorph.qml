@@ -124,7 +124,9 @@ Item {
     function measure() {
         if (!target)
             return;
-        targetTop = target.mapToItem(root, 0, 0).y;
+        // The icon sits in the bar's window and this in CardWindow; both
+        // start at the screen's top-left, so window coordinates line up
+        targetTop = target.mapToItem(null, 0, 0).y;
         targetBottom = targetTop + target.height;
         growUp = (targetTop + targetBottom) / 2 > (minY + maxY) / 2;
     }

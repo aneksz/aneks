@@ -1,7 +1,9 @@
 // Bar.qml
 // The floating vertical bar. Top: launcher, workspaces, clock.
 // Middle: media. Bottom: system stats, tray, status icons.
-// Hovering or clicking an icon grows its card out of the bar (CardMorph.qml).
+// Hovering or clicking an icon grows its card out of the bar. The cards live
+// in their own window (windows/CardWindow.qml) so this one never changes size:
+// resizing it made Hyprland re-lay out every window, which shook the bar.
 //
 // Mouse on bar icons: hover = peek at the card, click = pin it open,
 // middle-click = quick action (mute, play/pause, Bluetooth on/off),
@@ -25,31 +27,17 @@ PanelWindow {
     property var weather                 // services/Weather.qml
     property var notifications           // services/Notifications.qml
     property var toggles                 // services/Toggles.qml
+    property var morph                   // CardMorph inside windows/CardWindow.qml
+    readonly property Item background: bg
 
     readonly property int gap: 8         // distance from the screen edges
     readonly property int barWidth: 46
 
     WlrLayershell.namespace: "bar-vertical"
-    // While a card is pinned the window covers the screen, so a click anywhere
-    // else closes it; otherwise it's just wide enough for a card to grow into.
-    anchors { top: true; left: true; bottom: true; right: morph.pinned }
-    implicitWidth: barWidth + gap + 560
+    anchors { top: true; left: true; bottom: true }
+    implicitWidth: barWidth + gap
     exclusiveZone: barWidth + gap / 2
     color: "transparent"
-    WlrLayershell.keyboardFocus: morph.pinned ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-    // Only the bar and the card take the mouse; the rest passes through
-    mask: Region {
-        item: morph.pinned ? clickAway : bg
-        Region { item: morph.region }
-    }
-
-    MouseArea {
-        id: clickAway
-        anchors.fill: parent
-        enabled: morph.pinned
-        onClicked: morph.close()
-    }
 
     // ── Audio / Bluetooth state ─────────────────────────────────
     readonly property var sink: Pipewire.defaultAudioSink
@@ -115,7 +103,7 @@ PanelWindow {
             Clock {
                 id: clockCell
                 theme: bar.theme
-                active: morph.kind === "calendar"
+                active: morph?.kind === "calendar"
                 onHoveredChanged: bar.peek(clockCell, "calendar")
                 onClicked: morph.toggle("calendar", clockCell)
             }
@@ -134,7 +122,7 @@ PanelWindow {
             titleLength: Math.max(0, Math.min(170, middle.height - 60))
             theme: bar.theme
             media: bar.media
-            active: morph.kind === "media"
+            active: morph?.kind === "media"
             onHoveredChanged: bar.peek(mediaCell, "media")
             onClicked: morph.toggle("media", mediaCell)
             onMiddleClicked: bar.media.toggle()
@@ -157,7 +145,7 @@ PanelWindow {
                     icon: "memory"
                     value: bar.stats.cpu === null ? "--" : bar.stats.cpu + "%"
                     tone: bar.stats.cpu >= 85 ? bar.theme.error : bar.theme.fg1
-                    active: morph.kind === "system" && morph.target === cpuCell
+                    active: morph?.kind === "system" && morph.target === cpuCell
                     onHoveredChanged: bar.peek(cpuCell, "system")
                     onClicked: morph.toggle("system", cpuCell)
                 }
@@ -167,7 +155,7 @@ PanelWindow {
                     icon: "thermostat"
                     value: bar.stats.gpuTemp === null ? "--" : bar.stats.gpuTemp + "°"
                     tone: bar.stats.gpuTemp >= 80 ? bar.theme.error : bar.theme.fg1
-                    active: morph.kind === "system" && morph.target === gpuCell
+                    active: morph?.kind === "system" && morph.target === gpuCell
                     onHoveredChanged: bar.peek(gpuCell, "system")
                     onClicked: morph.toggle("system", gpuCell)
                 }
@@ -177,7 +165,7 @@ PanelWindow {
                     icon: "memory_alt"
                     value: bar.gib(bar.stats.ram)
                     tone: bar.stats.ramPercent >= 90 ? bar.theme.error : bar.theme.fg1
-                    active: morph.kind === "system" && morph.target === ramCell
+                    active: morph?.kind === "system" && morph.target === ramCell
                     onHoveredChanged: bar.peek(ramCell, "system")
                     onClicked: morph.toggle("system", ramCell)
                 }
@@ -186,7 +174,7 @@ PanelWindow {
                     theme: bar.theme
                     icon: "hard_drive"
                     value: bar.stats.home ? bar.gib(bar.stats.home[0]) : "--"   // free space
-                    active: morph.kind === "system" && morph.target === diskCell
+                    active: morph?.kind === "system" && morph.target === diskCell
                     onHoveredChanged: bar.peek(diskCell, "system")
                     onClicked: morph.toggle("system", diskCell)
                     onMiddleClicked: Qt.openUrlExternally("file://" + Quickshell.env("HOME"))
@@ -214,7 +202,7 @@ PanelWindow {
                     value: bar.network.connected ? (bar.network.type === "wifi" ? bar.network.signal + "%" : "LAN") : "off"
                     dim: !bar.network.connected
                     tone: bar.network.vpn ? bar.theme.accent : bar.theme.fg1
-                    active: morph.kind === "network"
+                    active: morph?.kind === "network"
                     onHoveredChanged: bar.peek(netCell, "network")
                     onClicked: morph.toggle("network", netCell)
                 }
@@ -224,7 +212,7 @@ PanelWindow {
                     icon: !bar.btOn ? "bluetooth_disabled" : bar.btConnected > 0 ? "bluetooth_connected" : "bluetooth"
                     value: bar.btOn && bar.btConnected > 0 ? String(bar.btConnected) : ""
                     dim: !bar.btOn
-                    active: morph.kind === "bluetooth"
+                    active: morph?.kind === "bluetooth"
                     onHoveredChanged: bar.peek(btCell, "bluetooth")
                     onClicked: morph.toggle("bluetooth", btCell)
                     onMiddleClicked: if (bar.adapter) bar.adapter.enabled = !bar.adapter.enabled
@@ -235,7 +223,7 @@ PanelWindow {
                     icon: bar.muted ? "volume_off" : bar.volume > 50 ? "volume_up" : bar.volume > 0 ? "volume_down" : "volume_mute"
                     value: bar.muted ? "mute" : bar.volume + ""
                     dim: bar.muted
-                    active: morph.kind === "volume"
+                    active: morph?.kind === "volume"
                     onHoveredChanged: bar.peek(volCell, "volume")
                     onClicked: morph.toggle("volume", volCell)
                     onMiddleClicked: if (bar.sink && bar.sink.audio) bar.sink.audio.muted = !bar.sink.audio.muted
@@ -248,7 +236,7 @@ PanelWindow {
                     id: themeCell
                     theme: bar.theme
                     icon: "palette"
-                    active: morph.kind === "control" && morph.target === themeCell
+                    active: morph?.kind === "control" && morph.target === themeCell
                     onClicked: morph.openControl("themes", themeCell)
                     onRightClicked: morph.openControl("wallpapers", themeCell)
                 }
@@ -259,7 +247,7 @@ PanelWindow {
                     value: bar.notifications.history.length > 0 ? String(bar.notifications.history.length) : ""
                     tone: bar.notifications.history.length > 0 ? bar.theme.accent : bar.theme.fg1
                     dim: bar.notifications.dnd
-                    active: morph.kind === "control" && morph.target === bellCell
+                    active: morph?.kind === "control" && morph.target === bellCell
                     onClicked: morph.openControl("notifications", bellCell)
                     onMiddleClicked: bar.notifications.dnd = !bar.notifications.dnd
                 }
@@ -267,24 +255,11 @@ PanelWindow {
                     id: controlCell
                     theme: bar.theme
                     icon: "tune"
-                    active: morph.kind === "control" && morph.target === controlCell
+                    active: morph?.kind === "control" && morph.target === controlCell
                     onClicked: morph.openControl("home", controlCell)
                 }
             }
         }
     }
 
-    // ── Cards growing out of the bar ────────────────────────────
-    CardMorph {
-        id: morph
-        anchors.fill: parent
-        theme: bar.theme
-        stats: bar.stats
-        network: bar.network
-        media: bar.media
-        weather: bar.weather
-        notifications: bar.notifications
-        toggles: bar.toggles
-        barRect: bg
-    }
 }
