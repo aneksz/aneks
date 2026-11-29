@@ -1,6 +1,6 @@
 // modules/Clock.qml
 // Time stacked for a vertical bar: hours over minutes, date underneath.
-// On the top bar: "16:41" with the day over the date beside it.
+// On the top bar: "16:41" with the short day over the date beside it.
 import QtQuick
 import Quickshell
 
@@ -27,43 +27,58 @@ Item {
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 
-    // Top bar
+    // Top bar: "16:41", then the short day over the date, lined up with the
+    // time: the day starts level with the top of the digits and the date
+    // sits on the time's baseline
     Row {
         id: row
         visible: root.horizontal
         anchors.centerIn: parent
-        spacing: 8
+        spacing: 7
+
         Row {
-            anchors.verticalCenter: parent.verticalCenter
+            id: timeRow
             Text {
+                id: hh
                 text: Qt.formatTime(clock.date, "hh")
                 color: root.theme.fg
-                font { family: root.theme.font; pixelSize: 15; weight: Font.Bold; features: { "tnum": 1 } }
+                font { family: root.theme.font; pixelSize: 19; weight: Font.Bold; features: { "tnum": 1 } }
             }
             Text {
                 text: ":"
                 color: root.theme.fg1
-                font { family: root.theme.font; pixelSize: 15; weight: Font.Bold }
+                font: hh.font
             }
             Text {
                 text: Qt.formatTime(clock.date, "mm")
                 color: root.theme.accent
-                font { family: root.theme.font; pixelSize: 15; weight: Font.Bold; features: { "tnum": 1 } }
+                font: hh.font
             }
         }
-        // Day on top, date and month underneath
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: -1
+
+        Item {
+            id: dateBlock
+            width: Math.max(dayText.implicitWidth, dateText.implicitWidth)
+            height: timeRow.height
+
+            FontMetrics { id: timeMetrics; font: hh.font }
+            FontMetrics { id: smallMetrics; font: dayText.font }
+            // top of the time's digits, in this item's coordinates (same height and y as the time)
+            readonly property real digitsTop: hh.baselineOffset - timeMetrics.capHeight
+
             Text {
-                text: Qt.formatDate(clock.date, "dddd")
+                id: dayText
+                y: dateBlock.digitsTop - (baselineOffset - smallMetrics.capHeight)
+                text: Qt.formatDate(clock.date, "ddd")
                 color: root.theme.fg
-                font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+                font { family: root.theme.font; pixelSize: 9; weight: Font.Bold; capitalization: Font.AllUppercase; letterSpacing: 0.4 }
             }
             Text {
-                text: Qt.formatDate(clock.date, "d MMMM")
+                id: dateText
+                y: hh.baselineOffset - baselineOffset
+                text: Qt.formatDate(clock.date, "d MMM")
                 color: root.theme.fg1
-                font { family: root.theme.font; pixelSize: 10 }
+                font { family: root.theme.font; pixelSize: 9; weight: Font.DemiBold; features: { "tnum": 1 } }
             }
         }
     }
