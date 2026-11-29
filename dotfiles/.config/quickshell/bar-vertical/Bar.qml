@@ -379,7 +379,7 @@ PanelWindow {
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: bar.network.icon
-                    value: bar.network.connected ? (bar.network.type === "wifi" ? bar.network.signal + "%" : "LAN") : "off"
+                    value: bar.network.connected ? (bar.network.type === "wifi" ? bar.network.signal + "%" : "") : "off"   // wired: icon only
                     dim: !bar.network.connected
                     tone: bar.network.vpn ? bar.theme.accent : bar.theme.fg1
                     active: morph?.kind === "network"
