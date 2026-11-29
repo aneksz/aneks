@@ -11,6 +11,41 @@ ColumnLayout {
     property int pageHeight: 0           // the control centre sets this so the page fills its panel
     readonly property bool empty: root.notifications.history.length === 0
 
+    // ── Grouping (as in the Island bar) ─────────────────────────
+    // Notifications with the same title ("Theme Updated" ×4) collapse into one
+    // row with a count; click it to show them all underneath.
+    property var expandedGroups: ({})            // title -> true while open
+    function toggleGroup(title) {
+        const next = Object.assign({}, expandedGroups);
+        next[title] = !next[title];
+        expandedGroups = next;
+    }
+    // Rows for the list: { type: "single" | "group" | "child", item, items, title, expanded }
+    readonly property var displayRows: {
+        const groups = [], byTitle = {};
+        for (const n of root.notifications.history) {        // newest first
+            const title = n.summary || "Notification";
+            if (!byTitle[title]) {
+                byTitle[title] = { title: title, items: [] };
+                groups.push(byTitle[title]);
+            }
+            byTitle[title].items.push(n);
+        }
+        const rows = [];
+        for (const g of groups) {
+            if (g.items.length === 1) {
+                rows.push({ type: "single", item: g.items[0] });
+                continue;
+            }
+            const open = !!expandedGroups[g.title];
+            rows.push({ type: "group", title: g.title, items: g.items, item: g.items[0], expanded: open });
+            if (open)
+                for (const n of g.items)
+                    rows.push({ type: "child", item: n });
+        }
+        return rows;
+    }
+
     function ago(n) {
         const t = root.notifications.times[n.id] || Date.now();
         const m = Math.floor((Date.now() - t) / 60000);
@@ -116,30 +151,49 @@ ColumnLayout {
         Layout.preferredHeight: root.pageHeight > 0 ? -1 : Math.min(root.listHeight, contentHeight)
         clip: true
         spacing: 6
-        model: root.notifications.history
+        model: root.displayRows
         boundsBehavior: Flickable.StopAtBounds
 
         delegate: Rectangle {
+            id: tile
             required property var modelData
+            readonly property bool isGroup: modelData.type === "group"
+            readonly property bool isChild: modelData.type === "child"
+            readonly property var n: modelData.item      // the notification shown (newest, for a group)
+
+            // children sit indented under their group (the list places rows
+            // itself, so the indent is inside the row)
+            readonly property int indent: isChild ? 18 : 0
             width: ListView.view.width
             height: row.implicitHeight + 20
-            radius: 12
-            color: itemMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.15) : root.theme.surfaceAlt
+            color: "transparent"
 
-            readonly property string glyph: root.notifications.glyphFor(modelData)
-            readonly property string image: glyph === "" ? root.notifications.imageFor(modelData) : ""
+            Rectangle {
+                x: tile.indent
+                width: parent.width - x
+                height: parent.height
+                radius: 12
+                color: itemMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.15)
+                     : tile.isChild ? Qt.rgba(root.theme.surfaceAlt.r, root.theme.surfaceAlt.g, root.theme.surfaceAlt.b, 0.6)
+                     : root.theme.surfaceAlt
+            }
 
+            readonly property string glyph: root.notifications.glyphFor(n)
+            readonly property string image: glyph === "" ? root.notifications.imageFor(n) : ""
+
+            // Group: open / close it. Single or child: open the notification.
             MouseArea {
                 id: itemMouse
                 anchors.fill: parent
+                anchors.leftMargin: tile.indent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.notifications.activate(modelData)
+                onClicked: tile.isGroup ? root.toggleGroup(tile.modelData.title) : root.notifications.activate(tile.n)
             }
 
             RowLayout {
                 id: row
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10; leftMargin: 10 + tile.indent }
                 spacing: 10
 
                 Rectangle {
@@ -172,18 +226,46 @@ ColumnLayout {
                     spacing: 1
                     RowLayout {
                         Layout.fillWidth: true
+                        spacing: 6
                         Text {
-                            Layout.fillWidth: true
-                            text: modelData.summary
+                            Layout.fillWidth: !tile.isGroup
+                            Layout.maximumWidth: tile.isGroup ? tile.width - tile.indent - 190 : -1
+                            text: tile.n.summary
                             color: root.theme.fg
                             elide: Text.ElideRight
                             font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
                         }
+                        // How many are in the group
+                        Rectangle {
+                            visible: tile.isGroup
+                            implicitWidth: countText.implicitWidth + 12
+                            implicitHeight: 17
+                            radius: 9
+                            color: Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, 0.18)
+                            Text {
+                                id: countText
+                                anchors.centerIn: parent
+                                text: tile.isGroup ? tile.modelData.items.length : ""
+                                color: root.theme.accent
+                                font { family: root.theme.font; pixelSize: 10; weight: Font.Bold }
+                            }
+                        }
+                        Item { visible: tile.isGroup; Layout.fillWidth: true }
                         Text {
-                            text: root.ago(modelData)
+                            text: root.ago(tile.n)
                             color: root.theme.fg1
                             font { family: root.theme.font; pixelSize: 11 }
                         }
+                        // Group: open / close arrow
+                        Text {
+                            visible: tile.isGroup
+                            text: "expand_more"
+                            color: root.theme.fg1
+                            rotation: tile.isGroup && tile.modelData.expanded ? 180 : 0
+                            Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                            font { family: "Material Symbols Outlined"; pixelSize: 17 }
+                        }
+                        // Dismiss: the whole group, or just this one
                         Text {
                             text: "close"
                             color: closeMouse.containsMouse ? root.theme.fg : root.theme.fg1
@@ -194,14 +276,14 @@ ColumnLayout {
                                 anchors.margins: -4
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: modelData.dismiss()
+                                onClicked: tile.isGroup ? tile.modelData.items.slice().forEach(x => x.dismiss()) : tile.n.dismiss()
                             }
                         }
                     }
                     Text {
                         Layout.fillWidth: true
                         visible: text !== ""
-                        text: modelData.body
+                        text: tile.n.body
                         textFormat: Text.StyledText
                         color: root.theme.fg1
                         wrapMode: Text.Wrap
@@ -210,7 +292,8 @@ ColumnLayout {
                         font { family: root.theme.font; pixelSize: 11 }
                     }
                     Text {
-                        text: modelData.appName || ""
+                        // group: which app, and that the newest is shown
+                        text: (tile.n.appName || "") + (tile.isGroup ? "  ·  latest of " + tile.modelData.items.length : "")
                         color: root.theme.fg1
                         opacity: 0.8
                         font { family: root.theme.font; pixelSize: 10 }
