@@ -8,6 +8,8 @@ ColumnLayout {
     property var theme
     property var notifications           // services/Notifications.qml
     property int listHeight: 340
+    property int pageHeight: 0           // the control centre sets this so the page fills its panel
+    readonly property bool empty: root.notifications.history.length === 0
 
     function ago(n) {
         const t = root.notifications.times[n.id] || Date.now();
@@ -17,6 +19,7 @@ ColumnLayout {
 
     spacing: 12
     width: 380
+    height: pageHeight > 0 ? pageHeight : implicitHeight
 
     Header {
         theme: root.theme
@@ -79,9 +82,37 @@ ColumnLayout {
         font { family: root.theme.font; pixelSize: 11 }
     }
 
+    // Nothing here: a big bell in the middle of the page
+    Item {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.preferredHeight: root.pageHeight > 0 ? -1 : 160
+        visible: root.empty
+
+        Column {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -20
+            spacing: 14
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.notifications.dnd ? "notifications_off" : "notifications"
+                color: root.theme.inactive
+                font { family: "Material Symbols Outlined"; pixelSize: 72; variableAxes: { "FILL": 1 } }
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "All caught up!"
+                color: root.theme.fg1
+                font { family: root.theme.font; pixelSize: 16; weight: Font.Medium }
+            }
+        }
+    }
+
     ListView {
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(root.listHeight, contentHeight)
+        visible: !root.empty
+        Layout.fillHeight: root.pageHeight > 0
+        Layout.preferredHeight: root.pageHeight > 0 ? -1 : Math.min(root.listHeight, contentHeight)
         clip: true
         spacing: 6
         model: root.notifications.history

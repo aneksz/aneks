@@ -116,7 +116,7 @@ RowLayout {
     Component { id: calendarPage; CalendarPage { theme: root.theme; width: root.pageWidth; pageHeight: root.pageHeight } }
     Component { id: themesPage; ThemesCard { theme: root.theme; width: root.pageWidth; listHeight: 460 } }
     Component { id: wallpapersPage; WallpapersCard { theme: root.theme; width: root.pageWidth; listHeight: 380 } }
-    Component { id: notificationsPage; NotificationsCard { theme: root.theme; notifications: root.notifications; width: root.pageWidth; listHeight: 440 } }
+    Component { id: notificationsPage; NotificationsCard { theme: root.theme; notifications: root.notifications; width: root.pageWidth; listHeight: 440; pageHeight: root.pageHeight } }
 
     // Big square toggle for the home page
     component QuickToggle: Rectangle {
