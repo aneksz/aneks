@@ -1,6 +1,8 @@
 // cards/ThemesCard.qml
 // Theme switcher: every theme in ~/.config/themes as a card with its
 // wallpaper and colours. Click one to apply it with apply-theme.sh.
+// Type to filter (the search box in the top right has the keyboard as soon
+// as the tab opens); Enter applies the first match, Esc clears the search.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -15,6 +17,16 @@ ColumnLayout {
     property var themes: []
     property string applying: ""
     readonly property string current: currentFile.text().trim()
+
+    // Search: matches the folder name or its pretty form ("tokyo night", "rose")
+    property string filter: ""
+    readonly property var shown: {
+        const f = filter.trim().toLowerCase();
+        if (f === "")
+            return themes;
+        return themes.filter(t => t.name.toLowerCase().includes(f.replace(/ /g, "-"))
+                               || pretty(t.name).toLowerCase().includes(f));
+    }
 
     function apply(name) {
         if (name === current || applying !== "")
@@ -63,6 +75,50 @@ ColumnLayout {
         title: "Themes"
         subtitle: root.applying !== "" ? "Applying " + root.pretty(root.applying) + "…"
                 : root.current !== "" ? "Current: " + root.pretty(root.current) : root.themes.length + " themes"
+        extras: [
+            // Search pill, as in the Island bar's switcher
+            Rectangle {
+                width: 150
+                height: 32
+                radius: 16
+                color: root.theme.surfaceAlt
+                border.width: search.text !== "" ? 1 : 0
+                border.color: Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, 0.6)
+
+                Text {
+                    id: searchIcon
+                    anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                    text: "search"
+                    color: root.theme.fg1
+                    font { family: "Material Symbols Outlined"; pixelSize: 17 }
+                }
+                TextInput {
+                    id: search
+                    anchors { left: searchIcon.right; leftMargin: 6; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                    color: root.theme.fg
+                    clip: true
+                    focus: true
+                    font { family: root.theme.font; pixelSize: 12 }
+                    selectionColor: Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, 0.35)
+                    onTextChanged: root.filter = text
+                    onAccepted: if (root.shown.length > 0) root.apply(root.shown[0].name)
+                    Keys.onEscapePressed: event => {
+                        if (text !== "") { text = ""; event.accepted = true; }
+                        else event.accepted = false;      // empty: let Esc close the card
+                    }
+                    Component.onCompleted: Qt.callLater(() => search.forceActiveFocus())
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: search.text === ""
+                        text: "Search"
+                        color: root.theme.fg1
+                        opacity: 0.6
+                        font: search.font
+                    }
+                }
+            }
+        ]
     }
 
     GridView {
@@ -72,11 +128,13 @@ ColumnLayout {
         clip: true
         cellWidth: width / 2
         cellHeight: 152
-        model: root.themes
+        model: root.shown
         boundsBehavior: Flickable.StopAtBounds
 
         // Start scrolled to the current theme
         onCountChanged: {
+            if (root.filter !== "")
+                return;
             const i = root.themes.findIndex(t => t.name === root.current);
             if (i >= 0)
                 positionViewAtIndex(i, GridView.Contain);
@@ -155,6 +213,14 @@ ColumnLayout {
                     onClicked: root.apply(modelData.name)
                 }
             }
+        }
+
+        Text {
+            anchors.centerIn: parent
+            visible: root.filter !== "" && root.shown.length === 0
+            text: "No themes match \u201c" + root.filter + "\u201d"
+            color: root.theme.fg1
+            font { family: root.theme.font; pixelSize: 13 }
         }
     }
 }
