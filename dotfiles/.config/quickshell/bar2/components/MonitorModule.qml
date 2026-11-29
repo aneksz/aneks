@@ -227,7 +227,7 @@ Item {
 
         // ---------- picture mode ----------
         Text {
-            visible: root.mon && root.mon.modes && root.mon.modes.length > 0
+            visible: !!(root.mon && root.mon.modes && root.mon.modes.length > 0)
             text: "PICTURE MODE"
             color: root.theme.fg1
             font { family: root.theme.font; pixelSize: 11; bold: true; letterSpacing: 1.5 }
@@ -248,7 +248,7 @@ Item {
 
         // ---------- colour preset ----------
         Text {
-            visible: root.mon && root.mon.presets && root.mon.presets.length > 0
+            visible: !!(root.mon && root.mon.presets && root.mon.presets.length > 0)
             text: "COLOR PRESET"
             color: root.theme.fg1
             font { family: root.theme.font; pixelSize: 11; bold: true; letterSpacing: 1.5 }
