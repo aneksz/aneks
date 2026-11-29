@@ -94,7 +94,7 @@ PanelWindow {
             onStreamFinished: {
                 const on = text.trim() === "on";
                 bar.morph.flash(logoCell, {
-                    icon: "󰪛",
+                    icon: "keyboard_capslock",
                     label: on ? "Caps Lock on" : "Caps Lock off",
                     level: -1,
                     lit: on
