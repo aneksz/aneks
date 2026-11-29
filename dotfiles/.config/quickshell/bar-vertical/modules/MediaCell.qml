@@ -12,6 +12,7 @@ Item {
     readonly property bool hovered: mouse.containsMouse
     signal clicked()
     signal rightClicked()
+    signal middleClicked()
 
     readonly property bool showWave: media && media.audible && media.levels.length > 0
     readonly property int bars: 8
@@ -77,9 +78,10 @@ Item {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
-        onClicked: e => e.button === Qt.RightButton ? root.rightClicked() : root.clicked()
+        onClicked: e => e.button === Qt.RightButton ? root.rightClicked()
+                       : e.button === Qt.MiddleButton ? root.middleClicked() : root.clicked()
         onWheel: e => e.angleDelta.y > 0 ? root.media.previous() : root.media.next()
     }
 }

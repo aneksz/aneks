@@ -1,6 +1,11 @@
 // Bar.qml
 // The floating vertical bar. Top: launcher, workspaces, clock.
 // Middle: media. Bottom: system stats, tray, status icons.
+// Hovering or clicking an icon grows its card out of the bar (CardMorph.qml).
+//
+// Mouse on bar icons: hover = peek at the card, click = pin it open,
+// middle-click = quick action (mute, play/pause, Bluetooth on/off),
+// scroll = volume / next-previous track.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -21,10 +26,26 @@ PanelWindow {
     readonly property int barWidth: 46
 
     WlrLayershell.namespace: "bar-vertical"
-    anchors { top: true; left: true; bottom: true }
-    implicitWidth: barWidth + gap
+    // While a card is pinned the window covers the screen, so a click anywhere
+    // else closes it; otherwise it's just wide enough for a card to grow into.
+    anchors { top: true; left: true; bottom: true; right: morph.pinned }
+    implicitWidth: barWidth + gap + 440
     exclusiveZone: barWidth + gap / 2
     color: "transparent"
+    WlrLayershell.keyboardFocus: morph.pinned ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    // Only the bar and the card take the mouse; the rest passes through
+    mask: Region {
+        item: morph.pinned ? clickAway : bg
+        Region { item: morph.region }
+    }
+
+    MouseArea {
+        id: clickAway
+        anchors.fill: parent
+        enabled: morph.pinned
+        onClicked: morph.close()
+    }
 
     // ── Audio / Bluetooth state ─────────────────────────────────
     readonly property var sink: Pipewire.defaultAudioSink
@@ -37,6 +58,9 @@ PanelWindow {
     readonly property int btConnected: Bluetooth.devices.values.filter(d => d.connected).length
 
     function run(cmd) { Quickshell.execDetached(cmd); }
+
+    // Hook a bar icon up to its card
+    function peek(cell, kind) { cell.hovered ? morph.hoverIn(kind, cell) : morph.hoverOut(); }
     function gib(v) { return v === null || v === undefined ? "--" : (v >= 100 ? Math.round(v) : v.toFixed(1)) + "G"; }
 
     // ── Background ──────────────────────────────────────────────
@@ -71,15 +95,25 @@ PanelWindow {
                 monitor: Hyprland.monitorFor(bar.screen)
             }
 
-            Clock { theme: bar.theme }
+            Clock {
+                id: clockCell
+                theme: bar.theme
+                active: morph.kind === "calendar"
+                onHoveredChanged: bar.peek(clockCell, "calendar")
+                onClicked: morph.toggle("calendar", clockCell)
+            }
         }
 
         // ── Middle ──────────────────────────────────────────────
         MediaCell {
+            id: mediaCell
             anchors.centerIn: parent
             theme: bar.theme
             media: bar.media
-            onClicked: bar.media.toggle()
+            active: morph.kind === "media"
+            onHoveredChanged: bar.peek(mediaCell, "media")
+            onClicked: morph.toggle("media", mediaCell)
+            onMiddleClicked: bar.media.toggle()
         }
 
         // ── Bottom ──────────────────────────────────────────────
@@ -87,37 +121,50 @@ PanelWindow {
             anchors { bottom: parent.bottom; bottomMargin: 6; horizontalCenter: parent.horizontalCenter }
             spacing: 6
 
-            // System stats
+            // System stats: all four share one card
             Column {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 0
 
                 BarCell {
+                    id: cpuCell
                     theme: bar.theme
                     icon: "memory"
                     value: bar.stats.cpu === null ? "--" : bar.stats.cpu + "%"
                     tone: bar.stats.cpu >= 85 ? bar.theme.error : bar.theme.fg1
-                    onClicked: bar.run(["kitty", "-e", "btop"])
+                    active: morph.kind === "system" && morph.target === cpuCell
+                    onHoveredChanged: bar.peek(cpuCell, "system")
+                    onClicked: morph.toggle("system", cpuCell)
                 }
                 BarCell {
+                    id: gpuCell
                     theme: bar.theme
                     icon: "thermostat"
                     value: bar.stats.gpuTemp === null ? "--" : bar.stats.gpuTemp + "°"
                     tone: bar.stats.gpuTemp >= 80 ? bar.theme.error : bar.theme.fg1
-                    onClicked: bar.run(["kitty", "-e", "btop"])
+                    active: morph.kind === "system" && morph.target === gpuCell
+                    onHoveredChanged: bar.peek(gpuCell, "system")
+                    onClicked: morph.toggle("system", gpuCell)
                 }
                 BarCell {
+                    id: ramCell
                     theme: bar.theme
                     icon: "memory_alt"
                     value: bar.gib(bar.stats.ram)
                     tone: bar.stats.ramPercent >= 90 ? bar.theme.error : bar.theme.fg1
-                    onClicked: bar.run(["kitty", "-e", "btop"])
+                    active: morph.kind === "system" && morph.target === ramCell
+                    onHoveredChanged: bar.peek(ramCell, "system")
+                    onClicked: morph.toggle("system", ramCell)
                 }
                 BarCell {
+                    id: diskCell
                     theme: bar.theme
                     icon: "hard_drive"
                     value: bar.stats.home ? bar.gib(bar.stats.home[0]) : "--"   // free space
-                    onClicked: Qt.openUrlExternally("file://" + Quickshell.env("HOME"))
+                    active: morph.kind === "system" && morph.target === diskCell
+                    onHoveredChanged: bar.peek(diskCell, "system")
+                    onClicked: morph.toggle("system", diskCell)
+                    onMiddleClicked: Qt.openUrlExternally("file://" + Quickshell.env("HOME"))
                 }
             }
 
@@ -136,25 +183,37 @@ PanelWindow {
                 spacing: 0
 
                 BarCell {
+                    id: netCell
                     theme: bar.theme
                     icon: bar.network.icon
                     value: bar.network.connected ? (bar.network.type === "wifi" ? bar.network.signal + "%" : "LAN") : "off"
                     dim: !bar.network.connected
                     tone: bar.network.vpn ? bar.theme.accent : bar.theme.fg1
+                    active: morph.kind === "network"
+                    onHoveredChanged: bar.peek(netCell, "network")
+                    onClicked: morph.toggle("network", netCell)
                 }
                 BarCell {
+                    id: btCell
                     theme: bar.theme
                     icon: !bar.btOn ? "bluetooth_disabled" : bar.btConnected > 0 ? "bluetooth_connected" : "bluetooth"
                     value: bar.btOn && bar.btConnected > 0 ? String(bar.btConnected) : ""
                     dim: !bar.btOn
-                    onClicked: if (bar.adapter) bar.adapter.enabled = !bar.adapter.enabled
+                    active: morph.kind === "bluetooth"
+                    onHoveredChanged: bar.peek(btCell, "bluetooth")
+                    onClicked: morph.toggle("bluetooth", btCell)
+                    onMiddleClicked: if (bar.adapter) bar.adapter.enabled = !bar.adapter.enabled
                 }
                 BarCell {
+                    id: volCell
                     theme: bar.theme
                     icon: bar.muted ? "volume_off" : bar.volume > 50 ? "volume_up" : bar.volume > 0 ? "volume_down" : "volume_mute"
                     value: bar.muted ? "mute" : bar.volume + ""
                     dim: bar.muted
-                    onClicked: if (bar.sink && bar.sink.audio) bar.sink.audio.muted = !bar.sink.audio.muted
+                    active: morph.kind === "volume"
+                    onHoveredChanged: bar.peek(volCell, "volume")
+                    onClicked: morph.toggle("volume", volCell)
+                    onMiddleClicked: if (bar.sink && bar.sink.audio) bar.sink.audio.muted = !bar.sink.audio.muted
                     onScrolled: d => {
                         if (bar.sink && bar.sink.audio)
                             bar.sink.audio.volume = Math.max(0, Math.min(1, bar.sink.audio.volume + d * 0.05));
@@ -162,5 +221,16 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    // ── Cards growing out of the bar ────────────────────────────
+    CardMorph {
+        id: morph
+        anchors.fill: parent
+        theme: bar.theme
+        stats: bar.stats
+        network: bar.network
+        media: bar.media
+        barRect: bg
     }
 }

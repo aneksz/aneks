@@ -18,6 +18,7 @@ Item {
 
     signal clicked()
     signal rightClicked()
+    signal middleClicked()
     signal scrolled(int delta)           // +1 up, -1 down
 
     implicitWidth: 38
@@ -59,9 +60,10 @@ Item {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
-        onClicked: e => e.button === Qt.RightButton ? root.rightClicked() : root.clicked()
+        onClicked: e => e.button === Qt.RightButton ? root.rightClicked()
+                       : e.button === Qt.MiddleButton ? root.middleClicked() : root.clicked()
         onWheel: e => root.scrolled(e.angleDelta.y > 0 ? 1 : -1)
     }
 }

@@ -1,0 +1,204 @@
+// CardMorph.qml
+// Cards that grow out of the bar. The card is drawn in the bar's colour,
+// joined to it with curved corners, and expands sideways from the icon it
+// belongs to, so the bar itself seems to morph into the card.
+//
+//   Hover an icon  → its card grows out after a short delay and shrinks back
+//                    when the pointer leaves both the icon and the card.
+//   Click an icon  → the card is pinned: it stays until you click the icon
+//                    again, click anywhere else, or press Esc.
+import QtQuick
+import QtQuick.Shapes
+import "cards"
+
+Item {
+    id: root
+
+    property var theme
+    property var stats
+    property var network
+    property var media
+    property Item barRect                // the bar's background, for colour and bounds
+
+    // ── State ───────────────────────────────────────────────────
+    property string kind: ""             // "calendar", "system", "media", "network", "bluetooth", "volume"
+    property Item target: null           // bar icon the card grows from
+    property bool pinned: false
+    readonly property bool open: kind !== ""
+    readonly property bool cardHovered: hover.hovered
+
+    // Last card shown, kept while the card shrinks away
+    property string shownKind: ""
+
+    property string pendingKind: ""
+    property Item pendingTarget: null
+
+    signal pinnedOpened()                // Bar gives the window keyboard focus
+
+    function hoverIn(k, item) {
+        closeTimer.stop();
+        if (pinned || kind === k)
+            return;
+        pendingKind = k;
+        pendingTarget = item;
+        if (open)
+            openTimer.triggered();       // already showing one: switch straight away
+        else
+            openTimer.restart();
+    }
+
+    function hoverOut() {
+        openTimer.stop();
+        if (!pinned)
+            closeTimer.restart();
+    }
+
+    function toggle(k, item) {
+        openTimer.stop();
+        closeTimer.stop();
+        if (pinned && kind === k) {
+            close();
+            return;
+        }
+        show(k, item, true);
+    }
+
+    function show(k, item, pin) {
+        kind = k;
+        shownKind = k;
+        target = item;
+        pinned = pin;
+        if (pin)
+            pinnedOpened();
+    }
+
+    function close() {
+        kind = "";
+        pinned = false;
+    }
+
+    Timer {
+        id: openTimer
+        interval: 260
+        onTriggered: root.show(root.pendingKind, root.pendingTarget, false)
+    }
+    Timer {
+        id: closeTimer
+        interval: 320
+        onTriggered: if (!root.cardHovered && !root.pinned) root.close()
+    }
+
+    // ── Geometry ────────────────────────────────────────────────
+    readonly property real fillet: 16                     // curve where card meets bar
+    readonly property real contentW: loader.item ? loader.width : 0
+    readonly property real contentH: loader.item ? loader.height : 0
+    readonly property real fullW: contentW + 40
+    readonly property real fullH: contentH + 36
+
+    // Centre on the icon, but stay inside the bar's height
+    readonly property real targetCenter: target ? target.mapToItem(root, 0, target.height / 2).y : height / 2
+    readonly property real minY: barRect ? barRect.y + fillet : 0
+    readonly property real maxY: barRect ? barRect.y + barRect.height - fillet : height
+
+    // ── The card ────────────────────────────────────────────────
+    Item {
+        id: blob
+        x: root.barRect ? root.barRect.x + root.barRect.width - 1 : 0
+        width: root.open ? root.fullW : 0
+        height: root.open ? root.fullH : (root.target ? root.target.height : 40)
+        y: Math.max(root.minY, Math.min(root.maxY - height, root.targetCenter - height / 2))
+        visible: width > 1
+        clip: true
+
+        Behavior on width { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+        Behavior on height { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+
+        onWidthChanged: if (width <= 1 && !root.open) root.shownKind = ""
+
+        // Body: rounded on the right, square where it joins the bar
+        Rectangle {
+            anchors.fill: parent
+            radius: 18
+            color: root.theme.bg
+        }
+        Rectangle {
+            width: Math.min(parent.width, 20)
+            height: parent.height
+            color: root.theme.bg
+        }
+
+        HoverHandler {
+            id: hover
+            onHoveredChanged: hovered ? closeTimer.stop() : root.hoverOut()
+        }
+
+        FocusScope {
+            id: keys
+            anchors.fill: parent
+            focus: root.pinned
+            Keys.onEscapePressed: root.close()
+
+            Loader {
+                id: loader
+                x: 22
+                y: 18
+                // Fade the content in once the card has mostly grown
+                opacity: root.open && blob.width > root.fullW * 0.7 ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 140 } }
+                sourceComponent: ({
+                    calendar: calendarCard, system: systemCard, media: mediaCard,
+                    network: networkCard, bluetooth: bluetoothCard, volume: volumeCard
+                })[root.shownKind] ?? null
+            }
+        }
+
+    }
+
+    // Concave curves above and below the join, so the card flows out of the bar
+    component Fillet: Shape {
+        property bool flip: false           // false = above the card, true = below
+        property color fill
+        property real r: 16
+        width: r
+        height: r
+        preferredRendererType: Shape.CurveRenderer
+        transform: Scale { origin.y: r / 2; yScale: flip ? -1 : 1 }
+        ShapePath {
+            fillColor: fill
+            strokeWidth: -1
+            // Corner at bottom-left, curve bulging towards the top-right
+            startX: 0; startY: 0
+            PathLine { x: 0; y: r }
+            PathLine { x: r; y: r }
+            PathArc { x: 0; y: 0; radiusX: r; radiusY: r; direction: PathArc.Clockwise }
+        }
+    }
+
+    Fillet {
+        r: Math.min(root.fillet, blob.width)
+        fill: root.theme.bg
+        visible: blob.visible
+        x: blob.x
+        y: blob.y - r + 1          // 1px overlap hides the seam
+    }
+    Fillet {
+        flip: true
+        r: Math.min(root.fillet, blob.width)
+        fill: root.theme.bg
+        visible: blob.visible
+        x: blob.x
+        y: blob.y + blob.height - 1
+    }
+
+    // ── Cards ───────────────────────────────────────────────────
+    Component { id: calendarCard; CalendarCard { theme: root.theme } }
+    Component { id: systemCard; SystemCard { theme: root.theme; stats: root.stats } }
+    Component { id: mediaCard; MediaCard { theme: root.theme; media: root.media } }
+    Component { id: networkCard; NetworkCard { theme: root.theme; network: root.network } }
+    Component { id: bluetoothCard; BluetoothCard { theme: root.theme } }
+    Component { id: volumeCard; VolumeCard { theme: root.theme } }
+
+    // For the window's input mask: the card plus its curves
+    readonly property Item region: blob
+}
