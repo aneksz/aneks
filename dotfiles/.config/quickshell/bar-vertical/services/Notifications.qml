@@ -81,6 +81,7 @@ Item {
         const on = body.includes("on");
         if (summary.includes("theme updated") || body.includes("theme updated")) return "palette";
         if (app === "timer") return "timer";
+        if (app === "bar") return body.includes("vertical") ? "dock_to_right" : "dock_to_bottom";   // bar-switch.sh
         if (app.includes("update center") || summary.includes("update center")) return "system_update";
         if (app.includes("qbittorrent")) return "download";
         if (summary.includes("stay awake")) return on ? "coffee" : "coffee_maker";

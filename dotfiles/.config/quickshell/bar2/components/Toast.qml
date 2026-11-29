@@ -225,7 +225,7 @@ Item {
 
                     // Catch theme updates and qbittorrent early so they never evaluate as image fallbacks
                     // Fixed syntax:
-                    if (isThemeUpdate() || isQbittorrent() || isCaffeine() || isNightLight() || isEmail() || isUpdateCenter() || isTimer()) return false
+                    if (isThemeUpdate() || isQbittorrent() || isCaffeine() || isNightLight() || isEmail() || isUpdateCenter() || isTimer() || isBarSwitch()) return false
 
 
                     // Spotify with album art
@@ -251,6 +251,11 @@ Item {
                 }
 
                 // The bar's own timer (TimerService.qml sends these as app "Timer")
+                function isBarSwitch() {   // bar-switch.sh
+                    if (!root.currentNotif) return false
+                    return String(root.currentNotif.appName || "").toLowerCase() === "bar"
+                }
+
                 function isTimer() {
                     if (!root.currentNotif) return false
                     return String(root.currentNotif.appName || "").toLowerCase() === "timer"
@@ -347,7 +352,7 @@ function isOn() {
     ).toLowerCase()
 
     // Silence the image loader warning if it's a theme update or qbittorrent
-    if (iconContainer.isThemeUpdate() || iconContainer.isQbittorrent() || iconContainer.isCaffeine() || iconContainer.isNightLight() || iconContainer.isEmail() || iconContainer.isTimer())
+    if (iconContainer.isThemeUpdate() || iconContainer.isQbittorrent() || iconContainer.isCaffeine() || iconContainer.isNightLight() || iconContainer.isEmail() || iconContainer.isTimer() || iconContainer.isBarSwitch())
     return ""
 
     if (app.includes("spotify") && root.spotifyArtUrl)
@@ -393,12 +398,14 @@ function isOn() {
     : iconContainer.isNightLight() ? (iconContainer.isOn() ? "󰖔" : "󰖨")
     : iconContainer.isEmail() ? "󰇮"
     : iconContainer.isTimer() ? "󱎫"
+    : iconContainer.isBarSwitch() ? (String(root.currentNotif.body || "").toLowerCase().includes("vertical") ? "dock_to_right" : "dock_to_bottom")
     : "󰂚"
                             
                         color: root.theme.accent
 
                         font {
-                            family: root.theme.font
+                            // the bar-switch icons come from Material Symbols, the rest are Nerd Font glyphs
+                            family: iconContainer.isBarSwitch() ? "Material Symbols Outlined" : root.theme.font
                             pixelSize: 26
                         }
                     }

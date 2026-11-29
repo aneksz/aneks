@@ -35,5 +35,5 @@ QT_QPA_PLATFORMTHEME=qt6ct setsid -f qs -p "$base/$want" >/dev/null 2>&1 < /dev/
 
 if [ "${1:-toggle}" != start ]; then
     [ "$want" = bar2 ] && name="Horizontal bar" || name="Vertical bar"
-    (sleep 1.5; notify-send -a "Bar" -i view-dual "Bar layout" "Switched to the $name") 9>&- &
+    (sleep 1.5; notify-send -a "Bar" "Bar layout" "Switched to the $name") 9>&- &
 fi
