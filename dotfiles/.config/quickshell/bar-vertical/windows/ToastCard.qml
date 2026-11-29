@@ -110,12 +110,12 @@ Rectangle {
                     }
                     Text {
                         text: "now"
-                        color: root.theme.inactive
+                        color: root.theme.fg1
                         font { family: root.theme.font; pixelSize: 11 }
                     }
                     Text {
                         text: "close"
-                        color: closeMouse.containsMouse ? root.theme.fg : root.theme.inactive
+                        color: closeMouse.containsMouse ? root.theme.fg : root.theme.fg1
                         font { family: "Material Symbols Outlined"; pixelSize: 16 }
                         MouseArea {
                             id: closeMouse

@@ -180,12 +180,12 @@ ColumnLayout {
                         }
                         Text {
                             text: root.ago(modelData)
-                            color: root.theme.inactive
+                            color: root.theme.fg1
                             font { family: root.theme.font; pixelSize: 11 }
                         }
                         Text {
                             text: "close"
-                            color: closeMouse.containsMouse ? root.theme.fg : root.theme.inactive
+                            color: closeMouse.containsMouse ? root.theme.fg : root.theme.fg1
                             font { family: "Material Symbols Outlined"; pixelSize: 15 }
                             MouseArea {
                                 id: closeMouse
@@ -210,7 +210,8 @@ ColumnLayout {
                     }
                     Text {
                         text: modelData.appName || ""
-                        color: root.theme.inactive
+                        color: root.theme.fg1
+                        opacity: 0.8
                         font { family: root.theme.font; pixelSize: 10 }
                     }
                 }
