@@ -190,12 +190,12 @@ PanelWindow {
                 visible: !!(bar.timer && bar.timer.active)
                 anchors.horizontalCenter: parent.horizontalCenter
                 theme: bar.theme
-                readonly property int left: bar.timer ? bar.timer.remaining : 0
+                readonly property int secsLeft: bar.timer ? bar.timer.remaining : 0
                 icon: bar.timer && bar.timer.finished ? "alarm" : bar.timer && bar.timer.running ? "timer" : "timer_pause"
                 tone: bar.timer && (bar.timer.finished || bar.timer.warning) ? bar.theme.error : bar.theme.accent
                 // fits the narrow bar: "4:59", "24:59", then "1h05"
-                value: left >= 3600 ? Math.floor(left / 3600) + "h" + String(Math.floor(left % 3600 / 60)).padStart(2, "0")
-                     : Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0")
+                value: secsLeft >= 3600 ? Math.floor(secsLeft / 3600) + "h" + String(Math.floor(secsLeft % 3600 / 60)).padStart(2, "0")
+                     : Math.floor(secsLeft / 60) + ":" + String(secsLeft % 60).padStart(2, "0")
                 active: morph?.kind === "timer"
                 onClicked: bar.timer.finished ? bar.timer.cancel() : morph.toggle("timer", timerCell)
                 onMiddleClicked: bar.timer.toggle()
