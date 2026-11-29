@@ -27,7 +27,8 @@ ColumnLayout {
         icon: root.notifications.dnd ? "notifications_off" : "notifications"
         tone: root.notifications.dnd ? root.theme.inactive : root.theme.accent
         title: "Notifications"
-        subtitle: root.notifications.history.length === 0 ? "All caught up"
+        // nothing under the title when empty: "All caught up!" is in the middle of the page
+        subtitle: root.notifications.history.length === 0 ? ""
                 : root.notifications.history.length + (root.notifications.history.length === 1 ? " notification" : " notifications")
         extras: [
             Toggle {
