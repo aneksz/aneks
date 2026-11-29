@@ -28,6 +28,7 @@ PanelWindow {
     property var notifications           // services/Notifications.qml
     property var toggles                 // services/Toggles.qml
     property var morph                   // CardMorph inside windows/CardWindow.qml
+    property var timer                   // services/TimerService.qml (bar2's countdown)
     property var repo                    // services/Repo.qml
     readonly property Item background: bg
 
@@ -109,6 +110,18 @@ PanelWindow {
         function toggle(): void { morph.toggle("power", controlCell); }
     }
 
+    // Timer (SUPER+T opens it): same functions as bar2's "timer" target
+    //   bar-call.sh timer start 25   -> 25 minute timer
+    readonly property Item timerAnchor: timer && timer.active ? timerCell : clockCell
+    IpcHandler {
+        target: "timer"
+        function open(): void { if (!(morph.pinned && morph.kind === "timer")) morph.toggle("timer", bar.timerAnchor); }
+        function toggle(): void { morph.toggle("timer", bar.timerAnchor); }
+        function start(minutes: int): void { bar.timer.start(minutes * 60); }
+        function pause(): void { bar.timer.toggle(); }
+        function cancel(): void { bar.timer.cancel(); }
+    }
+
     // Same targets as bar2, so keybinds work whichever bar is running
     IpcHandler {
         target: "bluetooth"
@@ -167,6 +180,26 @@ PanelWindow {
                 active: morph?.kind === "calendar"
                 onHoveredChanged: bar.peek(clockCell, "calendar")
                 onClicked: morph.toggle("calendar", clockCell)
+            }
+
+            // Countdown, only while a timer exists. Click opens the panel (or
+            // dismisses a finished timer), middle-click pauses, scroll adds or
+            // removes a minute.
+            BarCell {
+                id: timerCell
+                visible: !!(bar.timer && bar.timer.active)
+                anchors.horizontalCenter: parent.horizontalCenter
+                theme: bar.theme
+                readonly property int left: bar.timer ? bar.timer.remaining : 0
+                icon: bar.timer && bar.timer.finished ? "alarm" : bar.timer && bar.timer.running ? "timer" : "timer_pause"
+                tone: bar.timer && (bar.timer.finished || bar.timer.warning) ? bar.theme.error : bar.theme.accent
+                // fits the narrow bar: "4:59", "24:59", then "1h05"
+                value: left >= 3600 ? Math.floor(left / 3600) + "h" + String(Math.floor(left % 3600 / 60)).padStart(2, "0")
+                     : Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0")
+                active: morph?.kind === "timer"
+                onClicked: bar.timer.finished ? bar.timer.cancel() : morph.toggle("timer", timerCell)
+                onMiddleClicked: bar.timer.toggle()
+                onScrolled: d => bar.timer.adjust(d * 60)
             }
 
             WindowTitle { theme: bar.theme; maxLength: 150 }

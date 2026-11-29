@@ -23,6 +23,7 @@ Item {
     property var notifications
     property var toggles
     property var repo                    // services/Repo.qml (git + update counts)
+    property var timer                   // services/TimerService.qml
     property Item barRect                // the bar's background, for colour and bounds
 
     // ── State ───────────────────────────────────────────────────
@@ -221,7 +222,7 @@ Item {
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
                     battery: batteryPanel, display: displayPanel, clipboard: clipboardPanel,
-                    launcher: launcherCard, osd: osdCard, tray: trayCard, power: powerPanel
+                    launcher: launcherCard, osd: osdCard, tray: trayCard, power: powerPanel, timer: timerPanel
                 })[root.shownKind] ?? null
             }
         }
@@ -322,6 +323,15 @@ Item {
                 // It hides itself after copying or on Esc; close the card instead
                 onVisibleChanged: if (!visible) { visible = true; root.close(); }
             }
+        }
+    }
+    // bar2's timer panel: set, run, pause, snooze
+    Component {
+        id: timerPanel
+        TimerPanel {
+            theme: root.theme
+            timer: root.timer
+            onCloseRequested: root.close()
         }
     }
     // bar2's power menu (Lock / Suspend / Log out / Reboot / Power off)

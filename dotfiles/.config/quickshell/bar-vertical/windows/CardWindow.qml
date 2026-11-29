@@ -20,6 +20,7 @@ PanelWindow {
     property var notifications
     property var toggles
     property var repo
+    property var timer                   // services/TimerService.qml
     property Item barRect                // the bar's background (in the bar's window)
     readonly property alias morph: morph
 
@@ -78,6 +79,7 @@ PanelWindow {
         notifications: root.notifications
         toggles: root.toggles
         repo: root.repo
+        timer: root.timer
         barRect: root.barRect
     }
 }

@@ -33,7 +33,7 @@ bind_exec("SUPER + L", "quickshell -p ~/.config/quickshell/lock/shell.qml")
 bind_exec("CONTROL + ALT + DELETE", "~/.config/hypr/scripts/close-all.sh")
 
 
-hl.bind("SUPER + T", hl.dsp.exec_cmd(bar_call .. "timer open"))   -- timer is bar2-only for now
+hl.bind("SUPER + T", hl.dsp.exec_cmd(bar_call .. "timer open"))
 -- Screenshots
 hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m region | satty --filename -"))

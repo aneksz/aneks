@@ -22,6 +22,7 @@ ShellRoot {
     Services.Weather { id: weather }
     Services.Toggles { id: toggles }
     Services.Repo { id: repo }
+    Services.TimerService { id: timerService }   // bar2's countdown (SUPER+T)
 
     Bar {
         id: bar
@@ -34,6 +35,7 @@ ShellRoot {
         weather: weather
         notifications: notifications
         toggles: toggles
+        timer: timerService
     }
 
     // Cards and the control centre grow out of the bar in this window
@@ -47,6 +49,7 @@ ShellRoot {
         notifications: notifications
         toggles: toggles
         repo: repo
+        timer: timerService
         barRect: bar.background
     }
 
