@@ -3,7 +3,7 @@
 //
 // Layout lives in Bar.qml, data in services/, bar pieces in modules/.
 // Colours come from bar2's ThemeEngine, so both bars follow apply-theme.sh.
-// Toasts live in windows/Toasts.qml (daemon in services/Notifications.qml).
+// Toasts grow out of the bar (ToastMorph.qml; daemon in services/Notifications.qml).
 // Volume and Caps Lock pop-ups, the launcher and every panel are cards (CardMorph).
 import QtQuick
 import Quickshell
@@ -53,9 +53,5 @@ ShellRoot {
     // ── Notifications → toasts ──────────────────────────────────
     Services.Notifications { id: notifications }
 
-    Toasts {
-        theme: root.theme
-        service: notifications
-    }
 
 }

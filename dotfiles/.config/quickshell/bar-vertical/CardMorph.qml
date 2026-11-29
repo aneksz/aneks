@@ -98,7 +98,6 @@ Item {
     readonly property bool showingOsd: kind === "osd"
 
     function flash(item, data, ms) {
-        console.info("bar-vertical: pop-up", data.label, "| pinned:", pinned, "| showing:", kind, "| at:", item);
         if (pinned || (open && !showingOsd))
             return;
         osd = data;
@@ -223,24 +222,6 @@ Item {
     }
 
     // Concave curves above and below the join, so the card flows out of the bar
-    component Fillet: Shape {
-        property bool flip: false           // false = above the card, true = below
-        property color fill
-        property real r: 16
-        width: r
-        height: r
-        preferredRendererType: Shape.CurveRenderer
-        transform: Scale { origin.y: r / 2; yScale: flip ? -1 : 1 }
-        ShapePath {
-            fillColor: fill
-            strokeWidth: -1
-            // Corner at bottom-left, curve bulging towards the top-right
-            startX: 0; startY: 0
-            PathLine { x: 0; y: r }
-            PathLine { x: r; y: r }
-            PathArc { x: 0; y: 0; radiusX: r; radiusY: r; direction: PathArc.Clockwise }
-        }
-    }
 
     Fillet {
         r: Math.min(root.fillet, blob.width)

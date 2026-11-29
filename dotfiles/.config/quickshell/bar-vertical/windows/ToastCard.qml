@@ -13,6 +13,7 @@ Rectangle {
     property var service                 // services/Notifications.qml
     property var notif                   // Quickshell Notification
     property int timeout: 6000
+    property bool framed: true           // false inside the bar's toast shape (it draws the background)
 
     readonly property bool critical: notif && notif.urgency === NotificationUrgency.Critical
     readonly property string glyph: notif ? service.glyphFor(notif) : ""
@@ -23,8 +24,8 @@ Rectangle {
     width: 360
     height: content.implicitHeight + 32
     radius: 16
-    color: theme.bg
-    border.width: 1
+    color: framed ? theme.bg : "transparent"
+    border.width: framed ? 1 : 0
     border.color: critical ? Qt.rgba(theme.error.r, theme.error.g, theme.error.b, 0.5)
                            : Qt.rgba(theme.fg.r, theme.fg.g, theme.fg.b, 0.07)
 
@@ -179,6 +180,15 @@ Rectangle {
                 }
             }
         }
+    }
+
+    // Critical, without a frame: a red strip down the left instead of a red edge
+    Rectangle {
+        visible: root.critical && !root.framed
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; topMargin: 12; bottomMargin: 12 }
+        width: 3
+        radius: 2
+        color: root.theme.error
     }
 
     // Time left

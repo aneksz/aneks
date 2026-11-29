@@ -1,5 +1,5 @@
 // windows/CardWindow.qml
-// A transparent full-screen layer above the bar that the cards grow in.
+// A transparent full-screen layer above the bar that the cards and toasts grow in.
 // It never moves or resizes, and it ignores the bar's reserved space, so
 // opening and closing cards doesn't make Hyprland re-lay out windows.
 // Only the card takes the mouse; while a card is pinned, the rest of the
@@ -38,6 +38,7 @@ PanelWindow {
             intersection: Intersection.Subtract
         }
         Region { item: morph.pinned ? morph.region : null }
+        Region { item: toasts.region }
     }
 
     MouseArea {
@@ -54,6 +55,16 @@ PanelWindow {
         y: root.barRect ? root.barRect.y : 0
         width: root.barRect ? root.barRect.width : 0
         height: root.barRect ? root.barRect.height : 0
+    }
+
+    // Toasts grow out of the bar too (drawn under the cards)
+    ToastMorph {
+        id: toasts
+        anchors.fill: parent
+        theme: root.theme
+        service: root.notifications
+        morph: morph
+        barRect: root.barRect
     }
 
     CardMorph {
