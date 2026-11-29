@@ -251,12 +251,7 @@ ColumnLayout {
                             }
                         }
                         Item { visible: tile.isGroup; Layout.fillWidth: true }
-                        Text {
-                            text: root.ago(tile.n)
-                            color: root.theme.fg1
-                            font { family: root.theme.font; pixelSize: 11 }
-                        }
-                        // Group: open / close arrow
+                        // Group: open / close arrow (before the time, so time and × line up with single ones)
                         Text {
                             visible: tile.isGroup
                             text: "expand_more"
@@ -264,6 +259,11 @@ ColumnLayout {
                             rotation: tile.isGroup && tile.modelData.expanded ? 180 : 0
                             Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                             font { family: "Material Symbols Outlined"; pixelSize: 17 }
+                        }
+                        Text {
+                            text: root.ago(tile.n)
+                            color: root.theme.fg1
+                            font { family: root.theme.font; pixelSize: 11 }
                         }
                         // Dismiss: the whole group, or just this one
                         Text {
