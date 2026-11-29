@@ -152,8 +152,6 @@ PanelWindow {
         height: bar.horizontal ? bar.barWidth : parent.height - bar.gap * 2
         radius: 16
         color: bar.theme.bg
-        border.width: 1
-        border.color: Qt.rgba(bar.theme.fg.r, bar.theme.fg.g, bar.theme.fg.b, 0.06)
 
         // ── Start (top of the side bar, left of the top bar) ───
         Line {
