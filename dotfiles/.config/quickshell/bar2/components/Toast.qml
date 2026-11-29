@@ -398,7 +398,7 @@ function isOn() {
     : iconContainer.isNightLight() ? (iconContainer.isOn() ? "󰖔" : "󰖨")
     : iconContainer.isEmail() ? "󰇮"
     : iconContainer.isTimer() ? "󱎫"
-    : iconContainer.isBarSwitch() ? (String(root.currentNotif.body || "").toLowerCase().includes("vertical") ? "dock_to_right" : "dock_to_bottom")
+    : iconContainer.isBarSwitch() ? (String(root.currentNotif.body || "").toLowerCase().includes("vertical") ? "dock_to_right" : "top_panel_open")
     : "󰂚"
                             
                         color: root.theme.accent

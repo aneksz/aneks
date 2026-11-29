@@ -391,7 +391,7 @@ RowLayout {
                     }
                     Repeater {
                         model: [
-                            { id: "bar2", icon: "dock_to_bottom", label: "Horizontal" },
+                            { id: "bar2", icon: "top_panel_open", label: "Island" },
                             { id: "bar-vertical", icon: "dock_to_right", label: "Vertical" }
                         ]
                         Rectangle {
