@@ -4,11 +4,10 @@
 // Layout lives in Bar.qml, data in services/, bar pieces in modules/.
 // Colours come from bar2's ThemeEngine, so both bars follow apply-theme.sh.
 // Toasts live in windows/Toasts.qml (daemon in services/Notifications.qml).
-// The volume/caps OSDs are still the older windows. The launcher is a card.
+// Volume and Caps Lock pop-ups, the launcher and every panel are cards (CardMorph).
 import QtQuick
 import Quickshell
 import "services" as Services
-import "components"
 import "windows"
 
 ShellRoot {
@@ -59,6 +58,4 @@ ShellRoot {
         service: notifications
     }
 
-    VolumeOSD { theme: root.theme }
-    CapsLockOSD { theme: root.theme }
 }

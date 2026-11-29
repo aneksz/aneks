@@ -91,6 +91,27 @@ Item {
         toggle("control", item);
     }
 
+    // ── Pop-ups (volume, Caps Lock) ─────────────────────────────
+    // A quick card that shrinks back by itself. Skipped while a pinned card
+    // is open, or while a real card is showing, so they never interrupt.
+    property var osd: ({ icon: "", label: "", level: -1, on: true })
+    readonly property bool showingOsd: kind === "osd"
+
+    function flash(item, data, ms) {
+        if (pinned || (open && !showingOsd))
+            return;
+        osd = data;
+        if (!showingOsd || target !== item)
+            show("osd", item, false);
+        osdTimer.interval = ms || 1400;
+        osdTimer.restart();
+    }
+
+    Timer {
+        id: osdTimer
+        onTriggered: if (root.showingOsd && !root.cardHovered) root.close()
+    }
+
     function close() {
         kind = "";
         pinned = false;
@@ -193,7 +214,7 @@ Item {
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
                     battery: batteryPanel, display: displayPanel, clipboard: clipboardPanel,
-                    launcher: launcherCard
+                    launcher: launcherCard, osd: osdCard
                 })[root.shownKind] ?? null
             }
         }
@@ -244,6 +265,7 @@ Item {
     Component { id: bluetoothCard; BluetoothCard { theme: root.theme } }
     Component { id: volumeCard; VolumeCard { theme: root.theme } }
 
+    Component { id: osdCard; OsdCard { theme: root.theme; icon: root.osd.icon; label: root.osd.label; level: root.osd.level; on: root.osd.on } }
     Component { id: launcherCard; LauncherCard { theme: root.theme; onDone: root.close() } }
 
     // ── Panels ported from bar2 (cards/ported) ──────────────────
