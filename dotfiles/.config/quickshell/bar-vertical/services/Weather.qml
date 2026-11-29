@@ -21,6 +21,7 @@ Item {
     property string sunrise: ""
     property string sunset: ""
     property var days: []                // [{ date, max, min, code, rain }]
+    property var hours: []               // next 24 h, every 3 h: [{ time: "15:00", temp, code, rain, day }]
 
     readonly property string description: describe(code)
     readonly property string icon: iconFor(code, isDay)
@@ -57,6 +58,7 @@ Item {
         command: ["curl", "-s", "--max-time", "8",
             "https://api.open-meteo.com/v1/forecast?latitude=" + root.latitude + "&longitude=" + root.longitude +
             "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day" +
+            "&hourly=temperature_2m,weather_code,precipitation_probability,is_day" +
             "&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,sunrise,sunset" +
             "&timezone=auto&forecast_days=7"]
         stdout: StdioCollector {
@@ -79,6 +81,22 @@ Item {
                         code: dl.weather_code[i],
                         rain: dl.precipitation_probability_max[i] ?? 0
                     }));
+                    const h = d.hourly;
+                    if (h) {
+                        const now = c.time.slice(0, 13);          // "2026-11-29T15"
+                        let start = h.time.findIndex(t => t.slice(0, 13) >= now);
+                        if (start < 0) start = 0;
+                        const hs = [];
+                        for (let i = start; i < h.time.length && hs.length < 8; i += 3)
+                            hs.push({
+                                time: i === start ? "Now" : h.time[i].slice(11, 16),
+                                temp: Math.round(h.temperature_2m[i]),
+                                code: h.weather_code[i],
+                                rain: h.precipitation_probability[i] ?? 0,
+                                day: h.is_day[i] === 1
+                            });
+                        root.hours = hs;
+                    }
                     root.ready = true;
                 } catch (e) {
                     console.warn("weather: " + e);

@@ -30,6 +30,15 @@ Item {
         const d = Math.floor(uptime / 86400), h = Math.floor(uptime % 86400 / 3600), m = Math.floor(uptime % 3600 / 60);
         return d > 0 ? d + "d " + h + "h" : h > 0 ? h + "h " + m + "m" : m + "m";
     }
+    // Recent CPU / GPU load (0-100), oldest first, for the System page's chart
+    readonly property int historyLength: 40
+    property var cpuHistory: []
+    property var gpuHistory: []
+    function push(list, v) {
+        const out = list.concat([v === null || v === undefined ? 0 : v]);
+        return out.length > historyLength ? out.slice(out.length - historyLength) : out;
+    }
+
     readonly property var ramPercent: ram !== null && ramTotal ? Math.round(ram / ramTotal * 100) : null
 
     Process {
@@ -41,6 +50,8 @@ Item {
                     const d = JSON.parse(line);
                     for (const k of ["uptime", "host", "user", "cpu", "cpuTemp", "gpu", "gpuTemp", "gpuMem", "gpuMemTotal", "ram", "ramTotal", "home", "data"])
                         root[k] = d[k] ?? null;
+                    root.cpuHistory = root.push(root.cpuHistory, root.cpu);
+                    root.gpuHistory = root.push(root.gpuHistory, root.gpu);
                 } catch (e) {
                     console.warn("stats.sh: " + e);
                 }

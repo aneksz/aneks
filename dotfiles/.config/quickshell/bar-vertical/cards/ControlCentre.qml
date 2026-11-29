@@ -109,11 +109,11 @@ RowLayout {
     }
 
     Component { id: mediaPage; MediaPage { theme: root.theme; media: root.media; width: root.pageWidth; pageHeight: root.pageHeight } }
-    Component { id: audioPage; VolumeCard { theme: root.theme; width: root.pageWidth } }
+    Component { id: audioPage; AudioPage { theme: root.theme; width: root.pageWidth; pageHeight: root.pageHeight } }
     Component { id: bluetoothPage; BluetoothCard { theme: root.theme; width: root.pageWidth } }
-    Component { id: systemPage; SystemCard { theme: root.theme; stats: root.stats; width: root.pageWidth } }
-    Component { id: weatherPage; WeatherCard { theme: root.theme; weather: root.weather; width: root.pageWidth } }
-    Component { id: calendarPage; CalendarCard { theme: root.theme; width: root.pageWidth } }
+    Component { id: systemPage; SystemPage { theme: root.theme; stats: root.stats; width: root.pageWidth; pageHeight: root.pageHeight } }
+    Component { id: weatherPage; WeatherPage { theme: root.theme; weather: root.weather; width: root.pageWidth; pageHeight: root.pageHeight } }
+    Component { id: calendarPage; CalendarPage { theme: root.theme; width: root.pageWidth; pageHeight: root.pageHeight } }
     Component { id: themesPage; ThemesCard { theme: root.theme; width: root.pageWidth; listHeight: 460 } }
     Component { id: wallpapersPage; WallpapersCard { theme: root.theme; width: root.pageWidth; listHeight: 380 } }
     Component { id: notificationsPage; NotificationsCard { theme: root.theme; notifications: root.notifications; width: root.pageWidth; listHeight: 440 } }
