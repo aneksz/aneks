@@ -5,8 +5,6 @@ dotfiles/.config/hypr/wallpapers/
 dotfiles/.config/hypr/colors.conf
 dotfiles/.config/hypr/modules/colors.lua
 dotfiles/.config/kitty/colors.conf
-dotfiles/.config/quickshell/Colors.qml
-dotfiles/.config/quickshell/bar1/Colors.qml
 dotfiles/.config/quickshell/bar2/Colors.qml
 face*.png
 # Wallpapers live on /mnt/data/Wallpapers (linked from ~/Pictures/Wallpapers)
