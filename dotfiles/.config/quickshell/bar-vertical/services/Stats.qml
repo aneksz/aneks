@@ -22,7 +22,14 @@ Item {
     property var ramTotal: null     // GiB
     property var home: null         // [free GiB, size GiB]
     property var data: null
+    property int uptime: 0          // seconds
+    property string host: ""
+    property string user: ""
 
+    readonly property string uptimeText: {
+        const d = Math.floor(uptime / 86400), h = Math.floor(uptime % 86400 / 3600), m = Math.floor(uptime % 3600 / 60);
+        return d > 0 ? d + "d " + h + "h" : h > 0 ? h + "h " + m + "m" : m + "m";
+    }
     readonly property var ramPercent: ram !== null && ramTotal ? Math.round(ram / ramTotal * 100) : null
 
     Process {
@@ -32,7 +39,7 @@ Item {
             onRead: line => {
                 try {
                     const d = JSON.parse(line);
-                    for (const k of ["cpu", "cpuTemp", "gpu", "gpuTemp", "gpuMem", "gpuMemTotal", "ram", "ramTotal", "home", "data"])
+                    for (const k of ["uptime", "host", "user", "cpu", "cpuTemp", "gpu", "gpuTemp", "gpuMem", "gpuMemTotal", "ram", "ramTotal", "home", "data"])
                         root[k] = d[k] ?? null;
                 } catch (e) {
                     console.warn("stats.sh: " + e);

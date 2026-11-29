@@ -12,6 +12,9 @@ Item {
     property bool dnd: false
     property int maxPopups: 3
 
+    // When each notification arrived (ms), by id, for "5m ago"
+    property var times: ({})
+
     // Toasts on screen, newest first
     property var popups: []
     // Everything not yet cleared, newest first
@@ -46,6 +49,8 @@ Item {
 
         onNotification: n => {
             n.tracked = true;
+            if (!root.times[n.id])
+                root.times[n.id] = Date.now();
             n.closed.connect(() => root.removePopup(n));
             // Notifications restored after a reload were already shown
             if (n.lastGeneration || root.dnd)

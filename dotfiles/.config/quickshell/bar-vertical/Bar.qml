@@ -12,6 +12,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import Quickshell.Bluetooth
+import Quickshell.Io
 import "modules"
 
 PanelWindow {
@@ -21,6 +22,9 @@ PanelWindow {
     property var stats                   // services/Stats.qml
     property var network                 // services/Network.qml
     property var media                   // services/Media.qml
+    property var weather                 // services/Weather.qml
+    property var notifications           // services/Notifications.qml
+    property var toggles                 // services/Toggles.qml
 
     readonly property int gap: 8         // distance from the screen edges
     readonly property int barWidth: 46
@@ -29,7 +33,7 @@ PanelWindow {
     // While a card is pinned the window covers the screen, so a click anywhere
     // else closes it; otherwise it's just wide enough for a card to grow into.
     anchors { top: true; left: true; bottom: true; right: morph.pinned }
-    implicitWidth: barWidth + gap + 440
+    implicitWidth: barWidth + gap + 560
     exclusiveZone: barWidth + gap / 2
     color: "transparent"
     WlrLayershell.keyboardFocus: morph.pinned ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -59,6 +63,17 @@ PanelWindow {
 
     function run(cmd) { Quickshell.execDetached(cmd); }
 
+    // Keybind: qs ipc -p ~/.config/quickshell/bar-vertical call controlcentre toggle
+    //          (or "open notifications", "open weather", ...)
+    IpcHandler {
+        target: "controlcentre"
+        function toggle(): void { morph.openControl("home", controlCell); }
+        function open(tab: string): void {
+            if (!(morph.pinned && morph.kind === "control") || morph.controlTab !== tab)
+                morph.openControl(tab || "home", controlCell);
+        }
+    }
+
     // Hook a bar icon up to its card
     function peek(cell, kind) { cell.hovered ? morph.hoverIn(kind, cell) : morph.hoverOut(); }
     function gib(v) { return v === null || v === undefined ? "--" : (v >= 100 ? Math.round(v) : v.toFixed(1)) + "G"; }
@@ -82,12 +97,14 @@ PanelWindow {
             spacing: 6
 
             BarCell {
+                id: logoCell
                 theme: bar.theme
                 icon: ""                       // NixOS logo (Nerd Font)
                 iconFont: "JetBrainsMono Nerd Font"
                 iconSize: 20
                 tone: bar.theme.accent
                 onClicked: bar.run(["qs", "ipc", "-p", Quickshell.shellDir, "call", "launcher", "toggle"])
+                onRightClicked: morph.openControl("home", logoCell)
             }
 
             Workspaces {
@@ -227,6 +244,24 @@ PanelWindow {
                             bar.sink.audio.volume = Math.max(0, Math.min(1, bar.sink.audio.volume + d * 0.05));
                     }
                 }
+                BarCell {
+                    id: bellCell
+                    theme: bar.theme
+                    icon: bar.notifications.dnd ? "notifications_off" : "notifications"
+                    value: bar.notifications.history.length > 0 ? String(bar.notifications.history.length) : ""
+                    tone: bar.notifications.history.length > 0 ? bar.theme.accent : bar.theme.fg1
+                    dim: bar.notifications.dnd
+                    active: morph.kind === "control" && morph.target === bellCell
+                    onClicked: morph.openControl("notifications", bellCell)
+                    onMiddleClicked: bar.notifications.dnd = !bar.notifications.dnd
+                }
+                BarCell {
+                    id: controlCell
+                    theme: bar.theme
+                    icon: "tune"
+                    active: morph.kind === "control" && morph.target === controlCell
+                    onClicked: morph.openControl("home", controlCell)
+                }
             }
         }
     }
@@ -239,6 +274,9 @@ PanelWindow {
         stats: bar.stats
         network: bar.network
         media: bar.media
+        weather: bar.weather
+        notifications: bar.notifications
+        toggles: bar.toggles
         barRect: bg
     }
 }

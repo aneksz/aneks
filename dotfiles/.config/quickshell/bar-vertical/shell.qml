@@ -20,12 +20,17 @@ ShellRoot {
     Services.Stats { id: stats }
     Services.Network { id: network }
     Services.Media { id: media }
+    Services.Weather { id: weather }
+    Services.Toggles { id: toggles }
 
     Bar {
         theme: root.theme
         stats: stats
         network: network
         media: media
+        weather: weather
+        notifications: notifications
+        toggles: toggles
     }
 
     // ── Notifications → toasts ──────────────────────────────────

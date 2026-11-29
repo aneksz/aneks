@@ -30,5 +30,8 @@ read -r ram ram_total < <(awk '/^MemTotal/{t=$2} /^MemAvailable/{a=$2}
 disk() { df -B1 --output=avail,size "$1" 2>/dev/null | awk 'NR==2{printf "[%.0f,%.0f]", $1/1073741824, $2/1073741824}'; }
 home=$(disk "$HOME"); data=$(disk /mnt/data)
 
-printf '{"cpu":%s,"cpuTemp":%s,"gpu":%s,"gpuTemp":%s,"gpuMem":%s,"gpuMemTotal":%s,"ram":%s,"ramTotal":%s,"home":%s,"data":%s}\n' \
-    "$cpu" "$cpu_temp" "$gpu" "$gpu_temp" "$gpu_mem" "$gpu_mem_total" "$ram" "$ram_total" "${home:-null}" "${data:-null}"
+uptime=$(awk '{print int($1)}' /proc/uptime)
+host=$(uname -n)
+
+printf '{"uptime":%s,"host":"%s","user":"%s","cpu":%s,"cpuTemp":%s,"gpu":%s,"gpuTemp":%s,"gpuMem":%s,"gpuMemTotal":%s,"ram":%s,"ramTotal":%s,"home":%s,"data":%s}\n' \
+    "$uptime" "$host" "${USER:-$(id -un)}" "$cpu" "$cpu_temp" "$gpu" "$gpu_temp" "$gpu_mem" "$gpu_mem_total" "$ram" "$ram_total" "${home:-null}" "${data:-null}"

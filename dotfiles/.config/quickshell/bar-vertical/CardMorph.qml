@@ -18,10 +18,13 @@ Item {
     property var stats
     property var network
     property var media
+    property var weather
+    property var notifications
+    property var toggles
     property Item barRect                // the bar's background, for colour and bounds
 
     // ── State ───────────────────────────────────────────────────
-    property string kind: ""             // "calendar", "system", "media", "network", "bluetooth", "volume"
+    property string kind: ""             // "calendar", "system", "media", "network", "bluetooth", "volume", "control"
     property Item target: null           // bar icon the card grows from
     property bool pinned: false
     readonly property bool open: kind !== ""
@@ -71,6 +74,19 @@ Item {
         pinned = pin;
         if (pin)
             pinnedOpened();
+    }
+
+    // The control centre, opened on a given tab. Clicking another icon for
+    // it while it's open just switches tab.
+    property string controlTab: "home"
+    function openControl(tab, item) {
+        if (pinned && kind === "control" && loader.item && loader.item.tab !== tab) {
+            loader.item.tab = tab;
+            controlTab = tab;
+            return;
+        }
+        controlTab = tab;
+        toggle("control", item);
     }
 
     function close() {
@@ -162,7 +178,8 @@ Item {
                 Behavior on opacity { NumberAnimation { duration: 140 } }
                 sourceComponent: ({
                     calendar: calendarCard, system: systemCard, media: mediaCard,
-                    network: networkCard, bluetooth: bluetoothCard, volume: volumeCard
+                    network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
+                    control: controlCentre
                 })[root.shownKind] ?? null
             }
         }
@@ -212,6 +229,19 @@ Item {
     Component { id: networkCard; NetworkCard { theme: root.theme; network: root.network } }
     Component { id: bluetoothCard; BluetoothCard { theme: root.theme } }
     Component { id: volumeCard; VolumeCard { theme: root.theme } }
+    Component {
+        id: controlCentre
+        ControlCentre {
+            theme: root.theme
+            stats: root.stats
+            network: root.network
+            media: root.media
+            weather: root.weather
+            notifications: root.notifications
+            toggles: root.toggles
+            tab: root.controlTab
+        }
+    }
 
     // For the window's input mask: the card plus its curves
     readonly property Item region: blob
