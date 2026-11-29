@@ -104,15 +104,11 @@ ColumnLayout {
                 RowLayout {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                     spacing: 10
-                    Text {
-                        text: {
-                            const n = root.label(modelData).toLowerCase();
-                            return n.includes("homepod") || n.includes("airplay") || n.includes("speaker") ? "speaker"
-                                 : n.includes("headphone") || n.includes("headset") ? "headphones"
-                                 : n.includes("hdmi") || n.includes("displayport") ? "tv" : "volume_up";
-                        }
-                        color: parent.parent.current ? root.theme.accent : root.theme.fg1
-                        font { family: "Material Symbols Outlined"; pixelSize: 18 }
+                    DeviceIcon {
+                        theme: root.theme
+                        node: modelData
+                        size: 18
+                        tint: parent.parent.current ? root.theme.accent : root.theme.fg1
                     }
                     Text {
                         Layout.fillWidth: true

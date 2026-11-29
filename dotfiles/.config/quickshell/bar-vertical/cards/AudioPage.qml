@@ -49,12 +49,6 @@ ColumnLayout {
     function appName(node) { return prop(node, "application.name") || label(node); }
     function setVol(node, v) { if (node && node.audio) node.audio.volume = Math.max(0, Math.min(1, v)); }
     function toggleMute(node) { if (node && node.audio) node.audio.muted = !node.audio.muted; }
-    function outputIcon(node) {
-        const n = label(node).toLowerCase();
-        return n.includes("homepod") || n.includes("airplay") || n.includes("speaker") || n.includes("room") || n.includes("study") ? "speaker"
-             : n.includes("headphone") || n.includes("headset") ? "headphones"
-             : n.includes("hdmi") || n.includes("displayport") ? "tv" : "volume_up";
-    }
 
     width: 400
     height: pageHeight
@@ -98,7 +92,7 @@ ColumnLayout {
                 required property var modelData
                 theme: root.theme
                 width: parent.width
-                icon: root.outputIcon(modelData)
+                node: modelData
                 text: root.label(modelData)
                 current: root.sink !== null && modelData.id === root.sink.id
                 onClicked: Pipewire.preferredDefaultAudioSink = modelData
@@ -348,7 +342,7 @@ ColumnLayout {
     component DeviceRow: Rectangle {
         id: dr
         property var theme
-        property string icon
+        property var node
         property string text
         property bool current: false
         signal clicked()
@@ -360,10 +354,11 @@ ColumnLayout {
         RowLayout {
             anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
             spacing: 10
-            Text {
-                text: dr.icon
-                color: dr.current ? dr.theme.accent : dr.theme.fg1
-                font { family: "Material Symbols Outlined"; pixelSize: 18 }
+            DeviceIcon {
+                theme: dr.theme
+                node: dr.node
+                size: 18
+                tint: dr.current ? dr.theme.accent : dr.theme.fg1
             }
             Text {
                 Layout.fillWidth: true
