@@ -17,6 +17,11 @@ Item {
 
     // Toasts on screen, newest first
     property var popups: []
+
+    // Spotify's song-change notifications grow out of the bar's media section
+    // as a now-playing card (Bar.qml) instead of becoming a toast at the top
+    property bool songsAtMedia: true
+    signal songChanged()
     // Everything not yet cleared, newest first (song changes left out)
     readonly property var history: Array.from(server.trackedNotifications.values).filter(n => !isTransient(n)).reverse()
 
@@ -65,6 +70,11 @@ Item {
             if (n.lastGeneration || root.dnd) {
                 if (root.isTransient(n))
                     n.expire();
+                return;
+            }
+            if (root.songsAtMedia && root.isTransient(n)) {
+                root.songChanged();
+                n.expire();
                 return;
             }
             root.popups = [n].concat(root.popups).slice(0, root.maxPopups);

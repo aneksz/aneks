@@ -79,6 +79,18 @@ PanelWindow {
     onVolumeChanged: flashVolume()
     onMutedChanged: flashVolume()
 
+    // Song changes: a now-playing card grows out of the media section (or the
+    // logo when media is hidden), unless the media card is already open
+    Connections {
+        target: bar.notifications
+        function onSongChanged() {
+            if (!bar.morph || bar.morph.kind === "media")
+                return;
+            const at = mediaCell.visible && mediaCell.fits ? mediaCell : logoCell;
+            bar.morph.flash(at, {}, 4000, "nowplaying");
+        }
+    }
+
     // Caps Lock pop-up. Hyprland calls this on the key; the LED is read a
     // moment later so the pop-up shows the real state, not a guess.
     IpcHandler {
