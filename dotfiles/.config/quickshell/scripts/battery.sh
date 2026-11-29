@@ -136,5 +136,21 @@ emit() {
     fi
 }
 
-echo "MOUSE:$(emit "$MOUSE_CODENAME" mouse)"
-echo "KEYBOARD:$(emit "$KEYBOARD_CODENAME" keyboard)"
+# Both devices at once: each `solaar show` takes a couple of seconds to start
+# and query the receiver, so asking one after the other made the keyboard
+# wait for the mouse. If the two queries clash on the receiver and one comes
+# back offline, that one is asked again on its own.
+tmp=$(mktemp -d)
+emit "$MOUSE_CODENAME" mouse > "$tmp/mouse" &
+emit "$KEYBOARD_CODENAME" keyboard > "$tmp/keyboard" &
+wait
+grep -q '|OFFLINE|' "$tmp/mouse" && emit "$MOUSE_CODENAME" mouse > "$tmp/mouse"
+grep -q '|OFFLINE|' "$tmp/keyboard" && emit "$KEYBOARD_CODENAME" keyboard > "$tmp/keyboard"
+
+result="MOUSE:$(cat "$tmp/mouse")
+KEYBOARD:$(cat "$tmp/keyboard")"
+rm -rf "$tmp"
+
+# Keep the last answer so the battery card can show it the moment it opens
+printf '%s\n' "$result" > "$CACHE_DIR/last.tmp" && mv "$CACHE_DIR/last.tmp" "$CACHE_DIR/last"
+printf '%s\n' "$result"

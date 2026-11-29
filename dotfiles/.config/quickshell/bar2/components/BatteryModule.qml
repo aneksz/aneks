@@ -91,6 +91,51 @@ Item {
 // REFRESH ENGINE — single UPower query, both devices
 // ============================================================
 
+// One "MOUSE:pct%|state|serial|path|timeleft" line from battery.sh (or its cache)
+function applyLine(line, when) {
+    const trimmed = line.trim()
+    const sepIndex = trimmed.indexOf(':')
+    if (sepIndex === -1) return
+
+    const tag = trimmed.slice(0, sepIndex)
+    const payload = trimmed.slice(sepIndex + 1)
+    const parts = payload.split('|')
+    if (parts.length < 5) return
+
+    const percent = parseFloat(parts[0]) / 100.0
+    const state = parts[1]
+    const serial = parts[2]
+    const path = parts[3]
+    const timeLeft = parts[4]
+
+    if (tag === "MOUSE") {
+        root.mousePercent = percent
+        root.mouseState = state
+        root.mouseSerial = serial
+        root.mousePath = path
+        root.mouseTimeLeft = timeLeft
+        root.mouseReported = when
+    } else if (tag === "KEYBOARD") {
+        root.keyboardPercent = percent
+        root.keyboardState = state
+        root.keyboardSerial = serial
+        root.keyboardPath = path
+        root.keyboardTimeLeft = timeLeft
+        root.keyboardReported = when
+    }
+}
+
+// Show the last known levels straight away (battery.sh saves them), while
+// the live check below takes its couple of seconds
+Process {
+    id: cacheReader
+    running: true
+    command: ["sh", "-c", "cat \"$HOME/.cache/quickshell-battery/last\" 2>/dev/null"]
+    stdout: SplitParser {
+        onRead: line => root.applyLine(line, "updating…")
+    }
+}
+
 Timer {
     id: pollTimer
     interval: 30000   // 30s — battery % doesn't need 5s granularity
@@ -119,39 +164,7 @@ Process {
     }
 
     stdout: SplitParser {
-        onRead: line => {
-            const trimmed = line.trim()
-            const sepIndex = trimmed.indexOf(':')
-            if (sepIndex === -1) return
-
-            const tag = trimmed.slice(0, sepIndex)
-            const payload = trimmed.slice(sepIndex + 1)
-            const parts = payload.split('|')
-            if (parts.length < 5) return
-
-            const percent = parseFloat(parts[0]) / 100.0
-            const state = parts[1]
-            const serial = parts[2]
-            const path = parts[3]
-            const timeLeft = parts[4]
-            const now = new Date().toLocaleTimeString(Qt.locale(), "hh:mm:ss")
-
-            if (tag === "MOUSE") {
-                root.mousePercent = percent
-                root.mouseState = state
-                root.mouseSerial = serial
-                root.mousePath = path
-                root.mouseTimeLeft = timeLeft
-                root.mouseReported = now
-            } else if (tag === "KEYBOARD") {
-                root.keyboardPercent = percent
-                root.keyboardState = state
-                root.keyboardSerial = serial
-                root.keyboardPath = path
-                root.keyboardTimeLeft = timeLeft
-                root.keyboardReported = now
-            }
-        }
+        onRead: line => root.applyLine(line, new Date().toLocaleTimeString(Qt.locale(), "hh:mm:ss"))
     }
 
     stderr: SplitParser {
