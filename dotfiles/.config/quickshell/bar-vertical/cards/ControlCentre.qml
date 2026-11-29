@@ -31,6 +31,7 @@ RowLayout {
         { id: "system", icon: "monitoring", label: "System" },
         { id: "weather", icon: "partly_cloudy_day", label: "Weather" },
         { id: "calendar", icon: "calendar_month", label: "Calendar" },
+        { id: "themes", icon: "palette", label: "Themes" },
         { id: "notifications", icon: "notifications", label: "Notifications" }
     ]
 
@@ -98,7 +99,7 @@ RowLayout {
             sourceComponent: ({
                 home: homePage, media: mediaPage, audio: audioPage, network: networkPage,
                 bluetooth: bluetoothPage, system: systemPage, weather: weatherPage,
-                calendar: calendarPage, notifications: notificationsPage
+                calendar: calendarPage, themes: themesPage, notifications: notificationsPage
             })[root.tab]
 
             onLoaded: { item.opacity = 0; fadeIn.restart(); }
@@ -113,6 +114,7 @@ RowLayout {
     Component { id: systemPage; SystemCard { theme: root.theme; stats: root.stats; width: root.pageWidth } }
     Component { id: weatherPage; WeatherCard { theme: root.theme; weather: root.weather; width: root.pageWidth } }
     Component { id: calendarPage; CalendarCard { theme: root.theme; width: root.pageWidth } }
+    Component { id: themesPage; ThemesCard { theme: root.theme; width: root.pageWidth; listHeight: 460 } }
     Component { id: notificationsPage; NotificationsCard { theme: root.theme; notifications: root.notifications; width: root.pageWidth; listHeight: 440 } }
 
     // Big square toggle for the home page

@@ -245,6 +245,13 @@ PanelWindow {
                     }
                 }
                 BarCell {
+                    id: themeCell
+                    theme: bar.theme
+                    icon: "palette"
+                    active: morph.kind === "control" && morph.target === themeCell
+                    onClicked: morph.openControl("themes", themeCell)
+                }
+                BarCell {
                     id: bellCell
                     theme: bar.theme
                     icon: bar.notifications.dnd ? "notifications_off" : "notifications"
