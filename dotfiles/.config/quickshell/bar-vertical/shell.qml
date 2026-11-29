@@ -11,12 +11,11 @@ import Quickshell.Services.Notifications
 import "services" as Services
 import "components"
 import "windows"
-import "../bar2/components" as Shared
 
 ShellRoot {
     id: root
 
-    Shared.ThemeEngine { id: themeEngine }
+    Services.ThemeEngine { id: themeEngine }
     readonly property var theme: themeEngine.theme
 
     Services.Stats { id: stats }

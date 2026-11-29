@@ -98,7 +98,7 @@ hl.window_rule({
 })
 
 hl.window_rule({
-  match = { class = "^(com.github.weclaw1.ImageRoll|brave-browser|helium|nwg-look|qemu|qemu-system-x86_64|Surfshark|vesktop|firefox|thunderbird|org.gnome.Nautilus|codium|spotify|steam|org.qbittorrent.qBittorrent|com.rtosta.zapzap|vlc|xdg-desktop-portal-gtk|zen-beta)$" },
+  match = { class = "^(org.localsend.localsend_app|com.github.weclaw1.ImageRoll|brave-browser|helium|nwg-look|qemu|qemu-system-x86_64|Surfshark|vesktop|firefox|thunderbird|org.gnome.Nautilus|codium|spotify|steam|org.qbittorrent.qBittorrent|com.rtosta.zapzap|vlc|xdg-desktop-portal-gtk|zen-beta)$" },
   tag = "+hyprglass_disabled",
   no_blur = true,
   opacity = "1.0 override 1.0 override 1.0 override",

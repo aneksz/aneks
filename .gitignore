@@ -19,3 +19,4 @@ vscodium/aneks-themes/*.vsix
 dotfiles/.config/btop/btop.log
 dotfiles/.config/btop/btop.conf
 dotfiles/.config/hypr/colors.lua
+dotfiles/.config/quickshell/bar-vertical/Colors.qml

@@ -58,7 +58,7 @@ fi
 cp "$THEME_DIR/${THEME}.p10k.zsh" "$HOME/.p10k.zsh"
 (sleep 0.6 && notify-send "Theme Updated" "Applied Theme: $THEME") &
 
-for d in "$QS" "$QS/bar1" "$QS/bar2"; do cp "$THEME_DIR/quickshell_theme.qml" "$d/Colors.qml"; done
+for d in "$QS" "$QS/bar1" "$QS/bar2" "$QS/bar-vertical"; do cp "$THEME_DIR/quickshell_theme.qml" "$d/Colors.qml"; done
 cp "$THEME_DIR/hypr.lua"  "$HYPR/colors.lua"
 
 
