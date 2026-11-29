@@ -17,8 +17,29 @@ ColumnLayout {
     readonly property var nodes: Pipewire.nodes.values
     readonly property var outputs: nodes.filter(n => n.isSink && !n.isStream && n.audio)
     readonly property var inputs: nodes.filter(n => !n.isSink && !n.isStream && n.audio)
-    readonly property var apps: nodes.filter(n => n.isStream && !n.isSink && n.audio)
-    PwObjectTracker { objects: [root.sink, root.source].concat(root.outputs, root.inputs, root.apps).filter(n => n) }
+    // Every program stream; bound by the tracker so their properties fill in
+    readonly property var streams: nodes.filter(n => n.isStream && n.audio)
+    PwObjectTracker { objects: [root.sink, root.source].concat(root.outputs, root.inputs, root.streams).filter(n => n) }
+
+    // Apps actually playing sound: playback streams only (no recorders such as
+    // Cava), merged per app so e.g. several Firefox tabs share one slider.
+    readonly property var hiddenApps: ["cava", "pavucontrol", "quickshell"]
+    readonly property var apps: {
+        const groups = {};
+        const order = [];
+        for (const n of streams) {
+            const props = n.properties || {};
+            if (props["media.class"] !== "Stream/Output/Audio") continue;
+            const name = props["application.name"] || label(n);
+            if (!name || hiddenApps.includes(name.toLowerCase())) continue;
+            if (!groups[name]) { groups[name] = { name: name, icon: props["application.icon-name"] || props["application.process.binary"] || name.toLowerCase(), title: "", nodes: [] }; order.push(name); }
+            groups[name].nodes.push(n);
+            if (!groups[name].title) groups[name].title = props["media.name"] || "";
+        }
+        return order.map(k => groups[k]);
+    }
+    function groupVolume(g) { return g.nodes.length && g.nodes[0].audio ? g.nodes[0].audio.volume : 0; }
+    function groupMuted(g) { return g.nodes.length > 0 && g.nodes.every(n => n.audio && n.audio.muted); }
 
     readonly property real volume: sink && sink.audio ? sink.audio.volume : 0
     readonly property bool muted: sink && sink.audio ? sink.audio.muted : true
@@ -183,10 +204,10 @@ ColumnLayout {
 
             delegate: Rectangle {
                 id: app
-                required property var modelData
-                readonly property bool appMuted: !!(modelData.audio && modelData.audio.muted)
-                readonly property string iconName: root.prop(modelData, "application.icon-name") || root.appName(modelData).toLowerCase()
-                readonly property string iconPath: Quickshell.iconPath(iconName, true)
+                required property var modelData          // { name, icon, title, nodes }
+                readonly property bool appMuted: root.groupMuted(modelData)
+                readonly property real appVolume: root.groupVolume(modelData)
+                readonly property string iconPath: Quickshell.iconPath(modelData.icon, true)
                 width: ListView.view.width
                 height: 58
                 radius: 12
@@ -219,19 +240,19 @@ ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 6
                             Text {
-                                text: root.appName(app.modelData)
+                                text: app.modelData.name
                                 color: root.theme.fg
                                 font { family: root.theme.font; pixelSize: 12; weight: Font.DemiBold }
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: root.prop(app.modelData, "media.name")
+                                text: app.modelData.title !== app.modelData.name ? app.modelData.title : ""
                                 color: root.theme.fg1
                                 elide: Text.ElideRight
                                 font { family: root.theme.font; pixelSize: 11 }
                             }
                             Text {
-                                text: app.modelData.audio ? Math.round(app.modelData.audio.volume * 100) + "%" : ""
+                                text: Math.round(app.appVolume * 100) + "%"
                                 color: root.theme.fg1
                                 font { family: root.theme.font; pixelSize: 11; features: { "tnum": 1 } }
                             }
@@ -239,9 +260,9 @@ ColumnLayout {
                         Slider {
                             theme: root.theme
                             Layout.fillWidth: true
-                            value: app.modelData.audio ? app.modelData.audio.volume : 0
+                            value: app.appVolume
                             dim: app.appMuted
-                            onMoved: v => root.setVol(app.modelData, v)
+                            onMoved: v => app.modelData.nodes.forEach(n => root.setVol(n, v))
                         }
                     }
                     Rectangle {
@@ -260,7 +281,10 @@ ColumnLayout {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.toggleMute(app.modelData)
+                            onClicked: {
+                                const m = !app.appMuted;
+                                app.modelData.nodes.forEach(n => { if (n.audio) n.audio.muted = m; });
+                            }
                         }
                     }
                 }
