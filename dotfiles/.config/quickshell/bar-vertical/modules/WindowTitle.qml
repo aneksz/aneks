@@ -1,0 +1,56 @@
+// modules/WindowTitle.qml
+// The focused window: an app icon over its title, turned on its side.
+import QtQuick
+import Quickshell.Wayland
+
+Item {
+    id: root
+    property var theme
+    property int maxLength: 170
+
+    readonly property var win: ToplevelManager.activeToplevel
+    readonly property string appId: win ? (win.appId || "").toLowerCase() : ""
+    readonly property string title: win ? (win.title || "") : ""
+
+    // Material Symbols icon for common apps; a generic window otherwise
+    readonly property string icon: {
+        const a = appId, t = title.toLowerCase();
+        if (a.includes("kitty") || a.includes("terminal")) return "terminal";
+        if (a.includes("firefox") || a.includes("zen") || a.includes("brave") || a.includes("chrom")) return "language";
+        if (a.includes("codium") || a.includes("code")) return "code";
+        if (a.includes("spotify")) return "music_note";
+        if (a.includes("nautilus") || a.includes("files")) return "folder";
+        if (a.includes("vesktop") || a.includes("discord")) return "forum";
+        if (a.includes("thunderbird") || a.includes("betterbird")) return "mail";
+        if (a.includes("steam")) return "sports_esports";
+        if (a.includes("qbittorrent")) return "download";
+        if (a.includes("libreoffice")) return "description";
+        if (a.includes("imv") || a.includes("image")) return "image";
+        if (a.includes("vlc") || a.includes("mpv")) return "movie";
+        if (t.includes("whatsapp") || a.includes("zapzap")) return "chat";
+        return "web_asset";
+    }
+
+    visible: win !== null && title !== ""
+    implicitWidth: 38
+    implicitHeight: visible ? column.implicitHeight + 12 : 0
+
+    Column {
+        id: column
+        anchors.centerIn: parent
+        spacing: 6
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.icon
+            color: root.theme.accent
+            font { family: "Material Symbols Outlined"; pixelSize: 17 }
+        }
+        VerticalText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            theme: root.theme
+            text: root.title
+            maxLength: root.maxLength
+        }
+    }
+}

@@ -64,9 +64,10 @@ Item {
     }
 
     function show(k, item, pin) {
+        target = item;
+        measure();
         kind = k;
         shownKind = k;
-        target = item;
         pinned = pin;
         if (pin)
             pinnedOpened();
@@ -95,10 +96,23 @@ Item {
     readonly property real fullW: contentW + 40
     readonly property real fullH: contentH + 36
 
-    // Centre on the icon, but stay inside the bar's height
-    readonly property real targetCenter: target ? target.mapToItem(root, 0, target.height / 2).y : height / 2
+    // The card stays put at its icon: icons in the top half of the bar grow
+    // the card downwards from the icon's top edge, icons in the bottom half
+    // grow it upwards from the icon's bottom edge. It never leaves the bar.
     readonly property real minY: barRect ? barRect.y + fillet : 0
     readonly property real maxY: barRect ? barRect.y + barRect.height - fillet : height
+    property real targetTop: 0
+    property real targetBottom: 0
+    property bool growUp: false
+
+    function measure() {
+        if (!target)
+            return;
+        targetTop = target.mapToItem(root, 0, 0).y;
+        targetBottom = targetTop + target.height;
+        growUp = (targetTop + targetBottom) / 2 > (minY + maxY) / 2;
+    }
+    onTargetChanged: measure()
 
     // ── The card ────────────────────────────────────────────────
     Item {
@@ -106,13 +120,13 @@ Item {
         x: root.barRect ? root.barRect.x + root.barRect.width - 1 : 0
         width: root.open ? root.fullW : 0
         height: root.open ? root.fullH : (root.target ? root.target.height : 40)
-        y: Math.max(root.minY, Math.min(root.maxY - height, root.targetCenter - height / 2))
+        y: root.growUp ? Math.max(root.minY, Math.min(root.maxY, root.targetBottom) - height)
+                       : Math.min(Math.max(root.minY, root.targetTop), root.maxY - height)
         visible: width > 1
         clip: true
 
         Behavior on width { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
         Behavior on height { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
-        Behavior on y { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
 
         onWidthChanged: if (width <= 1 && !root.open) root.shownKind = ""
 

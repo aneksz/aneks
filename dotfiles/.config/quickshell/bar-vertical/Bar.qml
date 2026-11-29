@@ -102,12 +102,19 @@ PanelWindow {
                 onHoveredChanged: bar.peek(clockCell, "calendar")
                 onClicked: morph.toggle("calendar", clockCell)
             }
+
+            WindowTitle { theme: bar.theme; maxLength: 150 }
         }
 
         // ── Middle ──────────────────────────────────────────────
+        Item {
+            id: middle
+            anchors { top: top.bottom; bottom: bottomColumn.top; left: parent.left; right: parent.right; margins: 8 }
+        }
         MediaCell {
             id: mediaCell
-            anchors.centerIn: parent
+            anchors.centerIn: middle
+            titleLength: Math.max(0, Math.min(170, middle.height - 60))
             theme: bar.theme
             media: bar.media
             active: morph.kind === "media"
@@ -118,6 +125,7 @@ PanelWindow {
 
         // ── Bottom ──────────────────────────────────────────────
         Column {
+            id: bottomColumn
             anchors { bottom: parent.bottom; bottomMargin: 6; horizontalCenter: parent.horizontalCenter }
             spacing: 6
 
