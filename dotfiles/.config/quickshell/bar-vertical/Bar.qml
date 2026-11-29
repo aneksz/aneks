@@ -63,6 +63,12 @@ PanelWindow {
         }
     }
 
+    // Keybind: qs ipc -p ~/.config/quickshell/bar-vertical call launcher toggle
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void { morph.toggle("launcher", logoCell); }
+    }
+
     // Keybind: qs ipc -p ~/.config/quickshell/bar-vertical call clipboard toggle
     IpcHandler {
         target: "clipboard"
@@ -98,7 +104,8 @@ PanelWindow {
                 iconFont: "JetBrainsMono Nerd Font"
                 iconSize: 20
                 tone: bar.theme.accent
-                onClicked: bar.run(["qs", "ipc", "-p", Quickshell.shellDir, "call", "launcher", "toggle"])
+                active: morph?.kind === "launcher"
+                onClicked: morph.toggle("launcher", logoCell)
                 onRightClicked: morph.openControl("home", logoCell)
             }
 

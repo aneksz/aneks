@@ -1,2 +1,3 @@
 #!/usr/bin/env bash
-qs ipc -c ~/.config/quickshell/bar1 call launcher toggle
+# Toggle the vertical bar's launcher (e.g. from a Hyprland keybind)
+qs ipc -p ~/.config/quickshell/bar-vertical call launcher toggle

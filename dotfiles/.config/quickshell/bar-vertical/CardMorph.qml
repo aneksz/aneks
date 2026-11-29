@@ -175,6 +175,7 @@ Item {
 
             Loader {
                 id: loader
+                focus: true                  // pass keyboard focus to the card (launcher, git, clipboard)
                 x: 22
                 y: 18
                 // Fade the content in once the card has mostly grown
@@ -184,7 +185,8 @@ Item {
                     calendar: calendarCard, system: systemCard, media: mediaCard,
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
-                    battery: batteryPanel, display: displayPanel, clipboard: clipboardPanel
+                    battery: batteryPanel, display: displayPanel, clipboard: clipboardPanel,
+                    launcher: launcherCard
                 })[root.shownKind] ?? null
             }
         }
@@ -234,6 +236,8 @@ Item {
     Component { id: networkCard; NetworkModule { theme: root.theme } }
     Component { id: bluetoothCard; BluetoothCard { theme: root.theme } }
     Component { id: volumeCard; VolumeCard { theme: root.theme } }
+
+    Component { id: launcherCard; LauncherCard { theme: root.theme; onDone: root.close() } }
 
     // ── Panels ported from bar2 (cards/ported) ──────────────────
     // They fill whatever box they're given, so each gets bar2's size for it.
