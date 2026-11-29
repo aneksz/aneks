@@ -29,15 +29,43 @@ ColumnLayout {
         extras: [
             Toggle {
                 theme: root.theme
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                 checked: root.notifications.dnd
                 onToggled: root.notifications.dnd = !root.notifications.dnd
             },
-            IconButton {
-                theme: root.theme
-                size: 30
-                icon: "clear_all"
+            // Pill the same height as the DND switch
+            Rectangle {
                 visible: root.notifications.history.length > 0
-                onClicked: root.notifications.clearAll()
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                width: clearRow.implicitWidth + 16
+                height: 22
+                radius: 11
+                color: clearMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.3) : root.theme.surfaceAlt
+                Behavior on color { ColorAnimation { duration: 120 } }
+                Row {
+                    id: clearRow
+                    anchors.centerIn: parent
+                    spacing: 4
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "clear_all"
+                        color: root.theme.fg1
+                        font { family: "Material Symbols Outlined"; pixelSize: 14 }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Clear"
+                        color: root.theme.fg1
+                        font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+                    }
+                }
+                MouseArea {
+                    id: clearMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.notifications.clearAll()
+                }
             }
         ]
     }
