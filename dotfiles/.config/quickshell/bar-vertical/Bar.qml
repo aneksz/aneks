@@ -250,6 +250,7 @@ PanelWindow {
                     icon: "palette"
                     active: morph.kind === "control" && morph.target === themeCell
                     onClicked: morph.openControl("themes", themeCell)
+                    onRightClicked: morph.openControl("wallpapers", themeCell)
                 }
                 BarCell {
                     id: bellCell
