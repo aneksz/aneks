@@ -14,6 +14,7 @@ Item {
     property color tone: theme.fg1       // icon colour
     property bool active: false          // tinted background, e.g. while its popup is open
     property bool dim: false             // muted look, e.g. Bluetooth off
+    property bool inline: false          // value beside the icon (top bar) instead of under it
     readonly property bool hovered: mouse.containsMouse
 
     signal clicked()
@@ -21,8 +22,8 @@ Item {
     signal middleClicked()
     signal scrolled(int delta)           // +1 up, -1 down
 
-    implicitWidth: Math.max(38, valueText.implicitWidth + 10)
-    implicitHeight: value === "" ? 34 : 44
+    implicitWidth: inline ? Math.max(34, content.implicitWidth + 16) : Math.max(38, valueText.implicitWidth + 10)
+    implicitHeight: inline || value === "" ? 34 : 44
 
     Rectangle {
         anchors.fill: parent
@@ -33,12 +34,13 @@ Item {
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 
-    Column {
+    Line {
+        id: content
+        horizontal: root.inline
         anchors.centerIn: parent
-        spacing: 1
+        spacing: root.inline ? 5 : 1
 
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
             text: root.icon
             color: root.active ? root.theme.accent : root.dim ? root.theme.inactive : root.tone
             font { family: root.iconFont; pixelSize: root.iconSize }
@@ -49,11 +51,10 @@ Item {
 
         Text {
             id: valueText
-            anchors.horizontalCenter: parent.horizontalCenter
             visible: root.value !== ""
             text: root.value
             color: root.dim ? root.theme.inactive : root.theme.fg
-            font { family: root.theme.font; pixelSize: 10; weight: Font.DemiBold; features: { "tnum": 1 } }
+            font { family: root.theme.font; pixelSize: root.inline ? 11 : 10; weight: Font.DemiBold; features: { "tnum": 1 } }
         }
     }
 

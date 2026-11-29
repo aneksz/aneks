@@ -166,6 +166,7 @@ PanelWindow {
             BarCell {
                 id: logoCell
                 theme: bar.theme
+                inline: bar.horizontal
                 icon: ""                       // NixOS logo (Nerd Font)
                 iconFont: "JetBrainsMono Nerd Font"
                 iconSize: 20
@@ -197,6 +198,7 @@ PanelWindow {
                 id: timerCell
                 visible: !!(bar.timer && bar.timer.active)
                 theme: bar.theme
+                inline: bar.horizontal
                 readonly property int secsLeft: bar.timer ? bar.timer.remaining : 0
                 icon: bar.timer && bar.timer.finished ? "alarm" : bar.timer && bar.timer.running ? "timer" : "timer_pause"
                 tone: bar.timer && (bar.timer.finished || bar.timer.warning) ? bar.theme.error : bar.theme.accent
@@ -225,6 +227,12 @@ PanelWindow {
             id: mediaCell
             anchors.centerIn: middle
             horizontal: bar.horizontal
+            // top bar: fade out rather than overlap when the space runs out
+            // (narrow screen, long window title)
+            readonly property bool fits: !bar.horizontal || middle.width >= implicitWidth
+            opacity: fits ? 1 : 0
+            enabled: fits
+            Behavior on opacity { NumberAnimation { duration: 150 } }
             titleLength: bar.horizontal ? Math.max(0, Math.min(300, middle.width - 90))
                                         : Math.max(0, Math.min(170, middle.height - 60))
             theme: bar.theme
@@ -251,6 +259,7 @@ PanelWindow {
                 BarCell {
                     id: cpuCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "memory"
                     value: bar.stats.cpu === null ? "--" : bar.stats.cpu + "%"
                     tone: bar.stats.cpu >= 85 ? bar.theme.error : bar.theme.fg1
@@ -261,6 +270,7 @@ PanelWindow {
                 BarCell {
                     id: gpuCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "thermostat"
                     value: bar.stats.gpuTemp === null ? "--" : bar.stats.gpuTemp + "°"
                     tone: bar.stats.gpuTemp >= 80 ? bar.theme.error : bar.theme.fg1
@@ -271,6 +281,7 @@ PanelWindow {
                 BarCell {
                     id: ramCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "memory_alt"
                     value: bar.gib(bar.stats.ram)
                     tone: bar.stats.ramPercent >= 90 ? bar.theme.error : bar.theme.fg1
@@ -281,6 +292,7 @@ PanelWindow {
                 BarCell {
                     id: diskCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "hard_drive"
                     value: bar.stats.home ? bar.gib(bar.stats.home[0]) : "--"   // free space
                     active: morph?.kind === "system" && morph.target === diskCell
@@ -307,6 +319,7 @@ PanelWindow {
                 BarCell {
                     id: updatesCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "system_update"
                     value: bar.repo.updates > 0 ? String(bar.repo.updates) : ""
                     tone: bar.repo.updates > 0 ? bar.theme.accent : bar.theme.fg1
@@ -316,6 +329,7 @@ PanelWindow {
                 BarCell {
                     id: gitCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "commit"
                     value: bar.repo.gitChanges > 0 ? String(bar.repo.gitChanges)
                          : bar.repo.gitAhead > 0 ? "↑" + bar.repo.gitAhead : ""
@@ -326,6 +340,7 @@ PanelWindow {
                 BarCell {
                     id: batteryCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "mouse"
                     active: morph?.kind === "battery"
                     onHoveredChanged: bar.peek(batteryCell, "battery")
@@ -334,6 +349,7 @@ PanelWindow {
                 BarCell {
                     id: displayCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "brightness_6"
                     active: morph?.kind === "display"
                     onClicked: morph.toggle("display", displayCell)
@@ -341,6 +357,7 @@ PanelWindow {
                 BarCell {
                     id: clipboardCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "content_paste"
                     active: morph?.kind === "clipboard"
                     onClicked: morph.toggle("clipboard", clipboardCell)
@@ -362,6 +379,7 @@ PanelWindow {
                 BarCell {
                     id: netCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: bar.network.icon
                     value: bar.network.connected ? (bar.network.type === "wifi" ? bar.network.signal + "%" : "LAN") : "off"
                     dim: !bar.network.connected
@@ -373,6 +391,7 @@ PanelWindow {
                 BarCell {
                     id: btCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: !bar.btOn ? "bluetooth_disabled" : bar.btConnected > 0 ? "bluetooth_connected" : "bluetooth"
                     value: bar.btOn && bar.btConnected > 0 ? String(bar.btConnected) : ""
                     dim: !bar.btOn
@@ -384,6 +403,7 @@ PanelWindow {
                 BarCell {
                     id: volCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: bar.muted ? "volume_off" : bar.volume > 50 ? "volume_up" : bar.volume > 0 ? "volume_down" : "volume_mute"
                     value: bar.muted ? "mute" : bar.volume + ""
                     dim: bar.muted
@@ -399,6 +419,7 @@ PanelWindow {
                 BarCell {
                     id: themeCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "palette"
                     active: morph?.kind === "control" && morph.target === themeCell
                     onClicked: morph.openControl("themes", themeCell)
@@ -407,6 +428,7 @@ PanelWindow {
                 BarCell {
                     id: bellCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: bar.notifications.dnd ? "notifications_off" : "notifications"
                     value: bar.notifications.history.length > 0 ? String(bar.notifications.history.length) : ""
                     tone: bar.notifications.history.length > 0 ? bar.theme.accent : bar.theme.fg1
@@ -418,6 +440,7 @@ PanelWindow {
                 BarCell {
                     id: controlCell
                     theme: bar.theme
+                    inline: bar.horizontal
                     icon: "tune"
                     active: morph?.kind === "control" && morph.target === controlCell
                     onClicked: morph.openControl("home", controlCell)
