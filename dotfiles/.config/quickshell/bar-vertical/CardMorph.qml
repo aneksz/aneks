@@ -40,12 +40,17 @@ Item {
 
     signal pinnedOpened()                // Bar gives the window keyboard focus
 
-    function hoverIn(k, item) {
+    // `tray` (optional): the SystemTrayItem whose menu the "tray" card shows
+    property var trayItem: null
+    property var pendingTray: null
+
+    function hoverIn(k, item, tray) {
         closeTimer.stop();
-        if (pinned || kind === k)
+        if (pinned || (kind === k && target === item))
             return;
         pendingKind = k;
         pendingTarget = item;
+        pendingTray = tray ?? null;
         if (open)
             openTimer.triggered();       // already showing one: switch straight away
         else
@@ -58,17 +63,19 @@ Item {
             closeTimer.restart();
     }
 
-    function toggle(k, item) {
+    function toggle(k, item, tray) {
         openTimer.stop();
         closeTimer.stop();
-        if (pinned && kind === k) {
+        if (pinned && kind === k && (k !== "tray" || trayItem === tray)) {
             close();
             return;
         }
-        show(k, item, true);
+        show(k, item, true, tray);
     }
 
-    function show(k, item, pin) {
+    function show(k, item, pin, tray) {
+        if (tray !== undefined)
+            trayItem = tray;
         target = item;
         measure();
         kind = k;
@@ -120,7 +127,7 @@ Item {
     Timer {
         id: openTimer
         interval: 260
-        onTriggered: root.show(root.pendingKind, root.pendingTarget, false)
+        onTriggered: root.show(root.pendingKind, root.pendingTarget, false, root.pendingTray)
     }
     Timer {
         id: closeTimer
@@ -214,7 +221,7 @@ Item {
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
                     battery: batteryPanel, display: displayPanel, clipboard: clipboardPanel,
-                    launcher: launcherCard, osd: osdCard
+                    launcher: launcherCard, osd: osdCard, tray: trayCard
                 })[root.shownKind] ?? null
             }
         }
@@ -248,6 +255,21 @@ Item {
     Component { id: volumeCard; VolumeCard { theme: root.theme } }
 
     Component { id: osdCard; OsdCard { theme: root.theme; icon: root.osd.icon; label: root.osd.label; level: root.osd.level; lit: root.osd.lit } }
+    // A tray app's own menu, drawn in the theme (bar2's TrayMenu)
+    Component {
+        id: trayCard
+        Item {
+            implicitWidth: 300
+            implicitHeight: trayMenu.implicitHeight
+            TrayMenu {
+                id: trayMenu
+                anchors.fill: parent
+                theme: root.theme
+                trayItem: root.trayItem
+                onCloseRequested: root.close()
+            }
+        }
+    }
     Component { id: launcherCard; LauncherCard { theme: root.theme; onDone: root.close() } }
 
     // ── Panels ported from bar2 (cards/ported) ──────────────────

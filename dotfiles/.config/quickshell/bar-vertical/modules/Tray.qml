@@ -1,6 +1,7 @@
 // modules/Tray.qml
-// System tray stacked vertically. Left-click activates, right-click opens
-// the app's own menu next to the bar.
+// System tray stacked vertically. Hover an icon to peek at the app's menu
+// (it grows out of the bar, drawn in the theme), right-click to pin it,
+// left-click activates the app, middle-click is its secondary action.
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
@@ -10,7 +11,8 @@ Item {
     id: root
 
     property var theme
-    property var window                  // the bar's PanelWindow, for menus
+    property var window                  // the bar's PanelWindow
+    property var morph                   // CardMorph: menus grow out of the bar
 
     visible: SystemTray.items.values.length > 0
     implicitWidth: 38
@@ -33,6 +35,7 @@ Item {
             model: SystemTray.items
 
             Item {
+                id: trayIcon
                 required property var modelData
                 width: 26
                 height: 26
@@ -63,10 +66,15 @@ Item {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     cursorShape: Qt.PointingHandCursor
+                    onContainsMouseChanged: {
+                        if (!root.morph || !modelData.hasMenu)
+                            return;
+                        containsMouse ? root.morph.hoverIn("tray", trayIcon, modelData) : root.morph.hoverOut();
+                    }
                     onClicked: e => {
                         if (e.button === Qt.RightButton || (modelData.onlyMenu && modelData.hasMenu)) {
-                            const p = mapToItem(null, width + 10, 0);
-                            modelData.display(root.window, p.x, p.y);
+                            if (root.morph && modelData.hasMenu)
+                                root.morph.toggle("tray", trayIcon, modelData);
                         } else if (e.button === Qt.MiddleButton) {
                             modelData.secondaryActivate();
                         } else {

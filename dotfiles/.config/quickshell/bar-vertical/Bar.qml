@@ -236,7 +236,7 @@ PanelWindow {
                 opacity: 0.4
             }
 
-            Tray { theme: bar.theme; window: bar }
+            Tray { theme: bar.theme; window: bar; morph: bar.morph }
 
             // Tools: panels ported from bar2
             Column {
