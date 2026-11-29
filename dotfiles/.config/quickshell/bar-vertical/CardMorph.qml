@@ -335,6 +335,7 @@ Item {
             notifications: root.notifications
             toggles: root.toggles
             tab: root.controlTab
+            onOpenCard: k => root.show(k, root.target, true)
         }
     }
 

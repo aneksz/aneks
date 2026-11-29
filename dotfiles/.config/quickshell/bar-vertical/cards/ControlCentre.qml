@@ -21,12 +21,12 @@ RowLayout {
     property var toggles
 
     property string tab: "home"
+    signal openCard(string kind)     // asks the morph to swap to one of the bar's own cards
 
     readonly property var tabs: [
         { id: "home", icon: "home", label: "Home" },
         { id: "media", icon: "music_note", label: "Media" },
         { id: "audio", icon: "volume_up", label: "Audio" },
-        { id: "network", icon: "lan", label: "Network" },
         { id: "bluetooth", icon: "bluetooth", label: "Bluetooth" },
         { id: "system", icon: "monitoring", label: "System" },
         { id: "weather", icon: "partly_cloudy_day", label: "Weather" },
@@ -98,7 +98,7 @@ RowLayout {
             anchors { left: parent.left; top: parent.top }
             width: root.pageWidth
             sourceComponent: ({
-                home: homePage, media: mediaPage, audio: audioPage, network: networkPage,
+                home: homePage, media: mediaPage, audio: audioPage,
                 bluetooth: bluetoothPage, system: systemPage, weather: weatherPage,
                 calendar: calendarPage, themes: themesPage, wallpapers: wallpapersPage, notifications: notificationsPage
             })[root.tab]
@@ -110,7 +110,6 @@ RowLayout {
 
     Component { id: mediaPage; MediaPage { theme: root.theme; media: root.media; width: root.pageWidth; pageHeight: root.pageHeight } }
     Component { id: audioPage; VolumeCard { theme: root.theme; width: root.pageWidth } }
-    Component { id: networkPage; NetworkCard { theme: root.theme; network: root.network; width: root.pageWidth } }
     Component { id: bluetoothPage; BluetoothCard { theme: root.theme; width: root.pageWidth } }
     Component { id: systemPage; SystemCard { theme: root.theme; stats: root.stats; width: root.pageWidth } }
     Component { id: weatherPage; WeatherCard { theme: root.theme; weather: root.weather; width: root.pageWidth } }
@@ -325,7 +324,7 @@ RowLayout {
                     icon: "vpn_lock"
                     label: root.network.vpn ? "VPN on" : "VPN off"
                     on: root.network.vpn
-                    onClicked: root.tab = "network"
+                    onClicked: root.openCard("network")   // the bar's network card has the VPN controls
                 }
             }
 

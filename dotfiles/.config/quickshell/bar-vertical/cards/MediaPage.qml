@@ -259,8 +259,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.topMargin: 2
-        radius: 16
-        color: root.theme.surfaceAlt
+        color: "transparent"
         clip: true
 
         readonly property bool showLyrics: !!(root.media && root.media.lyricsOpen)
@@ -268,7 +267,7 @@ ColumnLayout {
         // Lyrics
         ListView {
             id: lyricsList
-            anchors { fill: parent; margins: 14 }
+            anchors { fill: parent; topMargin: 4; bottomMargin: 4 }
             visible: parent.showLyrics && root.media.hasLyrics
             model: root.media ? root.media.lyricLines : []
             interactive: false
@@ -315,8 +314,8 @@ ColumnLayout {
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 36
             gradient: Gradient {
-                GradientStop { position: 0; color: root.theme.surfaceAlt }
-                GradientStop { position: 1; color: Qt.rgba(root.theme.surfaceAlt.r, root.theme.surfaceAlt.g, root.theme.surfaceAlt.b, 0) }
+                GradientStop { position: 0; color: root.theme.bg }
+                GradientStop { position: 1; color: Qt.rgba(root.theme.bg.r, root.theme.bg.g, root.theme.bg.b, 0) }
             }
         }
         Rectangle {
@@ -324,8 +323,8 @@ ColumnLayout {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 36
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(root.theme.surfaceAlt.r, root.theme.surfaceAlt.g, root.theme.surfaceAlt.b, 0) }
-                GradientStop { position: 1; color: root.theme.surfaceAlt }
+                GradientStop { position: 0; color: Qt.rgba(root.theme.bg.r, root.theme.bg.g, root.theme.bg.b, 0) }
+                GradientStop { position: 1; color: root.theme.bg }
             }
         }
 
@@ -352,7 +351,7 @@ ColumnLayout {
         // Visualiser when lyrics are hidden: mirrored Cava bars
         Item {
             id: viz
-            anchors { fill: parent; margins: 18 }
+            anchors { fill: parent; topMargin: 12; bottomMargin: 12 }
             visible: !parent.showLyrics
 
             readonly property var levels: root.media ? root.media.levels : []
