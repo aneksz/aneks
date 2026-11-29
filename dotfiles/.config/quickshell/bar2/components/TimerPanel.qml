@@ -20,6 +20,14 @@ FocusScope {
     focus: true
 
     property int selectedSeconds: 300
+    // The time shows unselected and without a cursor when the panel opens;
+    // the first digit typed (or Backspace) still starts a fresh time
+    property bool freshInput: true
+    function focusInput() {
+        freshInput = true;
+        timeInput.forceActiveFocus();
+        timeInput.cursorPosition = timeInput.text.length;
+    }
     readonly property var presets: [5, 10, 25, 45]   // minutes
 
     readonly property string mode: !timer || !timer.active ? "setup"
@@ -91,7 +99,7 @@ FocusScope {
     onModeChanged: {
         if (mode === "setup") {
             timeInput.text = timer.format(selectedSeconds);
-            Qt.callLater(() => { timeInput.forceActiveFocus(); timeInput.selectAll(); });
+            Qt.callLater(root.focusInput);
         } else {
             root.forceActiveFocus();
         }
@@ -100,7 +108,7 @@ FocusScope {
     Component.onCompleted: {
         timeInput.text = timer ? timer.format(selectedSeconds) : "05:00";
         if (mode === "setup")
-            Qt.callLater(() => { timeInput.forceActiveFocus(); timeInput.selectAll(); });
+            Qt.callLater(root.focusInput);
     }
 
     // ── Building blocks ─────────────────────────────────────────
@@ -263,8 +271,27 @@ FocusScope {
                     horizontalAlignment: TextInput.AlignHCenter
                     font { family: root.theme.font; pixelSize: 58; weight: Font.Light; features: { "tnum": 1 } }
                     validator: RegularExpressionValidator { regularExpression: /^[0-9:]{0,8}$/ }
+                    cursorDelegate: Rectangle {
+                        width: 2
+                        color: root.theme.accent
+                        visible: !root.freshInput && timeInput.cursorVisible
+                    }
+                    Keys.onPressed: event => {
+                        if (!root.freshInput)
+                            return;
+                        if (/^[0-9:]$/.test(event.text)) {
+                            timeInput.text = "";             // the typed digit then goes in as normal
+                            root.freshInput = false;
+                        } else if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) {
+                            timeInput.text = "";
+                            root.freshInput = false;
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
+                            root.freshInput = false;         // editing in place: show the cursor
+                        }
+                    }
                     onAccepted: root.startSelected()
-                    onEditingFinished: root.commitInput()
+                    onEditingFinished: { root.commitInput(); root.freshInput = true; }
                 }
 
                 Text {
