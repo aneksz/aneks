@@ -1,5 +1,6 @@
 // modules/Clock.qml
 // Time stacked for a vertical bar: hours over minutes, date underneath.
+// On the top bar: "16:41" with the date beside it.
 import QtQuick
 import Quickshell
 
@@ -8,13 +9,14 @@ Item {
 
     property var theme
     property bool active: false
+    property bool horizontal: false
     readonly property bool hovered: mouse.containsMouse
     signal clicked()
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
-    implicitWidth: 38
-    implicitHeight: column.implicitHeight + 14
+    implicitWidth: horizontal ? row.implicitWidth + 20 : 38
+    implicitHeight: horizontal ? 38 : column.implicitHeight + 14
 
     Rectangle {
         anchors.fill: parent
@@ -25,8 +27,42 @@ Item {
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 
+    // Top bar
+    Row {
+        id: row
+        visible: root.horizontal
+        anchors.centerIn: parent
+        spacing: 8
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            Text {
+                text: Qt.formatTime(clock.date, "hh")
+                color: root.theme.fg
+                font { family: root.theme.font; pixelSize: 15; weight: Font.Bold; features: { "tnum": 1 } }
+            }
+            Text {
+                text: ":"
+                color: root.theme.fg1
+                font { family: root.theme.font; pixelSize: 15; weight: Font.Bold }
+            }
+            Text {
+                text: Qt.formatTime(clock.date, "mm")
+                color: root.theme.accent
+                font { family: root.theme.font; pixelSize: 15; weight: Font.Bold; features: { "tnum": 1 } }
+            }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Qt.formatDate(clock.date, "ddd d MMM")
+            color: root.theme.fg1
+            font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+        }
+    }
+
+    // Side bar
     Column {
         id: column
+        visible: !root.horizontal
         anchors.centerIn: parent
         spacing: -2
 

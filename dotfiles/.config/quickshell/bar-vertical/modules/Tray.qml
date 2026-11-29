@@ -13,10 +13,11 @@ Item {
     property var theme
     property var window                  // the bar's PanelWindow
     property var morph                   // CardMorph: menus grow out of the bar
+    property bool horizontal: false
 
     visible: SystemTray.items.values.length > 0
-    implicitWidth: 38
-    implicitHeight: visible ? column.implicitHeight + 12 : 0
+    implicitWidth: horizontal ? (visible ? column.implicitWidth + 12 : 0) : 38
+    implicitHeight: horizontal ? 38 : (visible ? column.implicitHeight + 12 : 0)
 
     Rectangle {
         anchors.fill: parent
@@ -26,8 +27,9 @@ Item {
         opacity: 0.6
     }
 
-    Column {
+    Line {
         id: column
+        horizontal: root.horizontal
         anchors.centerIn: parent
         spacing: 6
 

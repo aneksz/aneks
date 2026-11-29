@@ -21,6 +21,7 @@ RowLayout {
     property var toggles
 
     property string tab: "home"
+    property string edge: "left"         // which edge this bar is on, for the Bar layout switch
     signal openCard(string kind)     // asks the morph to swap to one of the bar's own cards
 
     readonly property var tabs: [
@@ -368,7 +369,8 @@ RowLayout {
                 }
             }
 
-            // Bar layout: switch to bar2 (bar-switch.sh remembers the choice for next login)
+            // Bar layout: Island (bar2), this bar down the side, or this bar along the top.
+            // bar-switch.sh remembers the choice for next login.
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 40
@@ -379,7 +381,7 @@ RowLayout {
                     anchors { fill: parent; leftMargin: 14; rightMargin: 5 }
                     spacing: 8
                     Text {
-                        text: "dock_to_right"
+                        text: root.edge === "top" ? "toolbar" : "dock_to_right"
                         color: root.theme.fg1
                         font { family: "Material Symbols Outlined"; pixelSize: 18 }
                     }
@@ -392,11 +394,12 @@ RowLayout {
                     Repeater {
                         model: [
                             { id: "bar2", icon: "top_panel_open", label: "Island" },
-                            { id: "bar-vertical", icon: "dock_to_right", label: "Vertical" }
+                            { id: "bar-vertical", icon: "dock_to_right", label: "Vertical" },
+                            { id: "bar-top", icon: "toolbar", label: "Top" }
                         ]
                         Rectangle {
                             required property var modelData
-                            readonly property bool current: modelData.id === "bar-vertical"   // this is the vertical bar
+                            readonly property bool current: modelData.id === (root.edge === "top" ? "bar-top" : "bar-vertical")
                             implicitWidth: segRow.implicitWidth + 20
                             implicitHeight: 30
                             radius: 11

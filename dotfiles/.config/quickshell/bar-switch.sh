@@ -1,39 +1,57 @@
 #!/usr/bin/env bash
-# bar-switch.sh [bar2 | bar-vertical | toggle | start]
-# Switches between the two Quickshell bars and remembers the choice.
-#   bar2 / bar-vertical  switch to that bar
-#   toggle               switch to the other one
-#   start                (re)start the remembered bar; used by autostart and relaunch.sh
+# bar-switch.sh [bar2 | bar-vertical | bar-top | bar | toggle | start]
+# Switches between the bars and remembers the choice.
+#   bar2          the Island bar
+#   bar-vertical  the new bar down the left edge
+#   bar-top       the same bar along the top (bar-vertical run with BAR_EDGE=top)
+#   bar           whichever of bar-vertical / bar-top was used last
+#   toggle        Island bar <-> the last of the other two
+#   start         (re)start the remembered bar; used by autostart and relaunch.sh
 # The bars' own switch buttons run this detached, so it survives the bar it closes.
 set -u
 base="$HOME/.config/quickshell"
-bars=(bar2 bar-vertical)
-state="${XDG_STATE_HOME:-$HOME/.local/state}/aneks/active-bar"
-mkdir -p "$(dirname "$state")"
+layouts=(bar2 bar-vertical bar-top)
+dir="${XDG_STATE_HOME:-$HOME/.local/state}/aneks"
+state="$dir/active-bar"       # the layout in use
+last="$dir/last-new-bar"      # bar-vertical or bar-top, whichever was used last
+mkdir -p "$dir"
 
 # One switch at a time (a double click shouldn't start two bars)
-exec 9>"$(dirname "$state")/bar-switch.lock"
+exec 9>"$dir/bar-switch.lock"
 flock -n 9 || exit 0
 
 current=$(cat "$state" 2>/dev/null)
-[[ " ${bars[*]} " == *" $current "* ]] || current=bar2
+[[ " ${layouts[*]} " == *" $current "* ]] || current=bar2
+newbar=$(cat "$last" 2>/dev/null)
+[[ "$newbar" == bar-vertical || "$newbar" == bar-top ]] || newbar=bar-vertical
 
 case "${1:-toggle}" in
-    bar2|bar-vertical) want=$1 ;;
-    toggle) [ "$current" = bar2 ] && want=bar-vertical || want=bar2 ;;
+    bar2|bar-vertical|bar-top) want=$1 ;;
+    bar) want=$newbar ;;
+    toggle) [ "$current" = bar2 ] && want=$newbar || want=bar2 ;;
     start) want=$current ;;
-    *) echo "usage: bar-switch.sh [bar2|bar-vertical|toggle|start]" >&2; exit 2 ;;
+    *) echo "usage: bar-switch.sh [bar2|bar-vertical|bar-top|bar|toggle|start]" >&2; exit 2 ;;
 esac
 
 echo "$want" > "$state"
+[ "$want" = bar2 ] || echo "$want" > "$last"
 
 # Stop every bar, then start the chosen one fully detached
-for b in "${bars[@]}"; do qs kill -p "$base/$b" >/dev/null 2>&1; done
+for b in bar2 bar-vertical; do qs kill -p "$base/$b" >/dev/null 2>&1; done
 sleep 0.3
 # (9>&- : the new bar mustn't inherit the lock, or the next switch would be ignored)
-QT_QPA_PLATFORMTHEME=qt6ct setsid -f qs -p "$base/$want" >/dev/null 2>&1 < /dev/null 9>&-
+case "$want" in
+    bar2)         dir_=bar2;         edge=left ;;
+    bar-vertical) dir_=bar-vertical; edge=left ;;
+    bar-top)      dir_=bar-vertical; edge=top ;;
+esac
+BAR_EDGE=$edge QT_QPA_PLATFORMTHEME=qt6ct setsid -f qs -p "$base/$dir_" >/dev/null 2>&1 < /dev/null 9>&-
 
 if [ "${1:-toggle}" != start ]; then
-    [ "$want" = bar2 ] && name="Island bar" || name="Vertical bar"
+    case "$want" in
+        bar2) name="Island bar" ;;
+        bar-vertical) name="Vertical bar" ;;
+        bar-top) name="Top bar" ;;
+    esac
     (sleep 1.5; notify-send -a "Bar" "Bar layout" "Switched to the $name") 9>&- &
 fi

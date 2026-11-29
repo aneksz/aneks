@@ -1,5 +1,6 @@
 // modules/VerticalText.qml
 // Text turned on its side (read bottom to top), cut short with … past maxLength.
+// With `horizontal` (top bar) it lies flat instead.
 import QtQuick
 
 Item {
@@ -9,9 +10,11 @@ Item {
     property color color: theme.fg1
     property int pixelSize: 11
     property int maxLength: 150
+    property bool horizontal: false
 
-    implicitWidth: label.font.pixelSize + 4
-    implicitHeight: text === "" ? 0 : Math.min(metrics.advanceWidth + 2, maxLength)
+    readonly property real length: text === "" ? 0 : Math.min(metrics.advanceWidth + 2, maxLength)
+    implicitWidth: horizontal ? length : label.font.pixelSize + 4
+    implicitHeight: horizontal ? label.font.pixelSize + 4 : length
 
     TextMetrics {
         id: metrics
@@ -22,8 +25,8 @@ Item {
     Text {
         id: label
         anchors.centerIn: parent
-        width: root.implicitHeight
-        rotation: -90
+        width: root.length
+        rotation: root.horizontal ? 0 : -90
         text: root.text
         color: root.color
         elide: Text.ElideRight

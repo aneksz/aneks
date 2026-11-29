@@ -7,6 +7,7 @@ Item {
     id: root
     property var theme
     property int maxLength: 170
+    property bool horizontal: false
 
     readonly property var win: ToplevelManager.activeToplevel
     readonly property string appId: win ? (win.appId || "").toLowerCase() : ""
@@ -32,23 +33,23 @@ Item {
     }
 
     visible: win !== null && title !== ""
-    implicitWidth: 38
-    implicitHeight: visible ? column.implicitHeight + 12 : 0
+    implicitWidth: horizontal ? (visible ? column.implicitWidth + 16 : 0) : 38
+    implicitHeight: horizontal ? 38 : (visible ? column.implicitHeight + 12 : 0)
 
-    Column {
+    Line {
         id: column
+        horizontal: root.horizontal
         anchors.centerIn: parent
         spacing: 6
 
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
             text: root.icon
             color: root.theme.accent
             font { family: "Material Symbols Outlined"; pixelSize: 17 }
         }
         VerticalText {
-            anchors.horizontalCenter: parent.horizontalCenter
             theme: root.theme
+            horizontal: root.horizontal
             text: root.title
             maxLength: root.maxLength
         }

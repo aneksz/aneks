@@ -1,6 +1,7 @@
 // Bar.qml
-// The floating vertical bar. Top: launcher, workspaces, clock.
-// Middle: media. Bottom: system stats, tray, status icons.
+// The floating bar, down the left edge or along the top (edge: "left" | "top",
+// set by bar-switch.sh through BAR_EDGE). Start: launcher, workspaces, clock.
+// Middle: media. End: system stats, tray, status icons.
 // Hovering or clicking an icon grows its card out of the bar. The cards live
 // in their own window (windows/CardWindow.qml) so this one never changes size:
 // resizing it made Hyprland re-lay out every window, which shook the bar.
@@ -30,14 +31,17 @@ PanelWindow {
     property var morph                   // CardMorph inside windows/CardWindow.qml
     property var timer                   // services/TimerService.qml (bar2's countdown)
     property var repo                    // services/Repo.qml
+    property string edge: "left"         // "left" or "top"
+    readonly property bool horizontal: edge === "top"
     readonly property Item background: bg
 
     readonly property int gap: 8         // distance from the screen edges
-    readonly property int barWidth: 46
+    readonly property int barWidth: 46   // thickness, whichever way the bar runs
 
     WlrLayershell.namespace: "bar-vertical"
-    anchors { top: true; left: true; bottom: true }
-    implicitWidth: barWidth + gap
+    anchors { top: true; left: true; bottom: !horizontal; right: horizontal }
+    implicitWidth: horizontal ? 0 : barWidth + gap
+    implicitHeight: horizontal ? barWidth + gap : 0
     exclusiveZone: barWidth + gap / 2
     color: "transparent"
 
@@ -144,17 +148,19 @@ PanelWindow {
         id: bg
         x: bar.gap
         y: bar.gap
-        width: bar.barWidth
-        height: parent.height - bar.gap * 2
+        width: bar.horizontal ? parent.width - bar.gap * 2 : bar.barWidth
+        height: bar.horizontal ? bar.barWidth : parent.height - bar.gap * 2
         radius: 16
         color: bar.theme.bg
         border.width: 1
         border.color: Qt.rgba(bar.theme.fg.r, bar.theme.fg.g, bar.theme.fg.b, 0.06)
 
-        // ── Top ─────────────────────────────────────────────────
-        Column {
+        // ── Start (top of the side bar, left of the top bar) ───
+        Line {
             id: top
-            anchors { top: parent.top; topMargin: 6; horizontalCenter: parent.horizontalCenter }
+            horizontal: bar.horizontal
+            x: bar.horizontal ? 6 : (parent.width - width) / 2
+            y: bar.horizontal ? (parent.height - height) / 2 : 6
             spacing: 6
 
             BarCell {
@@ -171,12 +177,14 @@ PanelWindow {
 
             Workspaces {
                 theme: bar.theme
+                horizontal: bar.horizontal
                 monitor: Hyprland.monitorFor(bar.screen)
             }
 
             Clock {
                 id: clockCell
                 theme: bar.theme
+                horizontal: bar.horizontal
                 active: morph?.kind === "calendar"
                 onHoveredChanged: bar.peek(clockCell, "calendar")
                 onClicked: morph.toggle("calendar", clockCell)
@@ -188,7 +196,6 @@ PanelWindow {
             BarCell {
                 id: timerCell
                 visible: !!(bar.timer && bar.timer.active)
-                anchors.horizontalCenter: parent.horizontalCenter
                 theme: bar.theme
                 readonly property int secsLeft: bar.timer ? bar.timer.remaining : 0
                 icon: bar.timer && bar.timer.finished ? "alarm" : bar.timer && bar.timer.running ? "timer" : "timer_pause"
@@ -202,18 +209,24 @@ PanelWindow {
                 onScrolled: d => bar.timer.adjust(d * 60)
             }
 
-            WindowTitle { theme: bar.theme; maxLength: 150 }
+            WindowTitle { theme: bar.theme; horizontal: bar.horizontal; maxLength: bar.horizontal ? 260 : 150 }
         }
 
         // ── Middle ──────────────────────────────────────────────
+        // The space between the two ends; media sits in its middle
         Item {
             id: middle
-            anchors { top: top.bottom; bottom: bottomColumn.top; left: parent.left; right: parent.right; margins: 8 }
+            x: bar.horizontal ? top.x + top.width + 8 : 8
+            y: bar.horizontal ? 8 : top.y + top.height + 8
+            width: bar.horizontal ? bottomColumn.x - 8 - x : parent.width - 16
+            height: bar.horizontal ? parent.height - 16 : bottomColumn.y - 8 - y
         }
         MediaCell {
             id: mediaCell
             anchors.centerIn: middle
-            titleLength: Math.max(0, Math.min(170, middle.height - 60))
+            horizontal: bar.horizontal
+            titleLength: bar.horizontal ? Math.max(0, Math.min(300, middle.width - 90))
+                                        : Math.max(0, Math.min(170, middle.height - 60))
             theme: bar.theme
             media: bar.media
             active: morph?.kind === "media"
@@ -222,15 +235,17 @@ PanelWindow {
             onMiddleClicked: bar.media.toggle()
         }
 
-        // ── Bottom ──────────────────────────────────────────────
-        Column {
+        // ── End (bottom of the side bar, right of the top bar) ──
+        Line {
             id: bottomColumn
-            anchors { bottom: parent.bottom; bottomMargin: 6; horizontalCenter: parent.horizontalCenter }
+            horizontal: bar.horizontal
+            x: bar.horizontal ? parent.width - width - 6 : (parent.width - width) / 2
+            y: bar.horizontal ? (parent.height - height) / 2 : parent.height - height - 6
             spacing: 6
 
             // System stats: all four share one card
-            Column {
-                anchors.horizontalCenter: parent.horizontalCenter
+            Line {
+                horizontal: bar.horizontal
                 spacing: 0
 
                 BarCell {
@@ -276,17 +291,17 @@ PanelWindow {
             }
 
             Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 18; height: 1
+                width: bar.horizontal ? 1 : 18
+                height: bar.horizontal ? 18 : 1
                 color: bar.theme.inactive
                 opacity: 0.4
             }
 
-            Tray { theme: bar.theme; window: bar; morph: bar.morph }
+            Tray { theme: bar.theme; window: bar; morph: bar.morph; horizontal: bar.horizontal }
 
             // Tools: panels ported from bar2
-            Column {
-                anchors.horizontalCenter: parent.horizontalCenter
+            Line {
+                horizontal: bar.horizontal
                 spacing: 0
 
                 BarCell {
@@ -333,15 +348,15 @@ PanelWindow {
             }
 
             Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 18; height: 1
+                width: bar.horizontal ? 1 : 18
+                height: bar.horizontal ? 18 : 1
                 color: bar.theme.inactive
                 opacity: 0.4
             }
 
             // Status
-            Column {
-                anchors.horizontalCenter: parent.horizontalCenter
+            Line {
+                horizontal: bar.horizontal
                 spacing: 0
 
                 BarCell {

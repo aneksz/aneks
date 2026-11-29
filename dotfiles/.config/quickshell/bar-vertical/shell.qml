@@ -1,5 +1,7 @@
 //@ pragma UseQApplication
-// Vertical bar (run with: qs -c bar-vertical)
+// Vertical bar (run with: qs -p ~/.config/quickshell/bar-vertical)
+// BAR_EDGE=top runs it along the top of the screen instead; bar-switch.sh
+// takes care of that.
 //
 // Layout lives in Bar.qml, data in services/, bar pieces in modules/.
 // Colours come from bar2's ThemeEngine, so both bars follow apply-theme.sh.
@@ -15,6 +17,7 @@ ShellRoot {
 
     Services.ThemeEngine { id: themeEngine }
     readonly property var theme: themeEngine.theme
+    readonly property string edge: Quickshell.env("BAR_EDGE") === "top" ? "top" : "left"
 
     Services.Stats { id: stats }
     Services.Network { id: network }
@@ -36,6 +39,7 @@ ShellRoot {
         notifications: notifications
         toggles: toggles
         timer: timerService
+        edge: root.edge
     }
 
     // Cards and the control centre grow out of the bar in this window
@@ -50,6 +54,7 @@ ShellRoot {
         toggles: toggles
         repo: repo
         timer: timerService
+        edge: root.edge
         barRect: bar.background
     }
 

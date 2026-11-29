@@ -11,7 +11,8 @@ Item {
     property var theme
     property var monitor                 // HyprlandMonitor this bar sits on
     property int shown: 5                // always show at least this many
-    property int padding: 12             // space above the first dot and below the last
+    property int padding: 12             // space before the first dot and after the last
+    property bool horizontal: false      // top bar: dots in a row
 
     readonly property int activeId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
     readonly property var occupied: {
@@ -34,8 +35,8 @@ Item {
         Hyprland.dispatch(`hl.dsp.focus({ workspace = "${target}" })`);
     }
 
-    implicitWidth: 38
-    implicitHeight: column.implicitHeight + padding * 2
+    implicitWidth: horizontal ? column.implicitWidth + padding * 2 : 38
+    implicitHeight: horizontal ? 38 : column.implicitHeight + padding * 2
 
     Rectangle {
         anchors.fill: parent
@@ -45,8 +46,9 @@ Item {
         opacity: 0.6
     }
 
-    Column {
+    Line {
         id: column
+        horizontal: root.horizontal
         anchors.centerIn: parent
         spacing: 7
 
@@ -58,15 +60,15 @@ Item {
                 readonly property bool isActive: wsId === root.activeId
                 readonly property bool isOccupied: !!root.occupied[wsId]
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 8
-                height: isActive ? 24 : 8
+                width: root.horizontal && isActive ? 24 : 8
+                height: !root.horizontal && isActive ? 24 : 8
                 radius: 4
                 color: isActive ? root.theme.accent
                      : wsMouse.containsMouse ? root.theme.fg
                      : isOccupied ? root.theme.fg1 : root.theme.inactive
                 opacity: isActive || isOccupied || wsMouse.containsMouse ? 1 : 0.55
                 Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: 150 } }
 
                 MouseArea {

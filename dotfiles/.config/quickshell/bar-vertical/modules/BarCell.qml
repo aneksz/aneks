@@ -21,7 +21,7 @@ Item {
     signal middleClicked()
     signal scrolled(int delta)           // +1 up, -1 down
 
-    implicitWidth: 38
+    implicitWidth: Math.max(38, valueText.implicitWidth + 10)
     implicitHeight: value === "" ? 34 : 44
 
     Rectangle {
@@ -48,6 +48,7 @@ Item {
         }
 
         Text {
+            id: valueText
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.value !== ""
             text: root.value

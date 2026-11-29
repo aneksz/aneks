@@ -22,6 +22,7 @@ PanelWindow {
     property var repo
     property var timer                   // services/TimerService.qml
     property Item barRect                // the bar's background (in the bar's window)
+    property string edge: "left"         // which edge the bar is on: "left" or "top"
     readonly property alias morph: morph
 
     WlrLayershell.namespace: "bar-vertical-cards"
@@ -66,6 +67,7 @@ PanelWindow {
         service: root.notifications
         morph: morph
         barRect: root.barRect
+        edge: root.edge
     }
 
     CardMorph {
@@ -81,5 +83,6 @@ PanelWindow {
         repo: root.repo
         timer: root.timer
         barRect: root.barRect
+        edge: root.edge
     }
 }

@@ -182,13 +182,14 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
-                // Switch to the vertical bar (bar-switch.sh remembers the choice for next login)
+                // Switch to the new bar, down the side or along the top, whichever
+                // was used last (bar-switch.sh remembers the choice for next login)
                 ToggleButton {
                     icon: "dock_to_right"
                     iconFamily: "Material Symbols Outlined"
                     iconSize: 19
                     accent: theme.accent
-                    onClicked: Quickshell.execDetached(["setsid", "-f", "bash", Quickshell.env("HOME") + "/.config/quickshell/bar-switch.sh", "bar-vertical"])
+                    onClicked: Quickshell.execDetached(["setsid", "-f", "bash", Quickshell.env("HOME") + "/.config/quickshell/bar-switch.sh", "bar"])
                 }
 
                 Item { Layout.fillWidth: true }

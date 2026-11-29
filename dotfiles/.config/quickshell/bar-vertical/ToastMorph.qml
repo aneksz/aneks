@@ -1,8 +1,9 @@
 // ToastMorph.qml
 // Toasts growing out of the bar, like the cards: one shape in the bar's
 // colour, joined with curves, holding up to three notifications. It grows
-// from just under the top of the bar; if a card is open there, it grows from
-// the bottom instead so the two never overlap.
+// from just under the top of the side bar (top bar: down from its right end,
+// by the status icons); if a card is open there, it uses the other end
+// instead so the two never overlap.
 import QtQuick
 import Quickshell
 import "windows"
@@ -14,35 +15,48 @@ Item {
     property var service                 // services/Notifications.qml
     property var morph                   // CardMorph, to stay out of its way
     property Item barRect
+    property string edge: "left"         // "left" or "top"
+    readonly property bool horizontal: edge === "top"
 
     readonly property bool active: service && service.popups.length > 0
     readonly property real fillet: 16
     readonly property real barRadius: barRect ? barRect.radius : 16
     readonly property real topY: barRect ? barRect.y + barRadius + fillet : 0
     readonly property real bottomY: barRect ? barRect.y + barRect.height - barRadius - fillet : height
+    readonly property real leftX: barRect ? barRect.x + barRadius + fillet : 0
+    readonly property real rightX: barRect ? barRect.x + barRect.width - barRadius - fillet : width
 
     readonly property real fullW: 360 + 16
     readonly property real fullH: stack.implicitHeight + 16
 
-    // A card open where the toasts would go? Then use the bottom of the bar.
+    // A card open where the toasts would go? Then use the other end of the bar.
     readonly property bool atBottom: morph && morph.open && morph.region.visible
-        && morph.region.y < topY + fullH + 24
+        && (horizontal ? morph.region.x + morph.region.width > rightX - fullW - 24
+                       : morph.region.y < topY + fullH + 24)
 
     Item {
         id: blob
-        x: root.barRect ? root.barRect.x + root.barRect.width - 4 : 0
-        width: root.active ? root.fullW : 0
-        height: root.active ? root.fullH : 60
-        y: root.atBottom ? root.bottomY - height : root.topY
-        visible: width > 1
+        // Side bar: grows sideways. Top bar: grows downwards.
+        x: root.horizontal ? (root.atBottom ? root.leftX : root.rightX - width)
+                           : (root.barRect ? root.barRect.x + root.barRect.width - 4 : 0)
+        y: root.horizontal ? (root.barRect ? root.barRect.y + root.barRect.height - 4 : 0)
+                           : (root.atBottom ? root.bottomY - height : root.topY)
+        width: root.active || root.horizontal ? root.fullW : 0
+        height: root.active ? root.fullH : root.horizontal ? 0 : 60
+        visible: root.horizontal ? height > 1 : width > 1
         clip: true
 
         Behavior on width { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
         Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-        Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+        Behavior on x { enabled: root.horizontal; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+        Behavior on y { enabled: !root.horizontal; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
 
         Rectangle { anchors.fill: parent; radius: 18; color: root.theme.bg }
-        Rectangle { width: Math.min(parent.width, 20); height: parent.height; color: root.theme.bg }
+        Rectangle {
+            width: root.horizontal ? parent.width : Math.min(parent.width, 20)
+            height: root.horizontal ? Math.min(parent.height, 20) : parent.height
+            color: root.theme.bg
+        }
 
         Column {
             id: stack
@@ -50,7 +64,7 @@ Item {
             y: 8
             width: 360
             spacing: 0
-            opacity: blob.width > root.fullW * 0.7 ? 1 : 0
+            opacity: (root.horizontal ? blob.height > root.fullH * 0.7 : blob.width > root.fullW * 0.7) ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 140 } }
             move: Transition { NumberAnimation { properties: "y"; duration: 220; easing.type: Easing.OutCubic } }
 
@@ -81,19 +95,21 @@ Item {
     }
 
     Fillet {
-        r: Math.min(root.fillet, blob.width)
+        flip: root.horizontal
+        mirror: root.horizontal
+        r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
         fill: root.theme.bg
         visible: blob.visible
-        x: blob.x + 3
-        y: blob.y - r + 1
+        x: root.horizontal ? blob.x - r + 1 : blob.x + 3
+        y: root.horizontal ? blob.y + 3 : blob.y - r + 1
     }
     Fillet {
         flip: true
-        r: Math.min(root.fillet, blob.width)
+        r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
         fill: root.theme.bg
         visible: blob.visible
-        x: blob.x + 3
-        y: blob.y + blob.height - 1
+        x: root.horizontal ? blob.x + blob.width - 1 : blob.x + 3
+        y: root.horizontal ? blob.y + 3 : blob.y + blob.height - 1
     }
 
     // For the window's input mask

@@ -1,7 +1,8 @@
 // CardMorph.qml
 // Cards that grow out of the bar. The card is drawn in the bar's colour,
-// joined to it with curved corners, and expands sideways from the icon it
-// belongs to, so the bar itself seems to morph into the card.
+// joined to it with curved corners, and expands out of the bar from the icon
+// it belongs to (sideways from the side bar, downwards from the top bar), so
+// the bar itself seems to morph into the card.
 //
 //   Hover an icon  → its card grows out after a short delay and shrinks back
 //                    when the pointer leaves both the icon and the card.
@@ -25,6 +26,8 @@ Item {
     property var repo                    // services/Repo.qml (git + update counts)
     property var timer                   // services/TimerService.qml
     property Item barRect                // the bar's background, for colour and bounds
+    property string edge: "left"         // which edge the bar is on: "left" or "top"
+    readonly property bool horizontal: edge === "top"
 
     // ── State ───────────────────────────────────────────────────
     property string kind: ""             // "calendar", "system", "media", "network", "bluetooth", "volume", "control"
@@ -138,6 +141,9 @@ Item {
 
     // ── Geometry ────────────────────────────────────────────────
     readonly property real fillet: 16                     // curve where card meets bar
+    // How far the card has grown out of the bar (0 → closed), for fading content in
+    readonly property real grown: horizontal ? (fullH > 0 ? blob.height / fullH : 0)
+                                             : (fullW > 0 ? blob.width / fullW : 0)
     readonly property real contentW: loader.item ? loader.width : 0
     readonly property real contentH: loader.item ? loader.height : 0
     readonly property real fullW: contentW + 40
@@ -151,20 +157,29 @@ Item {
     readonly property real barRadius: barRect ? barRect.radius : 16
     readonly property real minY: barRect ? barRect.y + barRadius + fillet : 0
     readonly property real maxY: barRect ? barRect.y + barRect.height - barRadius - fillet : height
+    readonly property real minX: barRect ? barRect.x + barRadius + fillet : 0
+    readonly property real maxX: barRect ? barRect.x + barRect.width - barRadius - fillet : width
     readonly property real barTop: barRect ? barRect.y : 0
     readonly property real barBottom: barRect ? barRect.y + barRect.height : height
     property real targetTop: 0
     property real targetBottom: 0
-    property bool growUp: false
+    property real targetLeft: 0
+    property real targetRight: 0
+    property bool growUp: false          // side bar: card grows up from the icon
+    property bool growLeft: false        // top bar: card grows left from the icon
 
     function measure() {
         if (!target)
             return;
         // The icon sits in the bar's window and this in CardWindow; both
         // start at the screen's top-left, so window coordinates line up
-        targetTop = target.mapToItem(null, 0, 0).y;
+        const p = target.mapToItem(null, 0, 0);
+        targetTop = p.y;
         targetBottom = targetTop + target.height;
+        targetLeft = p.x;
+        targetRight = targetLeft + target.width;
         growUp = (targetTop + targetBottom) / 2 > (minY + maxY) / 2;
+        growLeft = (targetLeft + targetRight) / 2 > (minX + maxX) / 2;
     }
     onTargetChanged: measure()
 
@@ -172,29 +187,35 @@ Item {
     Item {
         id: blob
         // Tuck 4px under the bar's edge: at fractional scaling a 1px overlap
-        // can round to a hairline gap between the two windows
-        x: root.barRect ? root.barRect.x + root.barRect.width - 4 : 0
-        width: root.open ? root.fullW : 0
-        height: root.open ? root.fullH : (root.target ? root.target.height : 40)
-        y: root.growUp ? Math.max(root.minY, Math.min(root.maxY, root.targetBottom) - height)
+        // can round to a hairline gap between the two windows.
+        // Side bar: grows sideways, keeps to the icon's height.
+        // Top bar: grows downwards, keeps to the icon's width.
+        x: !root.horizontal ? (root.barRect ? root.barRect.x + root.barRect.width - 4 : 0)
+         : root.growLeft ? Math.max(root.minX, Math.min(root.maxX, root.targetRight) - width)
+                         : Math.min(Math.max(root.minX, root.targetLeft), root.maxX - width)
+        y: root.horizontal ? (root.barRect ? root.barRect.y + root.barRect.height - 4 : 0)
+         : root.growUp ? Math.max(root.minY, Math.min(root.maxY, root.targetBottom) - height)
                        : Math.min(Math.max(root.minY, root.targetTop), root.maxY - height)
-        visible: width > 1
+        width: root.open ? root.fullW : root.horizontal ? (root.target ? root.target.width : 40) : 0
+        height: root.open ? root.fullH : root.horizontal ? 0 : (root.target ? root.target.height : 40)
+        visible: root.horizontal ? height > 1 : width > 1
         clip: true
 
         Behavior on width { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
         Behavior on height { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
 
-        onWidthChanged: if (width <= 1 && !root.open) root.shownKind = ""
+        onWidthChanged: if (!root.horizontal && width <= 1 && !root.open) root.shownKind = ""
+        onHeightChanged: if (root.horizontal && height <= 1 && !root.open) root.shownKind = ""
 
-        // Body: rounded on the right, square where it joins the bar
+        // Body: rounded away from the bar, square where it joins the bar
         Rectangle {
             anchors.fill: parent
             radius: 18
             color: root.theme.bg
         }
         Rectangle {
-            width: Math.min(parent.width, 20)
-            height: parent.height
+            width: root.horizontal ? parent.width : Math.min(parent.width, 20)
+            height: root.horizontal ? Math.min(parent.height, 20) : parent.height
             color: root.theme.bg
         }
 
@@ -215,7 +236,7 @@ Item {
                 x: 22
                 y: 18
                 // Fade the content in once the card has mostly grown
-                opacity: root.open && blob.width > root.fullW * 0.7 ? 1 : 0
+                opacity: root.open && root.grown > 0.7 ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 140 } }
                 sourceComponent: ({
                     calendar: calendarCard, system: systemCard, media: mediaCard,
@@ -229,22 +250,25 @@ Item {
 
     }
 
-    // Concave curves above and below the join, so the card flows out of the bar
-
+    // Concave curves either side of the join, so the card flows out of the bar
+    // (above and below it on the side bar, left and right of it on the top bar)
     Fillet {
-        r: Math.min(root.fillet, blob.width)
+        flip: root.horizontal
+        mirror: root.horizontal
+        r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
         fill: root.theme.bg
         visible: blob.visible
-        x: blob.x + 3            // start at the bar's edge (1px overlap), so the curve meets it smoothly
-        y: blob.y - r + 1          // 1px overlap hides the seam
+        // start at the bar's edge (1px overlap), so the curve meets it smoothly
+        x: root.horizontal ? blob.x - r + 1 : blob.x + 3
+        y: root.horizontal ? blob.y + 3 : blob.y - r + 1
     }
     Fillet {
         flip: true
-        r: Math.min(root.fillet, blob.width)
+        r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
         fill: root.theme.bg
         visible: blob.visible
-        x: blob.x + 3            // start at the bar's edge (1px overlap), so the curve meets it smoothly
-        y: blob.y + blob.height - 1
+        x: root.horizontal ? blob.x + blob.width - 1 : blob.x + 3
+        y: root.horizontal ? blob.y + 3 : blob.y + blob.height - 1
     }
 
     // ── Cards ───────────────────────────────────────────────────
@@ -353,6 +377,7 @@ Item {
             notifications: root.notifications
             toggles: root.toggles
             tab: root.controlTab
+            edge: root.edge
             onOpenCard: k => root.show(k, root.target, true)
         }
     }
