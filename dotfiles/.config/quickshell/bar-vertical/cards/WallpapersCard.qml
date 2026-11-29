@@ -32,7 +32,7 @@ ColumnLayout {
         listProc.running = false;
         listProc.running = true;
     }
-    onScreenIndexChanged: { folder = ""; load(); }
+    onScreenIndexChanged: { folder = ""; pickingFolder = false; load(); }
     Component.onCompleted: load()
 
     function apply(path) {
@@ -127,36 +127,65 @@ ColumnLayout {
         }
     }
 
-    // Folder filter (scrolls sideways when there are many)
-    Flickable {
+    // Folder filter: one button showing the current folder; click it to see
+    // every folder as wrapping chips, pick one and the list folds away again
+    property bool pickingFolder: false
+
+    RowLayout {
         Layout.fillWidth: true
-        implicitHeight: 30
-        contentWidth: folderRow.implicitWidth
-        clip: true
         visible: root.folders.length > 0
-        boundsBehavior: Flickable.StopAtBounds
-        Row {
-            id: folderRow
-            spacing: 6
-            Chip { theme: root.theme; label: "All"; selected: root.folder === ""; onClicked: root.folder = "" }
-            Repeater {
-                model: root.folders
-                Chip {
-                    required property var modelData
-                    theme: root.theme
-                    label: modelData
-                    selected: root.folder === modelData
-                    onClicked: root.folder = modelData
-                }
+        spacing: 8
+        Chip {
+            theme: root.theme
+            icon: "folder"
+            label: (root.folder === "" ? "All folders" : root.folder) + (root.pickingFolder ? "  ▴" : "  ▾")
+            selected: root.pickingFolder
+            onClicked: root.pickingFolder = !root.pickingFolder
+        }
+        Item { Layout.fillWidth: true }
+        Text {
+            visible: root.folder !== "" && !root.pickingFolder
+            text: "Show all"
+            color: showAllMouse.containsMouse ? root.theme.accent : root.theme.fg1
+            font { family: root.theme.font; pixelSize: 12 }
+            MouseArea {
+                id: showAllMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.folder = ""
             }
         }
-        WheelHandler { onWheel: e => parent.contentX = Math.max(0, Math.min(parent.contentWidth - parent.width, parent.contentX - e.angleDelta.y)) }
+    }
+
+    Flow {
+        Layout.fillWidth: true
+        visible: root.pickingFolder
+        spacing: 6
+        Chip {
+            theme: root.theme
+            label: "All"
+            selected: root.folder === ""
+            onClicked: { root.folder = ""; root.pickingFolder = false; }
+        }
+        Repeater {
+            model: root.folders
+            Chip {
+                required property var modelData
+                theme: root.theme
+                label: modelData
+                selected: root.folder === modelData
+                onClicked: { root.folder = modelData; root.pickingFolder = false; }
+            }
+        }
     }
 
     GridView {
         id: grid
         Layout.fillWidth: true
         Layout.preferredHeight: root.listHeight
+        Layout.fillHeight: true
+        visible: !root.pickingFolder
         clip: true
         cellWidth: width / 3
         cellHeight: cellWidth * (root.screenIndex === 0 ? 0.6 : 1.5)
@@ -198,8 +227,8 @@ ColumnLayout {
     }
 
     Text {
-        visible: root.shown.length === 0
-        text: "No wallpapers in ~/Pictures/Wallpapers/" + root.screen.folder
+        visible: root.shown.length === 0 && !root.pickingFolder
+        text: "No wallpapers in ~/Pictures/Wallpapers/" + root.screen.folder + (root.folder !== "" ? "/" + root.folder : "")
         color: root.theme.fg1
         font { family: root.theme.font; pixelSize: 12 }
     }
