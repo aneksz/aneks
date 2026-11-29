@@ -138,14 +138,16 @@ FocusScope {
                     Text {
                         visible: input.text === ""
                         text: "Search apps, or = for a calculator"
-                        color: root.theme.inactive
+                        color: root.theme.fg1
+                        opacity: 0.6   // "inactive" can match the field's colour in some themes
                         font: input.font
                     }
                 }
                 Text {
                     visible: !root.calcMode
                     text: root.results.length
-                    color: root.theme.inactive
+                    color: root.theme.fg1
+                    opacity: 0.6   // "inactive" can match the field's colour in some themes
                     font { family: root.theme.font; pixelSize: 11; features: { "tnum": 1 } }
                 }
             }
@@ -170,7 +172,8 @@ FocusScope {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Enter copies the result"
-                    color: root.theme.inactive
+                    color: root.theme.fg1
+                    opacity: 0.6   // "inactive" can match the field's colour in some themes
                     font { family: root.theme.font; pixelSize: 11 }
                 }
             }
