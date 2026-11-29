@@ -17,11 +17,18 @@ Item {
 
     // Toasts on screen, newest first
     property var popups: []
-    // Everything not yet cleared, newest first
-    readonly property var history: Array.from(server.trackedNotifications.values).reverse()
+    // Everything not yet cleared, newest first (song changes left out)
+    readonly property var history: Array.from(server.trackedNotifications.values).filter(n => !isTransient(n)).reverse()
+
+    // Spotify's "now playing" pop-ups: shown as a toast, never kept
+    function isTransient(n) {
+        return String(n.appName || n.desktopEntry || "").toLowerCase().includes("spotify");
+    }
 
     function removePopup(n) {
         popups = popups.filter(p => p !== n);
+        if (isTransient(n))
+            n.expire();
     }
 
     // Clicking a toast: run its default action (if any) and close it
@@ -53,8 +60,11 @@ Item {
                 root.times[n.id] = Date.now();
             n.closed.connect(() => root.removePopup(n));
             // Notifications restored after a reload were already shown
-            if (n.lastGeneration || root.dnd)
+            if (n.lastGeneration || root.dnd) {
+                if (root.isTransient(n))
+                    n.expire();
                 return;
+            }
             root.popups = [n].concat(root.popups).slice(0, root.maxPopups);
         }
     }
