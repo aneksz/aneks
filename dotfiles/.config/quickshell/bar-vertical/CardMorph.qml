@@ -10,6 +10,7 @@
 import QtQuick
 import QtQuick.Shapes
 import "cards"
+import "cards/ported"
 
 Item {
     id: root
@@ -21,6 +22,7 @@ Item {
     property var weather
     property var notifications
     property var toggles
+    property var repo                    // services/Repo.qml (git + update counts)
     property Item barRect                // the bar's background, for colour and bounds
 
     // ── State ───────────────────────────────────────────────────
@@ -181,7 +183,8 @@ Item {
                 sourceComponent: ({
                     calendar: calendarCard, system: systemCard, media: mediaCard,
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
-                    control: controlCentre
+                    control: controlCentre, git: gitPanel, updates: updatesPanel,
+                    battery: batteryPanel, display: displayPanel, clipboard: clipboardPanel
                 })[root.shownKind] ?? null
             }
         }
@@ -228,9 +231,62 @@ Item {
     Component { id: calendarCard; CalendarCard { theme: root.theme } }
     Component { id: systemCard; SystemCard { theme: root.theme; stats: root.stats } }
     Component { id: mediaCard; MediaCard { theme: root.theme; media: root.media } }
-    Component { id: networkCard; NetworkCard { theme: root.theme; network: root.network } }
+    Component { id: networkCard; NetworkModule { theme: root.theme } }
     Component { id: bluetoothCard; BluetoothCard { theme: root.theme } }
     Component { id: volumeCard; VolumeCard { theme: root.theme } }
+
+    // ── Panels ported from bar2 (cards/ported) ──────────────────
+    // They fill whatever box they're given, so each gets bar2's size for it.
+    Component {
+        id: gitPanel
+        Item {
+            implicitWidth: 520; implicitHeight: 560
+            GitModule {
+                anchors.fill: parent
+                theme: root.theme
+                onRefreshed: root.repo.checkGit()
+            }
+        }
+    }
+    Component {
+        id: updatesPanel
+        Item {
+            implicitWidth: 450; implicitHeight: 380
+            UpdatesModule {
+                anchors.fill: parent
+                theme: root.theme
+                checkAll: root.repo.checkUpdates
+                onClosePanel: root.close()
+                onUpdatesFinished: root.repo.checkUpdates()
+            }
+        }
+    }
+    Component {
+        id: batteryPanel
+        Item {
+            implicitWidth: 540; implicitHeight: 370
+            BatteryModule { anchors.fill: parent; theme: root.theme }
+        }
+    }
+    Component {
+        id: displayPanel
+        Item {
+            implicitWidth: 450; implicitHeight: 470
+            MonitorModule { anchors.fill: parent; theme: root.theme }
+        }
+    }
+    Component {
+        id: clipboardPanel
+        Item {
+            implicitWidth: 660; implicitHeight: 490
+            ClipboardHistory {
+                anchors.fill: parent
+                theme: root.theme
+                // It hides itself after copying or on Esc; close the card instead
+                onVisibleChanged: if (!visible) { visible = true; root.close(); }
+            }
+        }
+    }
     Component {
         id: controlCentre
         ControlCentre {

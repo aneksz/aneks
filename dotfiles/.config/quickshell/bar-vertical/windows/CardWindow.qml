@@ -19,6 +19,7 @@ PanelWindow {
     property var weather
     property var notifications
     property var toggles
+    property var repo
     property Item barRect                // the bar's background (in the bar's window)
     readonly property alias morph: morph
 
@@ -65,6 +66,7 @@ PanelWindow {
         weather: root.weather
         notifications: root.notifications
         toggles: root.toggles
+        repo: root.repo
         barRect: root.barRect
     }
 }

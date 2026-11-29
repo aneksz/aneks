@@ -28,6 +28,7 @@ PanelWindow {
     property var notifications           // services/Notifications.qml
     property var toggles                 // services/Toggles.qml
     property var morph                   // CardMorph inside windows/CardWindow.qml
+    property var repo                    // services/Repo.qml
     readonly property Item background: bg
 
     readonly property int gap: 8         // distance from the screen edges
@@ -60,6 +61,12 @@ PanelWindow {
             if (!(morph.pinned && morph.kind === "control") || morph.controlTab !== tab)
                 morph.openControl(tab || "home", controlCell);
         }
+    }
+
+    // Keybind: qs ipc -p ~/.config/quickshell/bar-vertical call clipboard toggle
+    IpcHandler {
+        target: "clipboard"
+        function toggle(): void { morph.toggle("clipboard", clipboardCell); }
     }
 
     // Hook a bar icon up to its card
@@ -189,6 +196,61 @@ PanelWindow {
             }
 
             Tray { theme: bar.theme; window: bar }
+
+            // Tools: panels ported from bar2
+            Column {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 0
+
+                BarCell {
+                    id: updatesCell
+                    theme: bar.theme
+                    icon: "system_update"
+                    value: bar.repo.updates > 0 ? String(bar.repo.updates) : ""
+                    tone: bar.repo.updates > 0 ? bar.theme.accent : bar.theme.fg1
+                    active: morph?.kind === "updates"
+                    onClicked: morph.toggle("updates", updatesCell)
+                }
+                BarCell {
+                    id: gitCell
+                    theme: bar.theme
+                    icon: "commit"
+                    value: bar.repo.gitChanges > 0 ? String(bar.repo.gitChanges)
+                         : bar.repo.gitAhead > 0 ? "↑" + bar.repo.gitAhead : ""
+                    tone: bar.repo.gitChanges > 0 || bar.repo.gitAhead > 0 ? bar.theme.accent : bar.theme.fg1
+                    active: morph?.kind === "git"
+                    onClicked: morph.toggle("git", gitCell)
+                }
+                BarCell {
+                    id: batteryCell
+                    theme: bar.theme
+                    icon: "mouse"
+                    active: morph?.kind === "battery"
+                    onHoveredChanged: bar.peek(batteryCell, "battery")
+                    onClicked: morph.toggle("battery", batteryCell)
+                }
+                BarCell {
+                    id: displayCell
+                    theme: bar.theme
+                    icon: "brightness_6"
+                    active: morph?.kind === "display"
+                    onClicked: morph.toggle("display", displayCell)
+                }
+                BarCell {
+                    id: clipboardCell
+                    theme: bar.theme
+                    icon: "content_paste"
+                    active: morph?.kind === "clipboard"
+                    onClicked: morph.toggle("clipboard", clipboardCell)
+                }
+            }
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 18; height: 1
+                color: bar.theme.inactive
+                opacity: 0.4
+            }
 
             // Status
             Column {

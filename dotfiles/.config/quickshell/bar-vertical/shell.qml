@@ -22,10 +22,12 @@ ShellRoot {
     Services.Media { id: media }
     Services.Weather { id: weather }
     Services.Toggles { id: toggles }
+    Services.Repo { id: repo }
 
     Bar {
         id: bar
         morph: cardWindow.morph
+        repo: repo
         theme: root.theme
         stats: stats
         network: network
@@ -45,6 +47,7 @@ ShellRoot {
         weather: weather
         notifications: notifications
         toggles: toggles
+        repo: repo
         barRect: bar.background
     }
 
