@@ -1,6 +1,6 @@
 // modules/Clock.qml
 // Time stacked for a vertical bar: hours over minutes, date underneath.
-// On the top bar: "16:41" with the date beside it.
+// On the top bar: "16:41" with the day over the date beside it.
 import QtQuick
 import Quickshell
 
@@ -51,11 +51,20 @@ Item {
                 font { family: root.theme.font; pixelSize: 15; weight: Font.Bold; features: { "tnum": 1 } }
             }
         }
-        Text {
+        // Day on top, date and month underneath
+        Column {
             anchors.verticalCenter: parent.verticalCenter
-            text: Qt.formatDate(clock.date, "ddd d MMM")
-            color: root.theme.fg1
-            font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+            spacing: -1
+            Text {
+                text: Qt.formatDate(clock.date, "dddd")
+                color: root.theme.fg
+                font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+            }
+            Text {
+                text: Qt.formatDate(clock.date, "d MMMM")
+                color: root.theme.fg1
+                font { family: root.theme.font; pixelSize: 10 }
+            }
         }
     }
 
