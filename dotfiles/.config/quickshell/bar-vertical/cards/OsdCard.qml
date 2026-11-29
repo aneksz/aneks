@@ -11,7 +11,7 @@ RowLayout {
     property string icon
     property string label
     property real level: -1              // 0-1 shows a bar; negative hides it
-    property bool on: true               // dims everything when false (muted / caps off)
+    property bool lit: true              // dims everything when false (muted / caps off)
 
     spacing: 12
     width: level >= 0 ? 250 : implicitWidth
@@ -20,12 +20,12 @@ RowLayout {
         implicitWidth: 34
         implicitHeight: 34
         radius: 17
-        color: Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, root.on ? 0.18 : 0.06)
+        color: Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, root.lit ? 0.18 : 0.06)
         Behavior on color { ColorAnimation { duration: 150 } }
         Text {
             anchors.centerIn: parent
             text: root.icon
-            color: root.on ? root.theme.accent : root.theme.inactive
+            color: root.lit ? root.theme.accent : root.theme.inactive
             font { family: "Material Symbols Outlined"; pixelSize: 19 }
         }
     }
@@ -40,14 +40,14 @@ RowLayout {
             width: parent.width * Math.max(0, Math.min(1, root.level))
             height: parent.height
             radius: 3
-            color: root.on ? root.theme.accent : root.theme.inactive
+            color: root.lit ? root.theme.accent : root.theme.inactive
             Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
         }
     }
 
     Text {
         text: root.label
-        color: root.on ? root.theme.fg : root.theme.fg1
+        color: root.lit ? root.theme.fg : root.theme.fg1
         Layout.minimumWidth: root.level >= 0 ? 34 : 0
         horizontalAlignment: Text.AlignRight
         font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold; features: { "tnum": 1 } }

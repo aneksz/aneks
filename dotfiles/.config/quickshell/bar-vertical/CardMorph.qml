@@ -94,10 +94,11 @@ Item {
     // ── Pop-ups (volume, Caps Lock) ─────────────────────────────
     // A quick card that shrinks back by itself. Skipped while a pinned card
     // is open, or while a real card is showing, so they never interrupt.
-    property var osd: ({ icon: "", label: "", level: -1, on: true })
+    property var osd: ({ icon: "", label: "", level: -1, lit: true })
     readonly property bool showingOsd: kind === "osd"
 
     function flash(item, data, ms) {
+        console.info("bar-vertical: pop-up", data.label, "| pinned:", pinned, "| showing:", kind, "| at:", item);
         if (pinned || (open && !showingOsd))
             return;
         osd = data;
@@ -265,7 +266,7 @@ Item {
     Component { id: bluetoothCard; BluetoothCard { theme: root.theme } }
     Component { id: volumeCard; VolumeCard { theme: root.theme } }
 
-    Component { id: osdCard; OsdCard { theme: root.theme; icon: root.osd.icon; label: root.osd.label; level: root.osd.level; on: root.osd.on } }
+    Component { id: osdCard; OsdCard { theme: root.theme; icon: root.osd.icon; label: root.osd.label; level: root.osd.level; lit: root.osd.lit } }
     Component { id: launcherCard; LauncherCard { theme: root.theme; onDone: root.close() } }
 
     // ── Panels ported from bar2 (cards/ported) ──────────────────

@@ -57,7 +57,7 @@ PanelWindow {
             icon: bar.muted ? "volume_off" : bar.volume > 50 ? "volume_up" : bar.volume > 0 ? "volume_down" : "volume_mute",
             label: bar.muted ? "Muted" : bar.volume + "%",
             level: bar.volume / 100,
-            on: !bar.muted
+            lit: !bar.muted
         });
     }
     onVolumeChanged: flashVolume()
@@ -75,7 +75,7 @@ PanelWindow {
         stdout: StdioCollector {
             onStreamFinished: {
                 const on = text.trim() === "on";
-                bar.morph.flash(logoCell, { icon: "keyboard_capslock", label: on ? "Caps Lock on" : "Caps Lock off", level: -1, on: on }, 1200);
+                bar.morph.flash(logoCell, { icon: "keyboard_capslock", label: on ? "Caps Lock on" : "Caps Lock off", level: -1, lit: on }, 1200);
             }
         }
     }
