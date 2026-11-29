@@ -119,6 +119,10 @@ Item {
     // grow it upwards from the icon's bottom edge. It never leaves the bar.
     readonly property real minY: barRect ? barRect.y + fillet : 0
     readonly property real maxY: barRect ? barRect.y + barRect.height - fillet : height
+    readonly property real barTop: barRect ? barRect.y : 0
+    readonly property real barBottom: barRect ? barRect.y + barRect.height : height
+    readonly property bool flushTop: blob.visible && blob.y <= barTop + 0.5
+    readonly property bool flushBottom: blob.visible && blob.y + blob.height >= barBottom - 0.5
     property real targetTop: 0
     property real targetBottom: 0
     property bool growUp: false
@@ -140,8 +144,18 @@ Item {
         x: root.barRect ? root.barRect.x + root.barRect.width - 1 : 0
         width: root.open ? root.fullW : 0
         height: root.open ? root.fullH : (root.target ? root.target.height : 40)
-        y: root.growUp ? Math.max(root.minY, Math.min(root.maxY, root.targetBottom) - height)
-                       : Math.min(Math.max(root.minY, root.targetTop), root.maxY - height)
+        // Near either end of the bar there's no room for the curved join, so
+        // the card lines up flush with the bar's end instead and the two
+        // square off into one shape (see the corner patches below)
+        y: {
+            const top = root.barTop, bottom = root.barBottom;
+            const raw = root.growUp ? Math.min(bottom, root.targetBottom) - height : root.targetTop;
+            if (raw < top + root.fillet + 6)
+                return top;
+            if (raw + height > bottom - root.fillet - 6)
+                return Math.max(top, bottom - height);
+            return raw;
+        }
         visible: width > 1
         clip: true
 
@@ -216,7 +230,7 @@ Item {
     Fillet {
         r: Math.min(root.fillet, blob.width)
         fill: root.theme.bg
-        visible: blob.visible
+        visible: blob.visible && !root.flushTop
         x: blob.x
         y: blob.y - r + 1          // 1px overlap hides the seam
     }
@@ -224,9 +238,30 @@ Item {
         flip: true
         r: Math.min(root.fillet, blob.width)
         fill: root.theme.bg
-        visible: blob.visible
+        visible: blob.visible && !root.flushBottom
         x: blob.x
         y: blob.y + blob.height - 1
+    }
+
+    // Flush with an end of the bar: square off the bar's rounded corner there,
+    // so bar and card read as one shape with a straight top (or bottom) edge
+    Rectangle {
+        visible: root.flushTop
+        x: root.barRect ? root.barRect.x + root.barRect.width - radiusFill : 0
+        y: root.barTop
+        width: radiusFill + 1
+        height: radiusFill
+        color: root.theme.bg
+        readonly property real radiusFill: root.barRect ? root.barRect.radius : 16
+    }
+    Rectangle {
+        visible: root.flushBottom
+        x: root.barRect ? root.barRect.x + root.barRect.width - radiusFill : 0
+        y: root.barBottom - radiusFill
+        width: radiusFill + 1
+        height: radiusFill
+        color: root.theme.bg
+        readonly property real radiusFill: root.barRect ? root.barRect.radius : 16
     }
 
     // ── Cards ───────────────────────────────────────────────────
