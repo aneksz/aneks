@@ -15,6 +15,7 @@ hl.on("hyprland.start", function()
 
     -- ⏳ Step 2: Handle standard delayed operations safely via explicit shell
     hl.exec_cmd("bash -c 'sleep 1.2 && hyprpm reload -q'")
-    hl.exec_cmd("bash -c 'sleep 4 && export QT_QPA_PLATFORMTHEME=qt6ct && qs -p /home/igor/.config/quickshell/bar2'")
+    -- Start whichever bar was chosen last (bar2 or bar-vertical; see quickshell/bar-switch.sh)
+    hl.exec_cmd("bash -c 'sleep 4 && ~/.config/quickshell/bar-switch.sh start'")
   
 end)

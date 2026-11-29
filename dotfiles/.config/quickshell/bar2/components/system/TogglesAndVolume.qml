@@ -50,6 +50,8 @@ Item {
     property string activeIcon: icon
     property bool active: false
     property color accent: theme.accent
+    property string iconFamily: theme.font     // e.g. "Material Symbols Outlined"
+    property int iconSize: 16
 
     width: 40
     height: 40
@@ -83,8 +85,8 @@ Item {
         text: btn.active ? btn.activeIcon : btn.icon
         color: (btn.active || btn.containsMouse) ? btn.accent : theme.fg1
         font {
-            family: theme.font
-            pixelSize: 16
+            family: btn.iconFamily
+            pixelSize: btn.iconSize
         }
         Behavior on color { ColorAnimation { duration: 120 } }
     }
@@ -176,6 +178,17 @@ Item {
                         caffeineNotify.command = ["notify-send", "Stay Awake", ToggleState.caffeineEnabled ? "On" : "Off"]
                         caffeineNotify.running = true
                     }
+                }
+
+                Item { Layout.fillWidth: true }
+
+                // Switch to the vertical bar (bar-switch.sh remembers the choice for next login)
+                ToggleButton {
+                    icon: "dock_to_right"
+                    iconFamily: "Material Symbols Outlined"
+                    iconSize: 19
+                    accent: theme.accent
+                    onClicked: Quickshell.execDetached(["setsid", "-f", "bash", Quickshell.env("HOME") + "/.config/quickshell/bar-switch.sh", "bar-vertical"])
                 }
 
                 Item { Layout.fillWidth: true }

@@ -368,6 +368,70 @@ RowLayout {
                 }
             }
 
+            // Bar layout: switch to bar2 (bar-switch.sh remembers the choice for next login)
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 40
+                radius: 14
+                color: root.theme.surfaceAlt
+
+                RowLayout {
+                    anchors { fill: parent; leftMargin: 14; rightMargin: 5 }
+                    spacing: 8
+                    Text {
+                        text: "dock_to_right"
+                        color: root.theme.fg1
+                        font { family: "Material Symbols Outlined"; pixelSize: 18 }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Bar layout"
+                        color: root.theme.fg
+                        font { family: root.theme.font; pixelSize: 12; weight: Font.DemiBold }
+                    }
+                    Repeater {
+                        model: [
+                            { id: "bar2", icon: "dock_to_bottom", label: "Horizontal" },
+                            { id: "bar-vertical", icon: "dock_to_right", label: "Vertical" }
+                        ]
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool current: modelData.id === "bar-vertical"   // this is the vertical bar
+                            implicitWidth: segRow.implicitWidth + 20
+                            implicitHeight: 30
+                            radius: 11
+                            color: current ? root.theme.accent : segMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.3) : "transparent"
+                            Behavior on color { ColorAnimation { duration: 120 } }
+                            Row {
+                                id: segRow
+                                anchors.centerIn: parent
+                                spacing: 5
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.icon
+                                    color: parent.parent.current ? root.theme.bg : root.theme.fg1
+                                    font { family: "Material Symbols Outlined"; pixelSize: 15 }
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.label
+                                    color: parent.parent.current ? root.theme.bg : root.theme.fg1
+                                    font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+                                }
+                            }
+                            MouseArea {
+                                id: segMouse
+                                anchors.fill: parent
+                                hoverEnabled: !parent.current
+                                cursorShape: parent.current ? Qt.ArrowCursor : Qt.PointingHandCursor
+                                onClicked: if (!parent.current)
+                                    Quickshell.execDetached(["setsid", "-f", "bash", Quickshell.env("HOME") + "/.config/quickshell/bar-switch.sh", modelData.id])
+                            }
+                        }
+                    }
+                }
+            }
+
             // Power: click once to arm (turns red), again within 3 s to run
             RowLayout {
                 Layout.fillWidth: true

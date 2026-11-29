@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Restart the bar (works on NixOS and Arch)
-qs kill -p ~/.config/quickshell/bar2 2>/dev/null
-sleep 0.2
-qs -p ~/.config/quickshell/bar2 >/dev/null 2>&1 &
+# Restart the bar (works on NixOS and Arch): whichever one was chosen last,
+# bar2 or bar-vertical (see ~/.config/quickshell/bar-switch.sh)
+exec ~/.config/quickshell/bar-switch.sh start
