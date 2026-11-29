@@ -26,6 +26,8 @@ Item {
     }
 
     function removePopup(n) {
+        if (!popups.includes(n))
+            return;                      // already gone (expire() below closes it, which calls this again)
         popups = popups.filter(p => p !== n);
         if (isTransient(n))
             n.expire();
