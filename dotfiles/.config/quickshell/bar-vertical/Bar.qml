@@ -39,7 +39,12 @@ PanelWindow {
     readonly property int barWidth: 46   // thickness, whichever way the bar runs
 
     WlrLayershell.namespace: "bar-vertical"
-    anchors { top: true; left: true; bottom: !horizontal; right: horizontal }
+    anchors {
+        top: true
+        left: true
+        bottom: !horizontal
+        right: horizontal
+    }
     implicitWidth: horizontal ? 0 : barWidth + gap
     implicitHeight: horizontal ? barWidth + gap : 0
     exclusiveZone: barWidth + gap / 2
@@ -47,14 +52,20 @@ PanelWindow {
 
     // ── Audio / Bluetooth state ─────────────────────────────────
     readonly property var sink: Pipewire.defaultAudioSink
-    PwObjectTracker { objects: [bar.sink] }
+    PwObjectTracker {
+        objects: [bar.sink]
+    }
     readonly property int volume: sink && sink.audio ? Math.round(sink.audio.volume * 100) : 0
     readonly property bool muted: sink && sink.audio ? sink.audio.muted : true
 
     // Volume pop-up: grows out of the volume icon on any change (keys, apps,
     // pavucontrol...), but not while its own card is open or at startup
     property bool audioReady: false
-    Timer { interval: 2000; running: true; onTriggered: bar.audioReady = true }
+    Timer {
+        interval: 2000
+        running: true
+        onTriggered: bar.audioReady = true
+    }
     function flashVolume() {
         if (!audioReady || !morph || morph.kind === "volume")
             return;
@@ -72,7 +83,9 @@ PanelWindow {
     // moment later so the pop-up shows the real state, not a guess.
     IpcHandler {
         target: "caps_osd"
-        function toggle(): void { capsRead.running = true; }
+        function toggle(): void {
+            capsRead.running = true;
+        }
     }
     Process {
         id: capsRead
@@ -80,7 +93,12 @@ PanelWindow {
         stdout: StdioCollector {
             onStreamFinished: {
                 const on = text.trim() === "on";
-                bar.morph.flash(logoCell, { icon: "keyboard_capslock", label: on ? "Caps Lock on" : "Caps Lock off", level: -1, lit: on }, 1200);
+                bar.morph.flash(logoCell, {
+                    icon: "󰪛",
+                    label: on ? "Caps Lock on" : "Caps Lock off",
+                    level: -1,
+                    lit: on
+                }, 1200);
             }
         }
     }
@@ -89,13 +107,17 @@ PanelWindow {
     readonly property bool btOn: adapter ? adapter.enabled : false
     readonly property int btConnected: Bluetooth.devices.values.filter(d => d.connected).length
 
-    function run(cmd) { Quickshell.execDetached(cmd); }
+    function run(cmd) {
+        Quickshell.execDetached(cmd);
+    }
 
     // Keybind: qs ipc -p ~/.config/quickshell/bar-vertical call controlcentre toggle
     //          (or "open notifications", "open weather", ...)
     IpcHandler {
         target: "controlcentre"
-        function toggle(): void { morph.openControl("home", controlCell); }
+        function toggle(): void {
+            morph.openControl("home", controlCell);
+        }
         function open(tab: string): void {
             if (!(morph.pinned && morph.kind === "control") || morph.controlTab !== tab)
                 morph.openControl(tab || "home", controlCell);
@@ -105,13 +127,17 @@ PanelWindow {
     // Keybind: qs ipc -p ~/.config/quickshell/bar-vertical call launcher toggle
     IpcHandler {
         target: "launcher"
-        function toggle(): void { morph.toggle("launcher", logoCell); }
+        function toggle(): void {
+            morph.toggle("launcher", logoCell);
+        }
     }
 
     // Keybind (SUPER+P): bar-call.sh power toggle
     IpcHandler {
         target: "power"
-        function toggle(): void { morph.toggle("power", controlCell); }
+        function toggle(): void {
+            morph.toggle("power", controlCell);
+        }
     }
 
     // Timer (SUPER+T opens it): same functions as bar2's "timer" target
@@ -119,29 +145,51 @@ PanelWindow {
     readonly property Item timerAnchor: timer && timer.active ? timerCell : clockCell
     IpcHandler {
         target: "timer"
-        function open(): void { if (!(morph.pinned && morph.kind === "timer")) morph.toggle("timer", bar.timerAnchor); }
-        function toggle(): void { morph.toggle("timer", bar.timerAnchor); }
-        function start(minutes: int): void { bar.timer.start(minutes * 60); }
-        function pause(): void { bar.timer.toggle(); }
-        function cancel(): void { bar.timer.cancel(); }
+        function open(): void {
+            if (!(morph.pinned && morph.kind === "timer"))
+                morph.toggle("timer", bar.timerAnchor);
+        }
+        function toggle(): void {
+            morph.toggle("timer", bar.timerAnchor);
+        }
+        function start(minutes: int): void {
+            bar.timer.start(minutes * 60);
+        }
+        function pause(): void {
+            bar.timer.toggle();
+        }
+        function cancel(): void {
+            bar.timer.cancel();
+        }
     }
 
     // Same targets as bar2, so keybinds work whichever bar is running
     IpcHandler {
         target: "bluetooth"
-        function open(): void { if (!(morph.pinned && morph.kind === "bluetooth")) morph.toggle("bluetooth", btCell); }
-        function toggle(): void { morph.toggle("bluetooth", btCell); }
+        function open(): void {
+            if (!(morph.pinned && morph.kind === "bluetooth"))
+                morph.toggle("bluetooth", btCell);
+        }
+        function toggle(): void {
+            morph.toggle("bluetooth", btCell);
+        }
     }
 
     // Keybind: qs ipc -p ~/.config/quickshell/bar-vertical call clipboard toggle
     IpcHandler {
         target: "clipboard"
-        function toggle(): void { morph.toggle("clipboard", clipboardCell); }
+        function toggle(): void {
+            morph.toggle("clipboard", clipboardCell);
+        }
     }
 
     // Hook a bar icon up to its card
-    function peek(cell, kind) { cell.hovered ? morph.hoverIn(kind, cell) : morph.hoverOut(); }
-    function gib(v) { return v === null || v === undefined ? "--" : (v >= 100 ? Math.round(v) : v.toFixed(1)) + "G"; }
+    function peek(cell, kind) {
+        cell.hovered ? morph.hoverIn(kind, cell) : morph.hoverOut();
+    }
+    function gib(v) {
+        return v === null || v === undefined ? "--" : (v >= 100 ? Math.round(v) : v.toFixed(1)) + "G";
+    }
 
     // ── Background ──────────────────────────────────────────────
     Rectangle {
@@ -201,15 +249,18 @@ PanelWindow {
                 icon: bar.timer && bar.timer.finished ? "alarm" : bar.timer && bar.timer.running ? "timer" : "timer_pause"
                 tone: bar.timer && (bar.timer.finished || bar.timer.warning) ? bar.theme.error : bar.theme.accent
                 // fits the narrow bar: "4:59", "24:59", then "1h05"
-                value: secsLeft >= 3600 ? Math.floor(secsLeft / 3600) + "h" + String(Math.floor(secsLeft % 3600 / 60)).padStart(2, "0")
-                     : Math.floor(secsLeft / 60) + ":" + String(secsLeft % 60).padStart(2, "0")
+                value: secsLeft >= 3600 ? Math.floor(secsLeft / 3600) + "h" + String(Math.floor(secsLeft % 3600 / 60)).padStart(2, "0") : Math.floor(secsLeft / 60) + ":" + String(secsLeft % 60).padStart(2, "0")
                 active: morph?.kind === "timer"
                 onClicked: bar.timer.finished ? bar.timer.cancel() : morph.toggle("timer", timerCell)
                 onMiddleClicked: bar.timer.toggle()
                 onScrolled: d => bar.timer.adjust(d * 60)
             }
 
-            WindowTitle { theme: bar.theme; horizontal: bar.horizontal; maxLength: bar.horizontal ? 260 : 150 }
+            WindowTitle {
+                theme: bar.theme
+                horizontal: bar.horizontal
+                maxLength: bar.horizontal ? 260 : 150
+            }
         }
 
         // ── Middle ──────────────────────────────────────────────
@@ -230,9 +281,12 @@ PanelWindow {
             readonly property bool fits: !bar.horizontal || middle.width >= implicitWidth
             opacity: fits ? 1 : 0
             enabled: fits
-            Behavior on opacity { NumberAnimation { duration: 150 } }
-            titleLength: bar.horizontal ? Math.max(0, Math.min(300, middle.width - 90))
-                                        : Math.max(0, Math.min(170, middle.height - 60))
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 150
+                }
+            }
+            titleLength: bar.horizontal ? Math.max(0, Math.min(300, middle.width - 90)) : Math.max(0, Math.min(170, middle.height - 60))
             theme: bar.theme
             media: bar.media
             active: morph?.kind === "media"
@@ -307,7 +361,12 @@ PanelWindow {
                 opacity: 0.4
             }
 
-            Tray { theme: bar.theme; window: bar; morph: bar.morph; horizontal: bar.horizontal }
+            Tray {
+                theme: bar.theme
+                window: bar
+                morph: bar.morph
+                horizontal: bar.horizontal
+            }
 
             // Tools: panels ported from bar2
             Line {
@@ -329,8 +388,7 @@ PanelWindow {
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: "commit"
-                    value: bar.repo.gitChanges > 0 ? String(bar.repo.gitChanges)
-                         : bar.repo.gitAhead > 0 ? "↑" + bar.repo.gitAhead : ""
+                    value: bar.repo.gitChanges > 0 ? String(bar.repo.gitChanges) : bar.repo.gitAhead > 0 ? "↑" + bar.repo.gitAhead : ""
                     tone: bar.repo.gitChanges > 0 || bar.repo.gitAhead > 0 ? bar.theme.accent : bar.theme.fg1
                     active: morph?.kind === "git"
                     onClicked: morph.toggle("git", gitCell)
@@ -396,7 +454,8 @@ PanelWindow {
                     active: morph?.kind === "bluetooth"
                     onHoveredChanged: bar.peek(btCell, "bluetooth")
                     onClicked: morph.toggle("bluetooth", btCell)
-                    onMiddleClicked: if (bar.adapter) bar.adapter.enabled = !bar.adapter.enabled
+                    onMiddleClicked: if (bar.adapter)
+                        bar.adapter.enabled = !bar.adapter.enabled
                 }
                 BarCell {
                     id: volCell
@@ -408,7 +467,8 @@ PanelWindow {
                     active: morph?.kind === "volume"
                     onHoveredChanged: bar.peek(volCell, "volume")
                     onClicked: morph.toggle("volume", volCell)
-                    onMiddleClicked: if (bar.sink && bar.sink.audio) bar.sink.audio.muted = !bar.sink.audio.muted
+                    onMiddleClicked: if (bar.sink && bar.sink.audio)
+                        bar.sink.audio.muted = !bar.sink.audio.muted
                     onScrolled: d => {
                         if (bar.sink && bar.sink.audio)
                             bar.sink.audio.volume = Math.max(0, Math.min(1, bar.sink.audio.volume + d * 0.05));
@@ -446,5 +506,4 @@ PanelWindow {
             }
         }
     }
-
 }
