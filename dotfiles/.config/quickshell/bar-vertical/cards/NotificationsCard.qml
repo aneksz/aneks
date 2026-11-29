@@ -47,7 +47,7 @@ ColumnLayout {
     }
 
     function ago(n) {
-        const t = root.notifications.times[n.id] || Date.now();
+        const t = n.time || Date.now();
         const m = Math.floor((Date.now() - t) / 60000);
         return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.floor(m / 60) + "h" : Math.floor(m / 1440) + "d";
     }
@@ -276,7 +276,7 @@ ColumnLayout {
                                 anchors.margins: -4
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: tile.isGroup ? tile.modelData.items.slice().forEach(x => x.dismiss()) : tile.n.dismiss()
+                                onClicked: tile.isGroup ? tile.modelData.items.slice().forEach(x => root.notifications.dismiss(x)) : root.notifications.dismiss(tile.n)
                             }
                         }
                     }

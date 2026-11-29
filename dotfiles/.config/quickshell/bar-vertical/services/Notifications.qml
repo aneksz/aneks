@@ -1,8 +1,10 @@
 // services/Notifications.qml
-// The notification daemon. Keeps every notification for the history (the
-// control centre reads `history`) and a short list of `popups` for toasts.
+// The notification daemon. Keeps every notification in a history saved to
+// disk (the control centre reads `history`) and a short list of `popups`
+// for toasts.
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 
 Item {
@@ -12,8 +14,76 @@ Item {
     property bool dnd: false
     property int maxPopups: 3
 
-    // When each notification arrived (ms), by id, for "5m ago"
-    property var times: ({})
+    // ── History, kept on disk (like bar2's NotificationHistory) ─────
+    // Every notification is saved with its arrival time and stays until you
+    // dismiss it, so the list survives a reload (changing theme), a restart
+    // or switching bars. While the bar runs, an entry is linked to its live
+    // notification so clicking it still runs the app's action.
+    readonly property int maxHistory: 200
+
+    FileView {
+        id: store
+        path: Quickshell.statePath("notification_history.json")
+        blockLoading: true
+        printErrors: false               // no file yet on the first run
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: {}
+        JsonAdapter {
+            id: saved
+            property var entries: []     // { key, id, summary, body, appName, appIcon, image, time }, oldest first
+        }
+    }
+
+    // Live notification id -> its history entry. Survives a reload (the
+    // notifications do too), but not a restart: then ids start again and the
+    // old entries are plain history.
+    PersistentProperties {
+        id: session
+        reloadableId: "barVerticalNotificationKeys"
+        property var keys: ({})
+    }
+
+    function record(n) {
+        const key = Date.now() + "-" + n.id;
+        const k = Object.assign({}, session.keys);
+        k[n.id] = key;
+        session.keys = k;
+        // Only real files survive a restart; in-memory images are left out
+        const img = String(n.image || "");
+        saved.entries = saved.entries.concat([{
+            key: key, id: n.id, time: Date.now(),
+            summary: n.summary || "", body: n.body || "", appName: n.appName || n.desktopEntry || "",
+            appIcon: n.appIcon || "", image: img.startsWith("/") || img.startsWith("file:") ? img : ""
+        }]).slice(-maxHistory);
+    }
+
+    readonly property var liveByKey: {
+        const m = {};
+        for (const n of server.trackedNotifications.values)
+            if (session.keys[n.id])
+                m[session.keys[n.id]] = n;
+        return m;
+    }
+
+    // Everything not yet cleared, newest first (song changes left out). Each
+    // row has the notification's fields plus `time` and `live` (or null).
+    readonly property var history: saved.entries.slice().reverse().map(e => {
+        const live = liveByKey[e.key] || null;
+        return {
+            key: e.key, id: e.id, time: e.time, live: live,
+            summary: e.summary, body: e.body, appName: e.appName, appIcon: e.appIcon,
+            image: live ? live.image : e.image
+        };
+    })
+
+    function forget(key) { saved.entries = saved.entries.filter(e => e.key !== key); }
+
+    // Remove one from the history (and close it, if it's still live)
+    function dismiss(row) {
+        if (row.live)
+            row.live.dismiss();
+        forget(row.key);
+    }
 
     // Toasts on screen, newest first
     property var popups: []
@@ -22,8 +92,6 @@ Item {
     // as a now-playing card (Bar.qml) instead of becoming a toast at the top
     property bool songsAtMedia: true
     signal songChanged()
-    // Everything not yet cleared, newest first (song changes left out)
-    readonly property var history: Array.from(server.trackedNotifications.values).filter(n => !isTransient(n)).reverse()
 
     // Spotify's "now playing" pop-ups: shown as a toast, never kept
     function isTransient(n) {
@@ -38,17 +106,25 @@ Item {
             n.expire();
     }
 
-    // Clicking a toast: run its default action (if any) and close it
+    // Clicking a toast or a history row: run its default action (if it's
+    // still live) and close it. History rows also leave the history.
     function activate(n) {
-        const def = Array.from(n.actions || []).find(a => a.identifier === "default");
-        if (def)
-            def.invoke();
-        n.dismiss();
+        const live = n.key !== undefined ? n.live : n;
+        if (live) {
+            const def = Array.from(live.actions || []).find(a => a.identifier === "default");
+            if (def)
+                def.invoke();
+            live.dismiss();
+        }
+        if (n.key !== undefined)
+            forget(n.key);
     }
 
     function clearAll() {
         for (const n of Array.from(server.trackedNotifications.values))
-            n.dismiss();
+            if (!isTransient(n))
+                n.dismiss();
+        saved.entries = [];
     }
 
     NotificationServer {
@@ -63,9 +139,10 @@ Item {
 
         onNotification: n => {
             n.tracked = true;
-            if (!root.times[n.id])
-                root.times[n.id] = Date.now();
             n.closed.connect(() => root.removePopup(n));
+            // New ones go into the history; ones brought back after a reload are already there
+            if (!root.isTransient(n) && !(n.lastGeneration && session.keys[n.id]))
+                root.record(n);
             // Notifications restored after a reload were already shown
             if (n.lastGeneration || root.dnd) {
                 if (root.isTransient(n))
