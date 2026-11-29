@@ -221,7 +221,7 @@ Item {
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
                     battery: batteryPanel, display: displayPanel, clipboard: clipboardPanel,
-                    launcher: launcherCard, osd: osdCard, tray: trayCard
+                    launcher: launcherCard, osd: osdCard, tray: trayCard, power: powerPanel
                 })[root.shownKind] ?? null
             }
         }
@@ -322,6 +322,14 @@ Item {
                 // It hides itself after copying or on Esc; close the card instead
                 onVisibleChanged: if (!visible) { visible = true; root.close(); }
             }
+        }
+    }
+    // bar2's power menu (Lock / Suspend / Log out / Reboot / Power off)
+    Component {
+        id: powerPanel
+        PowerModule {
+            theme: root.theme
+            onCloseRequested: root.close()
         }
     }
     Component {

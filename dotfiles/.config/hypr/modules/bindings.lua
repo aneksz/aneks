@@ -7,13 +7,16 @@ local email = "thunderbird"
 local editor = "codium"
 
 
+-- Quickshell IPC to whichever bar is running (bar-vertical or bar2)
+local bar_call = "~/.config/quickshell/bar-call.sh "
+
 -- Helper for exec (much cleaner)
 local function bind_exec(key, cmd)
     hl.bind(key, hl.dsp.exec_cmd(cmd))
 end
 
 -- Application Launchers
-bind_exec("SUPER + SPACE", "~/.config/quickshell/bar2/toggle-launcher.sh")
+bind_exec("SUPER + SPACE", bar_call .. "launcher toggle")
 bind_exec("SUPER + RETURN", terminal)
 bind_exec("SUPER + F", "nautilus --new-window")
 bind_exec("SUPER + B", browser)
@@ -21,7 +24,7 @@ bind_exec("SUPER + SHIFT + B", "firefox --private-window")
 bind_exec("SUPER + M", "flatpak run com.spotify.Client --remote-debugging-port=9222 --remote-allow-origins='*'")
 bind_exec("SUPER + E", email)
 bind_exec("SUPER + SHIFT + V", editor)
-bind_exec("SUPER + P", "qs ipc -c ~/.config/quickshell/bar2 call power toggle")
+bind_exec("SUPER + P", bar_call .. "power toggle")
 
 -- Scripts & Utilities
 bind_exec("SUPER + R", "~/.config/hypr/scripts/relaunch.sh")
@@ -30,7 +33,7 @@ bind_exec("SUPER + L", "quickshell -p ~/.config/quickshell/lock/shell.qml")
 bind_exec("CONTROL + ALT + DELETE", "~/.config/hypr/scripts/close-all.sh")
 
 
-hl.bind("SUPER + T", hl.dsp.exec_cmd("qs -p ~/.config/quickshell/bar2 ipc call timer open"))
+hl.bind("SUPER + T", hl.dsp.exec_cmd(bar_call .. "timer open"))   -- timer is bar2-only for now
 -- Screenshots
 hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m region | satty --filename -"))
@@ -66,7 +69,7 @@ hl.bind("SUPER + V", hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" }))
 -- Caps Lock
 
 
-hl.bind("Caps_Lock", hl.dsp.exec_cmd("qs ipc -p /home/igor/.config/quickshell/bar2 call caps_osd toggle"), { ignore_mods = true })
+hl.bind("Caps_Lock", hl.dsp.exec_cmd(bar_call .. "caps_osd toggle"), { ignore_mods = true })
 
 
 -- Volume

@@ -103,6 +103,19 @@ PanelWindow {
         function toggle(): void { morph.toggle("launcher", logoCell); }
     }
 
+    // Keybind (SUPER+P): bar-call.sh power toggle
+    IpcHandler {
+        target: "power"
+        function toggle(): void { morph.toggle("power", controlCell); }
+    }
+
+    // Same targets as bar2, so keybinds work whichever bar is running
+    IpcHandler {
+        target: "bluetooth"
+        function open(): void { if (!(morph.pinned && morph.kind === "bluetooth")) morph.toggle("bluetooth", btCell); }
+        function toggle(): void { morph.toggle("bluetooth", btCell); }
+    }
+
     // Keybind: qs ipc -p ~/.config/quickshell/bar-vertical call clipboard toggle
     IpcHandler {
         target: "clipboard"
