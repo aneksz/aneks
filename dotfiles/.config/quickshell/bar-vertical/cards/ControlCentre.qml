@@ -108,7 +108,7 @@ RowLayout {
         }
     }
 
-    Component { id: mediaPage; MediaCard { theme: root.theme; media: root.media; width: root.pageWidth } }
+    Component { id: mediaPage; MediaPage { theme: root.theme; media: root.media; width: root.pageWidth; pageHeight: root.pageHeight } }
     Component { id: audioPage; VolumeCard { theme: root.theme; width: root.pageWidth } }
     Component { id: networkPage; NetworkCard { theme: root.theme; network: root.network; width: root.pageWidth } }
     Component { id: bluetoothPage; BluetoothCard { theme: root.theme; width: root.pageWidth } }
