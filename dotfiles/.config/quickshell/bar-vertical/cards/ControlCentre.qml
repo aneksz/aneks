@@ -222,6 +222,46 @@ RowLayout {
                 }
             }
 
+            // Clock and weather
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 70
+                radius: 14
+                color: root.theme.surfaceAlt
+
+                SystemClock { id: clock; precision: SystemClock.Minutes }
+
+                RowLayout {
+                    anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
+                    spacing: 14
+                    Text {
+                        text: Qt.formatTime(clock.date, "hh:mm")
+                        color: root.theme.accent
+                        font { family: root.theme.font; pixelSize: 28; weight: Font.DemiBold; features: { "tnum": 1 } }
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        Text {
+                            text: Qt.formatDate(clock.date, "dddd, d MMMM")
+                            color: root.theme.fg
+                            font { family: root.theme.font; pixelSize: 12; weight: Font.DemiBold }
+                        }
+                        Text {
+                            text: root.weather.ready ? root.weather.temp + "° · " + root.weather.description : "Weather loading…"
+                            color: root.theme.fg1
+                            font { family: root.theme.font; pixelSize: 11 }
+                        }
+                    }
+                    Text {
+                        text: root.weather.icon
+                        color: root.theme.fg1
+                        font { family: "Material Symbols Outlined"; pixelSize: 26 }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.tab = "weather" }
+                    }
+                }
+            }
+
             // Now playing
             Rectangle {
                 Layout.fillWidth: true
@@ -326,46 +366,6 @@ RowLayout {
                     label: root.network.vpn ? "VPN on" : "VPN off"
                     on: root.network.vpn
                     onClicked: root.openCard("network")   // the bar's network card has the VPN controls
-                }
-            }
-
-            // Clock and weather
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: 70
-                radius: 14
-                color: root.theme.surfaceAlt
-
-                SystemClock { id: clock; precision: SystemClock.Minutes }
-
-                RowLayout {
-                    anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
-                    spacing: 14
-                    Text {
-                        text: Qt.formatTime(clock.date, "hh:mm")
-                        color: root.theme.accent
-                        font { family: root.theme.font; pixelSize: 28; weight: Font.DemiBold; features: { "tnum": 1 } }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-                        Text {
-                            text: Qt.formatDate(clock.date, "dddd, d MMMM")
-                            color: root.theme.fg
-                            font { family: root.theme.font; pixelSize: 12; weight: Font.DemiBold }
-                        }
-                        Text {
-                            text: root.weather.ready ? root.weather.temp + "° · " + root.weather.description : "Weather loading…"
-                            color: root.theme.fg1
-                            font { family: root.theme.font; pixelSize: 11 }
-                        }
-                    }
-                    Text {
-                        text: root.weather.icon
-                        color: root.theme.fg1
-                        font { family: "Material Symbols Outlined"; pixelSize: 26 }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.tab = "weather" }
-                    }
                 }
             }
 
