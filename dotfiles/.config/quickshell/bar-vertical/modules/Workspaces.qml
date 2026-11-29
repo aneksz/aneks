@@ -11,6 +11,7 @@ Item {
     property var theme
     property var monitor                 // HyprlandMonitor this bar sits on
     property int shown: 5                // always show at least this many
+    property int padding: 12             // space above the first dot and below the last
 
     readonly property int activeId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
     readonly property var occupied: {
@@ -34,7 +35,7 @@ Item {
     }
 
     implicitWidth: 38
-    implicitHeight: column.implicitHeight + 12
+    implicitHeight: column.implicitHeight + padding * 2
 
     Rectangle {
         anchors.fill: parent
