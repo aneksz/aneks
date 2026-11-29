@@ -1,12 +1,12 @@
 // cards/CalendarPage.qml
-// The control centre's Calendar tab: a tall clock down the left, and on the
-// right a date banner over the month grid (neighbouring days dimmed).
+// The control centre's Calendar tab: a date banner across the top, then a
+// tall clock beside the month grid (neighbouring days dimmed).
 // Arrows or scroll change the month; the middle button jumps back to today.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-RowLayout {
+ColumnLayout {
     id: root
     property var theme
     property int pageHeight: 520
@@ -38,135 +38,135 @@ RowLayout {
     implicitHeight: pageHeight
     spacing: 10
 
-    // ── Clock pillar ────────────────────────────────────────────
+    // ── Date banner ─────────────────────────────────────────
     Rectangle {
-        Layout.fillHeight: true
-        implicitWidth: 86
+        Layout.fillWidth: true
+        implicitHeight: 84
         radius: 18
-        color: root.theme.surfaceAlt
+        color: root.theme.accent
 
-        Column {
-            anchors.centerIn: parent
-            spacing: 8
-
+        RowLayout {
+            anchors { fill: parent; leftMargin: 18; rightMargin: 14 }
+            spacing: 10
             Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatTime(root.now, "hh")
-                color: root.theme.fg0
-                font { family: root.theme.font; pixelSize: 40; bold: true; features: { "tnum": 1 } }
+                text: root.now.getDate()
+                color: root.theme.bg
+                font { family: root.theme.font; pixelSize: 46; bold: true; features: { "tnum": 1 } }
             }
-            // Three dots; the middle one ticks with the seconds
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 6
-                Repeater {
-                    model: 3
-                    Rectangle {
-                        required property int index
-                        width: 7
-                        height: 7
-                        radius: 4
-                        color: root.theme.accent
-                        opacity: index === 1 ? (root.now.getSeconds() % 2 === 0 ? 1 : 0.35) : 0.85
-                        Behavior on opacity { NumberAnimation { duration: 300 } }
-                    }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: -2
+                Text {
+                    Layout.fillWidth: true
+                    text: Qt.formatDate(root.now, "MMMM").toUpperCase()
+                    color: root.theme.bg
+                    elide: Text.ElideRight
+                    font { family: root.theme.font; pixelSize: 18; bold: true }
+                }
+                Text {
+                    text: Qt.formatDate(root.now, "yyyy")
+                    color: root.theme.bg
+                    opacity: 0.8
+                    font { family: root.theme.font; pixelSize: 14; weight: Font.Medium }
                 }
             }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatTime(root.now, "mm")
-                color: root.theme.fg0
-                font { family: root.theme.font; pixelSize: 40; bold: true; features: { "tnum": 1 } }
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatDate(root.now, "ddd").toUpperCase()
-                color: root.theme.accent
-                font { family: root.theme.font; pixelSize: 15; bold: true; letterSpacing: 1 }
+            // Week number, ringed by how far through the year we are
+            Item {
+                implicitWidth: 54
+                implicitHeight: 54
+                Canvas {
+                    id: ring
+                    anchors.fill: parent
+                    property real p: root.yearProgress
+                    onPChanged: requestPaint()
+                    Connections { target: root.theme; function onBgChanged() { ring.requestPaint(); } }
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.reset();
+                        const r = width / 2 - 3;
+                        ctx.lineWidth = 3;
+                        ctx.lineCap = "round";
+                        ctx.strokeStyle = Qt.rgba(root.theme.bg.r, root.theme.bg.g, root.theme.bg.b, 0.25);
+                        ctx.beginPath();
+                        ctx.arc(width / 2, height / 2, r, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.strokeStyle = root.theme.bg;
+                        ctx.beginPath();
+                        ctx.arc(width / 2, height / 2, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
+                        ctx.stroke();
+                    }
+                }
+                Column {
+                    anchors.centerIn: parent
+                    spacing: -3
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "WK"
+                        color: root.theme.bg
+                        opacity: 0.75
+                        font { family: root.theme.font; pixelSize: 9; bold: true; letterSpacing: 0.5 }
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: root.isoWeek(root.now)
+                        color: root.theme.bg
+                        font { family: root.theme.font; pixelSize: 16; bold: true; features: { "tnum": 1 } }
+                    }
+                }
             }
         }
     }
 
-    ColumnLayout {
+    RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         spacing: 10
 
-        // ── Date banner ─────────────────────────────────────────
+        // ── Clock pillar ────────────────────────────────────────────
         Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: 84
+            Layout.fillHeight: true
+            implicitWidth: 86
             radius: 18
-            color: root.theme.accent
+            color: root.theme.surfaceAlt
 
-            RowLayout {
-                anchors { fill: parent; leftMargin: 18; rightMargin: 14 }
-                spacing: 10
+            Column {
+                anchors.centerIn: parent
+                spacing: 8
+
                 Text {
-                    text: root.now.getDate()
-                    color: root.theme.bg
-                    font { family: root.theme.font; pixelSize: 46; bold: true; features: { "tnum": 1 } }
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Qt.formatTime(root.now, "hh")
+                    color: root.theme.fg0
+                    font { family: root.theme.font; pixelSize: 40; bold: true; features: { "tnum": 1 } }
                 }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: -2
-                    Text {
-                        Layout.fillWidth: true
-                        text: Qt.formatDate(root.now, "MMMM").toUpperCase()
-                        color: root.theme.bg
-                        elide: Text.ElideRight
-                        font { family: root.theme.font; pixelSize: 18; bold: true }
-                    }
-                    Text {
-                        text: Qt.formatDate(root.now, "yyyy")
-                        color: root.theme.bg
-                        opacity: 0.8
-                        font { family: root.theme.font; pixelSize: 14; weight: Font.Medium }
+                // Three dots; the middle one ticks with the seconds
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 6
+                    Repeater {
+                        model: 3
+                        Rectangle {
+                            required property int index
+                            width: 7
+                            height: 7
+                            radius: 4
+                            color: root.theme.accent
+                            opacity: index === 1 ? (root.now.getSeconds() % 2 === 0 ? 1 : 0.35) : 0.85
+                            Behavior on opacity { NumberAnimation { duration: 300 } }
+                        }
                     }
                 }
-                // Week number, ringed by how far through the year we are
-                Item {
-                    implicitWidth: 54
-                    implicitHeight: 54
-                    Canvas {
-                        id: ring
-                        anchors.fill: parent
-                        property real p: root.yearProgress
-                        onPChanged: requestPaint()
-                        Connections { target: root.theme; function onBgChanged() { ring.requestPaint(); } }
-                        onPaint: {
-                            const ctx = getContext("2d");
-                            ctx.reset();
-                            const r = width / 2 - 3;
-                            ctx.lineWidth = 3;
-                            ctx.lineCap = "round";
-                            ctx.strokeStyle = Qt.rgba(root.theme.bg.r, root.theme.bg.g, root.theme.bg.b, 0.25);
-                            ctx.beginPath();
-                            ctx.arc(width / 2, height / 2, r, 0, Math.PI * 2);
-                            ctx.stroke();
-                            ctx.strokeStyle = root.theme.bg;
-                            ctx.beginPath();
-                            ctx.arc(width / 2, height / 2, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
-                            ctx.stroke();
-                        }
-                    }
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: -3
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "WK"
-                            color: root.theme.bg
-                            opacity: 0.75
-                            font { family: root.theme.font; pixelSize: 9; bold: true; letterSpacing: 0.5 }
-                        }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: root.isoWeek(root.now)
-                            color: root.theme.bg
-                            font { family: root.theme.font; pixelSize: 16; bold: true; features: { "tnum": 1 } }
-                        }
-                    }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Qt.formatTime(root.now, "mm")
+                    color: root.theme.fg0
+                    font { family: root.theme.font; pixelSize: 40; bold: true; features: { "tnum": 1 } }
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Qt.formatDate(root.now, "ddd").toUpperCase()
+                    color: root.theme.accent
+                    font { family: root.theme.font; pixelSize: 15; bold: true; letterSpacing: 1 }
                 }
             }
         }
@@ -263,34 +263,6 @@ RowLayout {
             WheelHandler {
                 onWheel: e => root.monthOffset += e.angleDelta.y > 0 ? -1 : 1
             }
-        }
-    }
-
-    // Outlined round button, as in the reference
-    component RingButton: Rectangle {
-        id: rb
-        property var theme
-        property string icon
-        property bool lit: false
-        signal clicked()
-        implicitWidth: 30
-        implicitHeight: 30
-        radius: 15
-        color: rbMouse.containsMouse ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.18) : "transparent"
-        border { width: 1.5; color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, rb.lit ? 1 : 0.5) }
-        Behavior on color { ColorAnimation { duration: 120 } }
-        Text {
-            anchors.centerIn: parent
-            text: rb.icon
-            color: rb.theme.accent
-            font { family: "Material Symbols Outlined"; pixelSize: 17 }
-        }
-        MouseArea {
-            id: rbMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: rb.clicked()
         }
     }
 }
