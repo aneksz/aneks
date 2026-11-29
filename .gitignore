@@ -20,3 +20,9 @@ dotfiles/.config/btop/btop.log
 dotfiles/.config/btop/btop.conf
 dotfiles/.config/hypr/colors.lua
 dotfiles/.config/quickshell/bar-vertical/Colors.qml
+
+# Leftovers from patching (git am -3 / patch)
+*.orig
+*.rej
+# Holds a password; keep it local
+**/qbittorrent.conf
