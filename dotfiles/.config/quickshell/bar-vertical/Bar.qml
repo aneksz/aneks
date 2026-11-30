@@ -216,7 +216,7 @@ PanelWindow {
 
     // Hook a bar icon up to its card
     function peek(cell, kind) {
-        cell.hovered ? morph.hoverIn(kind, cell) : morph.hoverOut();
+        cell.hovered ? morph.hoverIn(kind, cell) : morph.hoverOut(cell);
     }
     function gib(v) {
         return v === null || v === undefined ? "--" : (v >= 100 ? Math.round(v) : v.toFixed(1)) + "G";

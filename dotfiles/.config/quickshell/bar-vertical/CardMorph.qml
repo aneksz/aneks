@@ -62,11 +62,21 @@ Item {
             openTimer.restart();
     }
 
-    function hoverOut() {
+    // `item`: the icon the pointer left. Leaving an icon that isn't the one
+    // showing (or about to show) is ignored: moving from one icon to the next
+    // can report "entered the next" before "left the last", and that late
+    // exit used to close the new card.
+    function hoverOut(item) {
+        if (item && item !== target && item !== pendingTarget)
+            return;
         openTimer.stop();
         if (!pinned)
             closeTimer.restart();
     }
+
+    // Is the pointer on this icon right now? (bar cells, clock, media and
+    // tray icons all have `hovered`)
+    function isHovered(item) { return !!(item && item.hovered); }
 
     function toggle(k, item, tray) {
         openTimer.stop();
@@ -78,7 +88,15 @@ Item {
         show(k, item, true, tray);
     }
 
+    // True while one card turns into another (no fade-out/fade-in between)
+    property bool switching: false
+    Timer { id: switchTimer; interval: 300; onTriggered: root.switching = false }
+
     function show(k, item, pin, tray) {
+        if (open && k !== kind) {
+            switching = true;
+            switchTimer.restart();
+        }
         if (tray !== undefined)
             trayItem = tray;
         target = item;
@@ -136,13 +154,16 @@ Item {
 
     Timer {
         id: openTimer
-        interval: 260
-        onTriggered: root.show(root.pendingKind, root.pendingTarget, false, root.pendingTray)
+        interval: 200
+        // pointer already gone from the icon: don't open
+        onTriggered: if (root.isHovered(root.pendingTarget)) root.show(root.pendingKind, root.pendingTarget, false, root.pendingTray)
     }
     Timer {
         id: closeTimer
         interval: 320
-        onTriggered: if (!root.cardHovered && !root.pinned) root.close()
+        // Never close under the pointer: not while it's on the card or on the
+        // icon the card belongs to, whatever order the hover events came in
+        onTriggered: if (!root.cardHovered && !root.pinned && !root.isHovered(root.target)) root.close()
     }
 
     // ── Geometry ────────────────────────────────────────────────
@@ -242,7 +263,9 @@ Item {
                 x: 22
                 y: 18
                 // Fade the content in once the card has mostly grown
-                opacity: root.open && root.grown > 0.7 ? 1 : 0
+                // Fade in once the card has mostly grown; when switching from
+                // one card to another it's already open, so show it right away
+                opacity: root.open && (root.grown > 0.7 || root.switching) ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 140 } }
                 sourceComponent: ({
                     calendar: calendarCard, system: systemCard, media: mediaCard,

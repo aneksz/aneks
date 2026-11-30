@@ -39,6 +39,7 @@ Item {
             Item {
                 id: trayIcon
                 required property var modelData
+                readonly property bool hovered: trayMouse.containsMouse
                 width: 26
                 height: 26
 
@@ -71,7 +72,7 @@ Item {
                     onContainsMouseChanged: {
                         if (!root.morph || !modelData.hasMenu)
                             return;
-                        containsMouse ? root.morph.hoverIn("tray", trayIcon, modelData) : root.morph.hoverOut();
+                        containsMouse ? root.morph.hoverIn("tray", trayIcon, modelData) : root.morph.hoverOut(trayIcon);
                     }
                     onClicked: e => {
                         if (e.button === Qt.RightButton || (modelData.onlyMenu && modelData.hasMenu)) {
