@@ -408,7 +408,7 @@ PanelWindow {
                     id: updatesCell
                     theme: bar.theme
                     inline: bar.horizontal
-                    icon: "system_update"
+                    icon: "autorenew"
                     value: bar.repo.updates > 0 ? String(bar.repo.updates) : ""
                     tone: bar.repo.updates > 0 ? bar.theme.accent : bar.theme.fg1
                     active: morph?.kind === "updates"
