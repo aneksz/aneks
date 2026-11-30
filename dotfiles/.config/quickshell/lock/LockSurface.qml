@@ -285,7 +285,7 @@ Item {
                     color: root.fg1
                     font {
                         family: "SF Compact Rounded"
-                        pixelSize: 24
+                        pixelSize: 28
                         bold: true
                     }
                 }
@@ -294,7 +294,7 @@ Item {
                     color: root.mutedAccent
                     font {
                         family: "SF Compact Rounded"
-                        pixelSize: 24
+                        pixelSize: 28
                         bold: true
                     }
                 }
