@@ -25,7 +25,10 @@
     libreoffice
     nautilus
     nwg-look
-    vesktop
+    # Vencord from nixpkgs instead of Vesktop downloading its own copy: no
+    # "Vencord has been updated, click to restart" on every launch, and
+    # Vencord updates arrive with system updates instead
+    (vesktop.override { withSystemVencord = true; })
     vm-curator
     vscodium
     zapzap
