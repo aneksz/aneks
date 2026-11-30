@@ -25,6 +25,7 @@ Item {
     property var toggles
     property var repo                    // services/Repo.qml (git + update counts)
     property var timer                   // services/TimerService.qml
+    property var polkit: null            // Bar's PolkitAgent, while it asks for a password
     property Item barRect                // the bar's background, for colour and bounds
     property string edge: "left"         // which edge the bar is on: "left" or "top"
     readonly property bool horizontal: edge === "top"
@@ -126,6 +127,9 @@ Item {
     }
 
     function close() {
+        // Closing the password card (Esc, click away) cancels the request
+        if (kind === "auth" && polkit && polkit.flow)
+            polkit.flow.cancelAuthenticationRequest();
         kind = "";
         pinned = false;
     }
@@ -245,7 +249,7 @@ Item {
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
                     battery: batteryPanel, display: displayPanel, clipboard: clipboardPanel,
-                    launcher: launcherCard, osd: osdCard, nowplaying: nowPlayingCard, tray: trayCard, power: powerPanel, timer: timerPanel
+                    launcher: launcherCard, osd: osdCard, nowplaying: nowPlayingCard, tray: trayCard, power: powerPanel, timer: timerPanel, auth: authPanel
                 })[root.shownKind] ?? null
             }
         }
@@ -359,6 +363,36 @@ Item {
             theme: root.theme
             timer: root.timer
             onCloseRequested: root.close()
+        }
+    }
+    // bar2's password prompt for polkit / pkexec
+    Component {
+        id: authPanel
+        Item {
+            implicitWidth: 420
+            implicitHeight: 262
+            clip: true
+            UpdateAuthModule {
+                id: auth
+                // bar2's layout starts 42px down (room for the island's top);
+                // the card has its own padding, so shift it up
+                y: -24
+                width: parent.width
+                height: parent.height + 24
+                theme: root.theme
+                actionDescription: root.polkit && root.polkit.flow ? root.polkit.flow.message : ""
+                onAuthenticated: password => { if (root.polkit && root.polkit.flow) root.polkit.flow.submit(password); }
+                onCancelled: root.close()
+                Component.onCompleted: Qt.callLater(() => auth.forceInputFocus())
+            }
+            Connections {
+                target: root.polkit ? root.polkit.flow : null
+                ignoreUnknownSignals: true
+                function onAuthenticationFailed() {
+                    auth.statusText = "Invalid password. Please try again.";
+                    auth.clearPassword();
+                }
+            }
         }
     }
     // bar2's power menu (Lock / Suspend / Log out / Reboot / Power off)

@@ -16,6 +16,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import Quickshell.Bluetooth
 import Quickshell.Io
+import Quickshell.Services.Polkit
 import "modules"
 
 PanelWindow {
@@ -78,6 +79,24 @@ PanelWindow {
     }
     onVolumeChanged: flashVolume()
     onMutedChanged: flashVolume()
+
+    // Polkit agent (as bar2 is): pkexec and anything else asking for admin
+    // rights gets bar2's password card, grown out of the updates icon.
+    // Only one agent can run, so whichever bar is running answers.
+    PolkitAgent {
+        id: polkit
+        onIsActiveChanged: {
+            if (!bar.morph)
+                return;
+            bar.morph.polkit = polkit;
+            if (isActive)
+                bar.morph.show("auth", updatesCell, true);
+            else if (bar.morph.kind === "auth") {
+                bar.morph.polkit = null;     // finished: nothing left to cancel
+                bar.morph.close();
+            }
+        }
+    }
 
     // Song changes: a now-playing card grows out of the media section (or the
     // logo when media is hidden), unless the media card is already open
