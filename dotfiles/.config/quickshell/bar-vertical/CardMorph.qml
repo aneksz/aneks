@@ -421,9 +421,19 @@ Item {
     // bar2's power menu (Lock / Suspend / Log out / Reboot / Power off)
     Component {
         id: powerPanel
-        PowerModule {
-            theme: root.theme
-            onCloseRequested: root.close()
+        // bar2's menu pads itself for the island; the card already has
+        // padding, so trim 18px top and bottom
+        Item {
+            implicitWidth: power.implicitWidth - 16
+            implicitHeight: power.implicitHeight - 36
+            PowerModule {
+                id: power
+                anchors.centerIn: parent
+                width: implicitWidth
+                height: implicitHeight
+                theme: root.theme
+                onCloseRequested: root.close()
+            }
         }
     }
     Component {
