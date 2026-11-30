@@ -14,7 +14,9 @@ Singleton {
 
     FileView {
         id: fileView
-        path: Quickshell.statePath("toggles.json")
+        // shared with bar-vertical (services/Toggles.qml), so switching bars keeps them
+        path: Quickshell.env("HOME") + "/.local/state/aneks/toggles.json"
+        printErrors: false
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()

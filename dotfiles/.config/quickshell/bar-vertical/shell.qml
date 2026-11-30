@@ -59,7 +59,11 @@ ShellRoot {
     }
 
     // ── Notifications → toasts ──────────────────────────────────
-    Services.Notifications { id: notifications }
+    Services.Notifications {
+        id: notifications
+        dnd: toggles.dnd                 // saved with the other toggles
+        onDndChanged: if (toggles.ready) toggles.dnd = dnd
+    }
 
 
 }
