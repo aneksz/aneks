@@ -60,7 +60,7 @@ Item {
 
         Text {
             id: icon
-            text: root.media && root.media.playing ? "󰓇" : "pause"
+            text: root.media && root.media.playing ? "music_note" : "pause"
             color: root.media && root.media.playing ? root.theme.accent : root.theme.fg1
             font {
                 family: "Material Symbols Outlined"

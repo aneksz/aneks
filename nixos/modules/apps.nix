@@ -6,6 +6,7 @@
   programs.vlc.enable = true;
   programs.neovim.enable = true;
   programs.openvpn3.enable = true;
+  programs.thunar.enable = true;
 
 
   # Lets Mason's downloaded language servers (Neovim) run
