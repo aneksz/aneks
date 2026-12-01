@@ -121,7 +121,7 @@ ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: -6
                 cursorShape: Qt.PointingHandCursor
-                enabled: root.player && root.player.canSeek
+                enabled: !!(root.player && root.player.canSeek)
                 onClicked: e => {
                     root.player.position = root.length * Math.max(0, Math.min(1, e.x / width));
                     root.position = root.player.position;

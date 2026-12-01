@@ -194,6 +194,9 @@ Item {
     property real targetRight: 0
     property bool growUp: false          // side bar: card grows up from the icon
     property bool growLeft: false        // top bar: card grows left from the icon
+    // A long cell (media, window title): the card is centred on it instead
+    readonly property bool centred: target !== null
+        && (horizontal ? targetRight - targetLeft > 120 : targetBottom - targetTop > 80)
 
     function measure() {
         if (!target)
@@ -217,10 +220,14 @@ Item {
         // can round to a hairline gap between the two windows.
         // Side bar: grows sideways, keeps to the icon's height.
         // Top bar: grows downwards, keeps to the icon's width.
+        // Long cells (media, window title) get their card centred on them
+        // rather than lined up with one end
         x: !root.horizontal ? (root.barRect ? root.barRect.x + root.barRect.width - 4 : 0)
+         : root.centred ? Math.min(Math.max(root.minX, (root.targetLeft + root.targetRight - width) / 2), root.maxX - width)
          : root.growLeft ? Math.max(root.minX, Math.min(root.maxX, root.targetRight) - width)
                          : Math.min(Math.max(root.minX, root.targetLeft), root.maxX - width)
         y: root.horizontal ? (root.barRect ? root.barRect.y + root.barRect.height - 4 : 0)
+         : root.centred ? Math.min(Math.max(root.minY, (root.targetTop + root.targetBottom - height) / 2), root.maxY - height)
          : root.growUp ? Math.max(root.minY, Math.min(root.maxY, root.targetBottom) - height)
                        : Math.min(Math.max(root.minY, root.targetTop), root.maxY - height)
         width: root.open ? root.fullW : root.horizontal ? (root.target ? root.target.width : 40) : 0
