@@ -53,6 +53,8 @@ Item {
             getClipboard.running = true
         }
     }
+    // Created already visible (bar-vertical's card can be): load straight away too
+    Component.onCompleted: if (visible) getClipboard.running = true
 
     property bool clearConfirming: false
 

@@ -378,8 +378,10 @@ Item {
         id: clipboardPanel
         Item {
             implicitWidth: 660; implicitHeight: 490
+            focus: true                  // pass the keyboard on to its search box
             ClipboardHistory {
                 anchors.fill: parent
+                focus: true
                 theme: root.theme
                 // It hides itself after copying or on Esc; close the card instead
                 onVisibleChanged: if (!visible) { visible = true; root.close(); }
