@@ -383,8 +383,11 @@ Item {
                 anchors.fill: parent
                 focus: true
                 theme: root.theme
-                // It hides itself after copying or on Esc; close the card instead
-                onVisibleChanged: if (!visible) { visible = true; root.close(); }
+                // It hides itself after copying or on Esc; close the card instead.
+                // Only while the card is showing: it also reads as hidden for a
+                // moment when the card starts at zero size, and closing then
+                // shut the card on the first click.
+                onVisibleChanged: if (!visible && blob.visible) { visible = true; root.close(); }
             }
         }
     }
