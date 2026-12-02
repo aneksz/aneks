@@ -648,14 +648,26 @@ PanelWindow {
         repeat: true
         onTriggered: root.checkAllUpdates()
     }
+    // What was last announced is kept in the session's runtime folder and
+    // shared with bar-vertical, so switching bars or a reload doesn't announce
+    // the same updates again; a new login or a reboot starts fresh.
+    FileView {
+        id: updatesNotifiedStore
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/aneks-updates-notified"
+        blockLoading: true
+        printErrors: false
+    }
     Timer {
         id: updateToastTimer
         interval: 3000
         onTriggered: {
             const n = root.totalUpdateCount;
+            updatesNotifiedStore.reload();
+            root.notifiedUpdateCount = parseInt(updatesNotifiedStore.text()) || 0;
             if (n > 0 && root.notifiedUpdateCount === 0)
                 Quickshell.execDetached(["notify-send", "-a", "Update Center", "Updates available", n + (n === 1 ? " update is" : " updates are") + " ready to install"]);
             root.notifiedUpdateCount = n;
+            updatesNotifiedStore.setText(String(n));
         }
     }
 

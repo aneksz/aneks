@@ -50,7 +50,11 @@ Item {
         session.keys = k;
         // Only real files survive a restart; in-memory images are left out
         const img = String(n.image || "");
-        saved.entries = saved.entries.concat([{
+        // The same notification again (same app, title and text) replaces the
+        // older copy instead of piling up; it moves to the top with the new time
+        const app = n.appName || n.desktopEntry || "";
+        const same = e => e.appName === app && e.summary === (n.summary || "") && e.body === (n.body || "");
+        saved.entries = saved.entries.filter(e => !same(e)).concat([{
             key: key, id: n.id, time: Date.now(),
             summary: n.summary || "", body: n.body || "", appName: n.appName || n.desktopEntry || "",
             appIcon: n.appIcon || "", image: img.startsWith("/") || img.startsWith("file:") ? img : ""

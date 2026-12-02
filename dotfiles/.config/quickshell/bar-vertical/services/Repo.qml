@@ -50,18 +50,28 @@ Item {
     }
     Timer { interval: 30 * 60 * 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.checkUpdates() }
 
-    // Toast once when updates appear (not on every recount)
-    property int notified: 0
+    // Toast once when updates appear (not on every recount). What was last
+    // announced is kept in the session's runtime folder and shared with bar2,
+    // so switching bars or a reload (theme change) doesn't announce them again;
+    // a new login or a reboot starts fresh.
+    FileView {
+        id: notifiedStore
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/aneks-updates-notified"
+        blockLoading: true
+        printErrors: false
+    }
     onUpdatesChanged: toastDelay.restart()
     Timer {
         id: toastDelay
         interval: 3000
         onTriggered: {
             const n = root.updates;
-            if (n > 0 && root.notified === 0)
+            notifiedStore.reload();
+            const notified = parseInt(notifiedStore.text()) || 0;
+            if (n > 0 && notified === 0)
                 Quickshell.execDetached(["notify-send", "-a", "Update Center", "-i", "system-software-update",
                     "Updates available", n + (n === 1 ? " update is" : " updates are") + " ready to install"]);
-            root.notified = n;
+            notifiedStore.setText(String(n));
         }
     }
 }
