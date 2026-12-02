@@ -31,6 +31,7 @@
   boot.consoleLogLevel = 3;
   boot.kernelParams = [ "quiet" "splash" "udev.log_priority=3" "rd.systemd.show_status=auto" ];
 
+
   # GRUB with a theme (installed as the removable fallback so the firmware always finds it)
   boot.loader.systemd-boot.enable = false;
   boot.loader.efi.canTouchEfiVariables = false;

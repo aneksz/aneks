@@ -4,6 +4,7 @@
   # Load the driver early so Plymouth can draw at full resolution
   boot.initrd.kernelModules = [ "nvidia" "nvidia_modeset" "nvidia_uvm" "nvidia_drm" ];
 
+
   # Driver: open kernel modules, newest version matching the kernel
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {

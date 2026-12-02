@@ -12,7 +12,7 @@ let
   # version (plymouth/nixos-chase-multihead.script), filling in the same two
   # values the theme's own build does.
   chase = (nixPackages.plymouth-nixos-chase-glitch.override {
-    settings = { glitch = 2; height = 530; };
+    settings = { glitch = 2; height = 800; };
   }).overrideAttrs (old: {
     postFixup = (old.postFixup or "") + ''
       for themedir in $out/share/plymouth/themes/*; do
