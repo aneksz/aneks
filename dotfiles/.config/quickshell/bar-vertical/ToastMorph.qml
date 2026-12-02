@@ -46,9 +46,10 @@ Item {
         visible: root.horizontal ? height > 1 : width > 1
         clip: true
 
-        // Closing (the last toast going away) is slower and eased at both ends
-        Behavior on width { NumberAnimation { duration: root.active ? 280 : 420; easing.type: root.active ? Easing.OutCubic : Easing.InOutCubic } }
-        Behavior on height { NumberAnimation { duration: root.active ? 240 : 420; easing.type: root.active ? Easing.OutCubic : Easing.InOutCubic } }
+        // Opening: Caelestia's expressive spring curve (as cards). Closing (the
+        // last toast going away) is slower and eased at both ends.
+        Behavior on width { NumberAnimation { duration: root.active ? 500 : 420; easing.type: root.active ? Easing.BezierSpline : Easing.InOutCubic; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
+        Behavior on height { NumberAnimation { duration: root.active ? 500 : 420; easing.type: root.active ? Easing.BezierSpline : Easing.InOutCubic; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
         Behavior on x { enabled: root.horizontal; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
         Behavior on y { enabled: !root.horizontal; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
 

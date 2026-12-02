@@ -178,6 +178,8 @@ Item {
 
     // ── Geometry ────────────────────────────────────────────────
     readonly property real fillet: 16                     // curve where card meets bar
+    // Material 3 expressive spatial curve (as in Caelestia's tokens.hpp)
+    readonly property var expressiveCurve: [0.38, 1.21, 0.22, 1, 1, 1]
     // How far the card has grown out of the bar (0 → closed), for fading content in
     readonly property real grown: horizontal ? (fullH > 0 ? blob.height / fullH : 0)
                                              : (fullW > 0 ? blob.width / fullW : 0)
@@ -245,10 +247,12 @@ Item {
         visible: root.horizontal ? height > 1 : width > 1
         clip: true
 
-        // Opening (and switching cards): quick, settling at the end.
+        // Opening (and switching cards): Caelestia's Material 3 "expressive
+        // default spatial" curve, 500 ms. It grows a touch past its size and
+        // settles back, like a soft spring.
         // Closing: slower and eased at both ends, so it doesn't snap shut.
-        Behavior on width { NumberAnimation { duration: root.open ? 280 : 420; easing.type: root.open ? Easing.OutCubic : Easing.InOutCubic } }
-        Behavior on height { NumberAnimation { duration: root.open ? 280 : 420; easing.type: root.open ? Easing.OutCubic : Easing.InOutCubic } }
+        Behavior on width { NumberAnimation { duration: root.open ? 500 : 420; easing.type: root.open ? Easing.BezierSpline : Easing.InOutCubic; easing.bezierCurve: root.expressiveCurve } }
+        Behavior on height { NumberAnimation { duration: root.open ? 500 : 420; easing.type: root.open ? Easing.BezierSpline : Easing.InOutCubic; easing.bezierCurve: root.expressiveCurve } }
 
         onWidthChanged: if (!root.horizontal && width <= 1 && !root.open) root.shownKind = ""
         onHeightChanged: if (root.horizontal && height <= 1 && !root.open) root.shownKind = ""
