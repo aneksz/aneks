@@ -97,6 +97,11 @@ Item {
             switching = true;
             switchTimer.restart();
         }
+        // Tray: moving to another app's icon rebuilds the menu from scratch.
+        // A menu is fetched from the app when it opens, so reusing the open one
+        // could keep showing the previous app's items (or none).
+        if (k === "tray" && shownKind === "tray" && tray !== undefined && tray !== trayItem)
+            shownKind = "";
         if (tray !== undefined)
             trayItem = tray;
         target = item;
