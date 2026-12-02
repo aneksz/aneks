@@ -1,12 +1,19 @@
 { pkgs, inputs, ... }:
 let
   system = pkgs.stdenv.hostPlatform.system;
+  nixPackages = inputs.nix-packages.packages.${system};
 
-  # nixos-chase: the NixOS logo with a light chasing round the snowflake.
+  # nixos-chase-glitch: the NixOS logo with a light chasing round the
+  # snowflake, plus short glitch bursts. Settings (see the theme's README):
+  # glitch = turns of the chase per glitch burst; height = logo height in px
+  # (one size for both monitors: 530 is ~49% of 1080p, ~25% of 4K).
+  #
   # Its script only draws on the first monitor, so swap in the multi-monitor
   # version (plymouth/nixos-chase-multihead.script), filling in the same two
   # values the theme's own build does.
-  chase = inputs.nix-packages.packages.${system}.plymouth-nixos-chase.overrideAttrs (old: {
+  chase = (nixPackages.plymouth-nixos-chase-glitch.override {
+    settings = { glitch = 2; height = 530; };
+  }).overrideAttrs (old: {
     postFixup = (old.postFixup or "") + ''
       for themedir in $out/share/plymouth/themes/*; do
         name=$(basename "$themedir")
@@ -24,7 +31,7 @@ in {
   boot = {
     plymouth = {
       enable = true;
-      theme = "nixos-chase";
+      theme = "nixos-chase-glitch";        # plain version: "nixos-chase" (and nixPackages.plymouth-nixos-chase above)
       themePackages = [ chase ];
       extraConfig = ''
         DeviceScale=1
