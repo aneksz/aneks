@@ -50,6 +50,25 @@ Item {
     }
     Timer { interval: 30 * 60 * 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.checkUpdates() }
 
+    // Recount as soon as an update is applied (the panel starts the update
+    // terminal detached, so it can't tell when it ends): applying moves the
+    // repo's flake.lock to the new versions, and the fresh check afterwards
+    // rewrites the update service's `checked` stamp.
+    FileView {
+        path: Quickshell.env("HOME") + "/Projects/aneks/nixos/flake.lock"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: recountDelay.restart()
+    }
+    FileView {
+        path: "/var/lib/nixos-update-check/checked"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: recountDelay.restart()
+    }
+    // the files can change a few times in a row; count once things settle
+    Timer { id: recountDelay; interval: 1500; onTriggered: root.checkUpdates() }
+
     // Toast once when updates appear (not on every recount). What was last
     // announced is kept in the session's runtime folder and shared with bar2,
     // so switching bars or a reload (theme change) doesn't announce them again;
