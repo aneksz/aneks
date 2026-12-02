@@ -56,10 +56,15 @@ Item {
         pendingKind = k;
         pendingTarget = item;
         pendingTray = tray ?? null;
-        if (open)
-            openTimer.triggered();       // already showing one: switch straight away
-        else
+        // Already showing one: switch straight away. (Not via openTimer: its
+        // "still hovered?" check can run before a tray icon's `hovered` has
+        // caught up, which left the card on the previous app.)
+        if (open) {
+            openTimer.stop();
+            show(k, item, false, tray);
+        } else {
             openTimer.restart();
+        }
     }
 
     // `item`: the icon the pointer left. Leaving an icon that isn't the one
