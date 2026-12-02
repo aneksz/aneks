@@ -245,8 +245,10 @@ Item {
         visible: root.horizontal ? height > 1 : width > 1
         clip: true
 
-        Behavior on width { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+        // Opening (and switching cards): quick, settling at the end.
+        // Closing: slower and eased at both ends, so it doesn't snap shut.
+        Behavior on width { NumberAnimation { duration: root.open ? 280 : 420; easing.type: root.open ? Easing.OutCubic : Easing.InOutCubic } }
+        Behavior on height { NumberAnimation { duration: root.open ? 280 : 420; easing.type: root.open ? Easing.OutCubic : Easing.InOutCubic } }
 
         onWidthChanged: if (!root.horizontal && width <= 1 && !root.open) root.shownKind = ""
         onHeightChanged: if (root.horizontal && height <= 1 && !root.open) root.shownKind = ""
@@ -283,7 +285,7 @@ Item {
                 // Fade in once the card has mostly grown; when switching from
                 // one card to another it's already open, so show it right away
                 opacity: root.open && (root.grown > 0.7 || root.switching) ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 140 } }
+                Behavior on opacity { NumberAnimation { duration: root.open ? 140 : 200 } }
                 sourceComponent: ({
                     calendar: calendarCard, system: systemCard, media: mediaCard,
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,

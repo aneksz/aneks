@@ -30,9 +30,9 @@ Item {
     readonly property real fullH: stack.implicitHeight + 16
 
     // A card open where the toasts would go? Then use the other end of the bar.
-    readonly property bool atBottom: morph && morph.open && morph.region.visible
+    readonly property bool atBottom: !!(morph && morph.open && morph.region.visible
         && (horizontal ? morph.region.x + morph.region.width > rightX - fullW - 24
-                       : morph.region.y < topY + fullH + 24)
+                       : morph.region.y < topY + fullH + 24))
 
     Item {
         id: blob
@@ -46,8 +46,9 @@ Item {
         visible: root.horizontal ? height > 1 : width > 1
         clip: true
 
-        Behavior on width { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+        // Closing (the last toast going away) is slower and eased at both ends
+        Behavior on width { NumberAnimation { duration: root.active ? 280 : 420; easing.type: root.active ? Easing.OutCubic : Easing.InOutCubic } }
+        Behavior on height { NumberAnimation { duration: root.active ? 240 : 420; easing.type: root.active ? Easing.OutCubic : Easing.InOutCubic } }
         Behavior on x { enabled: root.horizontal; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
         Behavior on y { enabled: !root.horizontal; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
 
