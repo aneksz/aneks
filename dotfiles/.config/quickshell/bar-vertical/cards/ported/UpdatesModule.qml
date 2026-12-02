@@ -1,5 +1,7 @@
 // Ported from bar2/components/UpdatesModule.qml (Quickshell can't load QML across config
 // folders). Keep the two copies in step when changing either.
+// One deliberate difference: the update terminal is started detached here (see
+// updateProc), because in this bar the password card replaces this panel.
 // components/UpdatesModule.qml
 // Single-card update center: pending updates grouped into System / AUR / Flatpak,
 // with package versions, last system upgrade and one "Update now" button.
@@ -113,6 +115,16 @@ Item {
         return days + (days === 1 ? " day ago" : " days ago")
     }
 
+    // Clear the "updating" state after a while, since a detached terminal can't tell us it's done
+    Timer {
+        id: updateDoneTimer
+        interval: 15000
+        onTriggered: {
+            root.updating = false
+            root.refresh()
+        }
+    }
+
     // ============================================================
     // CHECKS
     // ============================================================
@@ -193,6 +205,9 @@ Item {
     }
 
     // One terminal for everything. Arch: yay does repo + AUR. NixOS: apply the checked flake.lock.
+    // Started detached (below), not with `running`: in bar-vertical the pkexec password
+    // card replaces this panel, and a process owned by the panel would be killed with
+    // it, taking the terminal and the password request down too.
     Process {
         id: updateProc
         command: root.isNixOS
@@ -458,7 +473,10 @@ Item {
                     onClicked: {
                         if (!updateBtn.usable) return
                         root.updating = true
-                        updateProc.running = true
+                        Quickshell.execDetached(updateProc.command)
+                        // no exit signal from a detached terminal; update-check runs a
+                        // fresh check after applying, which updates the counts
+                        updateDoneTimer.restart()
                     }
                 }
             }
