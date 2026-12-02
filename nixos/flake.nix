@@ -8,6 +8,12 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
+  # Plymouth theme nixos-chase (and other small packages); see modules/plymouth.nix
+  inputs.nix-packages = {
+    url = "github:DanielTallon/nix-packages";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   outputs = { self, nixpkgs,  ... }@inputs: {
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
       specialArgs = { inherit inputs; };

@@ -1,12 +1,31 @@
 { pkgs, inputs, ... }:
 let
-  theme = inputs.seamless-asahi-plymouth.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  system = pkgs.stdenv.hostPlatform.system;
+
+  # nixos-chase: the NixOS logo with a light chasing round the snowflake.
+  # Its script only draws on the first monitor, so swap in the multi-monitor
+  # version (plymouth/nixos-chase-multihead.script), filling in the same two
+  # values the theme's own build does.
+  chase = inputs.nix-packages.packages.${system}.plymouth-nixos-chase.overrideAttrs (old: {
+    postFixup = (old.postFixup or "") + ''
+      for themedir in $out/share/plymouth/themes/*; do
+        name=$(basename "$themedir")
+        frames=$(ls "$themedir"/frame-*.png | wc -l)
+        ticks=$(sed -n 's/^ticks_per_frame = \([0-9]*\);/\1/p' "$themedir/$name.script")
+        sed -e "s/FRAME_COUNT_PLACEHOLDER/$frames/" -e "s/TICKS_PER_FRAME_PLACEHOLDER/$ticks/" \
+          ${./plymouth/nixos-chase-multihead.script} > "$themedir/$name.script"
+      done
+    '';
+  });
+
+  # Previous theme; to go back, use it below with theme = "seamless-asahi"
+  seamless = inputs.seamless-asahi-plymouth.packages.${system}.default;
 in {
   boot = {
     plymouth = {
       enable = true;
-      theme = "seamless-asahi";
-      themePackages = [ theme ];
+      theme = "nixos-chase";
+      themePackages = [ chase ];
       extraConfig = ''
         DeviceScale=1
       '';
