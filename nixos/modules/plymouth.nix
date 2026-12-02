@@ -32,4 +32,11 @@ in {
     };
     kernelParams = [ "quiet" "splash" ];
   };
+
+  # Keep the splash up a few seconds longer at boot. It only appears once the
+  # NVIDIA driver is ready, and otherwise lasts a second or two, depending on
+  # the boot; the 4K monitor (DP-1) needs ~2-3 s to show a picture, so it often
+  # missed it entirely. greetd waits for Plymouth to finish, so login comes
+  # this much later. Shutdown/reboot don't use this service.
+  systemd.services.plymouth-quit.serviceConfig.ExecStartPre = [ "${pkgs.coreutils}/bin/sleep 3" ];
 }
