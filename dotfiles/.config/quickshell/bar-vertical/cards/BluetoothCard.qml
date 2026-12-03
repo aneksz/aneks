@@ -20,7 +20,10 @@ ColumnLayout {
     // Devices without a real name show up as their address, hide those
     function hasName(d) {
         const n = d.name || d.deviceName || "";
-        return n.length > 0 && !/^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/i.test(n);
+        return n.length > 0
+            && !/^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/i.test(n)   // a bare address
+            && !/_[0-9A-F]{6,}$/i.test(n)   // model code + hex ID (DV2_80646F3E1EF2)
+            && !/_$/.test(n);   // cut-off names (TUYA_)
     }
 
     readonly property var devices: allDevices
