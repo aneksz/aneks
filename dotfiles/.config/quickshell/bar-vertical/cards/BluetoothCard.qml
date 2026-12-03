@@ -34,8 +34,10 @@ ColumnLayout {
         .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
     readonly property int connectedCount: devices.filter(d => d.connected).length
 
-    // Scan while the card is open (cards are created on open, destroyed on close)
-    function updateScan() { if (adapter) adapter.discovering = on; }
+    // Scan while the card is open (cards are created on open, destroyed on
+    // close). Scanning pauses while a device connects or pairs: some USB
+    // adapters (Realtek RTL8761) time out and reset when asked to do both.
+    function updateScan() { if (adapter) adapter.discovering = on && busyAddress === ""; }
     Component.onCompleted: updateScan()
     Component.onDestruction: if (adapter && adapter.discovering) adapter.discovering = false
     onOnChanged: updateScan()
@@ -44,6 +46,8 @@ ColumnLayout {
     // Device the user just asked to connect/pair, for the "Connecting…" label
     property string busyAddress: ""
     Timer { id: busyTimeout; interval: 15000; onTriggered: root.busyAddress = "" }
+    onBusyAddressChanged: busyAddress === "" ? resumeScan.restart() : updateScan()
+    Timer { id: resumeScan; interval: 2000; onTriggered: root.updateScan() }
 
     function activate(d) {
         if (!d) return;

@@ -37,9 +37,14 @@ Item {
     property string busyAddress: ""
     Timer { id: busyTimeout; interval: 15000; onTriggered: root.busyAddress = "" }
 
-    // Scan while the panel is open and Bluetooth is on
-    onVisibleChanged: if (adapter) adapter.discovering = visible && powered
-    onPoweredChanged: if (adapter && visible) adapter.discovering = powered
+    // Scan while the panel is open and Bluetooth is on. Scanning pauses while
+    // a device connects or pairs: some USB adapters (Realtek RTL8761) time
+    // out and reset when asked to do both.
+    function updateScan() { if (adapter) adapter.discovering = visible && powered && busyAddress === "" }
+    onVisibleChanged: updateScan()
+    onPoweredChanged: updateScan()
+    onBusyAddressChanged: busyAddress === "" ? resumeScan.restart() : updateScan()
+    Timer { id: resumeScan; interval: 2000; onTriggered: root.updateScan() }
 
     function activate(d) {
         if (!d) return

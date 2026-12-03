@@ -56,6 +56,9 @@ systemd.services.greetd.serviceConfig = {
   # ---------- Desktop services your bar uses ----------
 
   hardware.bluetooth.enable = true; # Bluetooth panel
+  # The Realtek USB dongle (RTL8761BU) drops off the bus and resets when
+  # USB autosuspend puts it to sleep (HCI "tx timeout" in the journal)
+  boot.kernelParams = [ "btusb.enable_autosuspend=n" ];
   services.upower.enable = true; # battery info
   security.polkit.enable = true; # the bar's own password prompt (pkexec)
   services.gnome.gnome-keyring.enable = true;
