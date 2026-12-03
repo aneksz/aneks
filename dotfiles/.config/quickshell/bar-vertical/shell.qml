@@ -26,6 +26,7 @@ ShellRoot {
     Services.Toggles { id: toggles }
     Services.Repo { id: repo }
     Services.TimerService { id: timerService }   // bar2's countdown (SUPER+T)
+    Services.BluetoothAudio {}                   // audio for reconnecting headphones
 
     Bar {
         id: bar

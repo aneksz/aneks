@@ -129,6 +129,9 @@ PanelWindow {
     // POLKIT AGENT
     // =====================================================
 
+    // Audio connection for Bluetooth headphones that reconnect on their own
+    LocalComponents.BluetoothAudio {}
+
     PolkitAgent {
         id: polkitService
 
