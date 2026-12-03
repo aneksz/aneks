@@ -49,13 +49,23 @@ ColumnLayout {
     onBusyAddressChanged: busyAddress === "" ? resumeScan.restart() : updateScan()
     Timer { id: resumeScan; interval: 2000; onTriggered: root.updateScan() }
 
+    // After pairing, connect the profiles (audio etc.). Pairing already opens
+    // a bare link, so `connected` is true by then, but connect() is still
+    // needed or AirPods get no audio output and drop off. Kept here, not
+    // on the row: the Nearby row disappears as soon as the device pairs.
+    property var pairing: null
+    Connections {
+        target: root.pairing
+        function onPairedChanged() { if (root.pairing && root.pairing.paired) { root.pairing.connect(); root.pairing = null; } }
+    }
+
     function activate(d) {
         if (!d) return;
         busyAddress = d.address;
         busyTimeout.restart();
         if (d.connected) d.disconnect();
         else if (d.paired || d.bonded) d.connect();
-        else { d.trusted = true; d.pair(); }      // connects once paired (DeviceRow)
+        else { d.trusted = true; pairing = d; d.pair(); }   // connects once paired (see pairing)
     }
 
     function iconFor(d) {
@@ -161,10 +171,8 @@ ColumnLayout {
         color: devMouse.containsMouse ? root.theme.surfaceAlt : "transparent"
         Behavior on color { ColorAnimation { duration: 120 } }
 
-        // After a successful pair, connect straight away
         Connections {
             target: row.device
-            function onPairedChanged() { if (row.device.paired && !row.device.connected) row.device.connect(); }
             function onConnectedChanged() { if (root.busyAddress === row.device.address) root.busyAddress = ""; }
         }
 
