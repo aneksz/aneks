@@ -1,6 +1,9 @@
 // cards/BluetoothCard.qml
-// Adapter on/off and the paired devices; click a device to connect or
-// disconnect it. Battery levels show where the device reports them.
+// Adapter on/off, paired devices and nearby devices (same behaviour as
+// bar2's BluetoothModule). While the card is open and Bluetooth is on it
+// scans for new devices; click a nearby device to pair (it is trusted and
+// connected straight after), click a paired one to connect or disconnect.
+// A bin icon appears on hover to forget a paired device.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Bluetooth
@@ -11,10 +14,63 @@ ColumnLayout {
 
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool on: adapter ? adapter.enabled : false
-    readonly property var devices: Bluetooth.devices.values
-        .filter(d => d.paired || d.connected)
+    readonly property bool scanning: adapter ? adapter.discovering : false
+    readonly property var allDevices: Bluetooth.devices.values
+
+    // Devices without a real name show up as their address, hide those
+    function hasName(d) {
+        const n = d.name || d.deviceName || "";
+        return n.length > 0 && !/^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/i.test(n);
+    }
+
+    readonly property var devices: allDevices
+        .filter(d => d.paired || d.bonded || d.connected)
         .sort((a, b) => (b.connected - a.connected) || (a.name || "").localeCompare(b.name || ""))
+    readonly property var nearby: allDevices
+        .filter(d => !(d.paired || d.bonded || d.connected) && hasName(d))
+        .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
     readonly property int connectedCount: devices.filter(d => d.connected).length
+
+    // Scan while the card is open (cards are created on open, destroyed on close)
+    function updateScan() { if (adapter) adapter.discovering = on; }
+    Component.onCompleted: updateScan()
+    Component.onDestruction: if (adapter && adapter.discovering) adapter.discovering = false
+    onOnChanged: updateScan()
+    onAdapterChanged: updateScan()
+
+    // Device the user just asked to connect/pair, for the "Connecting…" label
+    property string busyAddress: ""
+    Timer { id: busyTimeout; interval: 15000; onTriggered: root.busyAddress = "" }
+
+    function activate(d) {
+        if (!d) return;
+        busyAddress = d.address;
+        busyTimeout.restart();
+        if (d.connected) d.disconnect();
+        else if (d.paired || d.bonded) d.connect();
+        else { d.trusted = true; d.pair(); }      // connects once paired (DeviceRow)
+    }
+
+    function iconFor(d) {
+        const i = (d.icon || "").toLowerCase();
+        if ((d.name || "").toLowerCase().includes("airpods")) return "󱡏";
+        if (i.includes("headset") || i.includes("headphone")) return "headphones";
+        if (i.includes("audio") || i.includes("speaker")) return "speaker";
+        if (i.includes("mouse")) return "mouse";
+        if (i.includes("keyboard")) return "keyboard";
+        if (i.includes("phone")) return "smartphone";
+        if (i.includes("gaming") || i.includes("joystick")) return "sports_esports";
+        if (i.includes("computer")) return "computer";
+        if (i.includes("video") || i.includes("display")) return "tv";
+        return "bluetooth";
+    }
+
+    function statusFor(d) {
+        if (d.pairing) return "Pairing…";
+        if (busyAddress === d.address && !d.connected) return (d.paired || d.bonded) ? "Connecting…" : "Pairing…";
+        if (d.connected) return "Connected";
+        return (d.paired || d.bonded) ? "Paired" : "Click to pair";
+    }
 
     spacing: 14
     width: 300
@@ -26,7 +82,7 @@ ColumnLayout {
         tone: root.on ? root.theme.accent : root.theme.inactive
         title: "Bluetooth"
         subtitle: !root.adapter ? "No adapter" : !root.on ? "Off"
-                : root.connectedCount + " connected"
+                : root.connectedCount + " connected" + (root.scanning ? "  ·  scanning…" : "")
         extras: [
             Toggle {
                 theme: root.theme
@@ -36,75 +92,133 @@ ColumnLayout {
         ]
     }
 
+    // ── Paired ──
+    SectionLabel { text: "Paired"; visible: root.on && root.devices.length > 0 }
     Text {
         visible: root.on && root.devices.length === 0
         text: "No paired devices"
         color: root.theme.fg1
         font { family: root.theme.font; pixelSize: 12 }
     }
-
     Column {
         Layout.fillWidth: true
-        visible: root.on
+        visible: root.on && root.devices.length > 0
         spacing: 4
-
         Repeater {
             model: root.devices
+            DeviceRow { required property var modelData; device: modelData; width: parent.width }
+        }
+    }
 
-            Rectangle {
-                required property var modelData
-                width: parent.width
-                height: 44
-                radius: 12
-                color: devMouse.containsMouse ? root.theme.surfaceAlt : "transparent"
-                Behavior on color { ColorAnimation { duration: 120 } }
+    // ── Nearby ──
+    SectionLabel { text: "Nearby"; visible: root.on }
+    Text {
+        visible: root.on && root.nearby.length === 0
+        text: root.scanning ? "Looking for devices…" : "No devices found"
+        color: root.theme.fg1
+        font { family: root.theme.font; pixelSize: 12 }
+    }
+    Flickable {
+        id: nearbyList
+        Layout.fillWidth: true
+        // Show up to 5 rows, scroll for the rest
+        Layout.preferredHeight: Math.min(nearbyCol.implicitHeight, 5 * 48)
+        visible: root.on && root.nearby.length > 0
+        contentHeight: nearbyCol.implicitHeight
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        Column {
+            id: nearbyCol
+            width: nearbyList.width
+            spacing: 4
+            Repeater {
+                model: root.nearby
+                DeviceRow { required property var modelData; device: modelData; width: nearbyCol.width }
+            }
+        }
+    }
 
-                RowLayout {
-                    anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
-                    spacing: 10
+    component SectionLabel: Text {
+        color: root.theme.fg1
+        font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold; letterSpacing: 1 }
+        Layout.bottomMargin: -8
+    }
 
-                    Text {
-                        text: {
-                            const i = modelData.icon || "";
-                            return i.includes("audio") || i.includes("headset") ? "headphones"
-                                 : i.includes("mouse") ? "mouse"
-                                 : i.includes("keyboard") ? "keyboard"
-                                 : i.includes("phone") ? "smartphone"
-                                 : i.includes("game") ? "sports_esports" : "bluetooth";
-                        }
-                        color: modelData.connected ? root.theme.accent : root.theme.fg1
-                        font { family: "Material Symbols Outlined"; pixelSize: 20 }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-                        Text {
-                            Layout.fillWidth: true
-                            text: modelData.name || modelData.address
-                            color: root.theme.fg
-                            elide: Text.ElideRight
-                            font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
-                        }
-                        Text {
-                            text: modelData.connected ? "Connected" : "Paired"
-                            color: root.theme.fg1
-                            font { family: root.theme.font; pixelSize: 11 }
-                        }
-                    }
-                    Text {
-                        visible: modelData.connected && modelData.batteryAvailable
-                        text: Math.round(modelData.battery * 100) + "%"
-                        color: modelData.battery <= 0.2 ? root.theme.error : root.theme.fg1
-                        font { family: root.theme.font; pixelSize: 12; features: { "tnum": 1 } }
-                    }
+    component DeviceRow: Rectangle {
+        id: row
+        property var device
+        readonly property bool known: device && (device.paired || device.bonded)
+
+        height: 44
+        radius: 12
+        color: devMouse.containsMouse ? root.theme.surfaceAlt : "transparent"
+        Behavior on color { ColorAnimation { duration: 120 } }
+
+        // After a successful pair, connect straight away
+        Connections {
+            target: row.device
+            function onPairedChanged() { if (row.device.paired && !row.device.connected) row.device.connect(); }
+            function onConnectedChanged() { if (root.busyAddress === row.device.address) root.busyAddress = ""; }
+        }
+
+        MouseArea {
+            id: devMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.activate(row.device)
+        }
+
+        RowLayout {
+            anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+            spacing: 10
+
+            Text {
+                Layout.preferredWidth: 22          // same column width for every glyph
+                horizontalAlignment: Text.AlignHCenter
+                text: root.iconFor(row.device)
+                color: row.device.connected ? root.theme.accent : root.theme.fg1
+                font {
+                    family: text.codePointAt(0) >= 0xF0000 ? root.theme.font : "Material Symbols Outlined"
+                    pixelSize: 20
                 }
-
-                MouseArea {
-                    id: devMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: modelData.connected = !modelData.connected
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                Text {
+                    Layout.fillWidth: true
+                    text: row.device.name || row.device.address
+                    color: root.theme.fg
+                    elide: Text.ElideRight
+                    font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
+                }
+                Text {
+                    text: root.statusFor(row.device)
+                    color: row.device.connected ? root.theme.accent : root.theme.fg1
+                    font { family: root.theme.font; pixelSize: 11 }
+                }
+            }
+            Text {
+                visible: row.device.connected && row.device.batteryAvailable
+                text: Math.round(row.device.battery * 100) + "%"
+                color: row.device.battery <= 0.2 ? root.theme.error : root.theme.fg1
+                font { family: root.theme.font; pixelSize: 12; features: { "tnum": 1 } }
+            }
+            // Forget (paired devices, on hover)
+            MouseArea {
+                id: forgetBtn
+                visible: row.known && (devMouse.containsMouse || forgetBtn.containsMouse)
+                Layout.preferredWidth: 22
+                Layout.preferredHeight: 22
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: row.device.forget()
+                Text {
+                    anchors.centerIn: parent
+                    text: "delete"
+                    color: forgetBtn.containsMouse ? root.theme.error : root.theme.fg1
+                    font { family: "Material Symbols Outlined"; pixelSize: 17 }
                 }
             }
         }
