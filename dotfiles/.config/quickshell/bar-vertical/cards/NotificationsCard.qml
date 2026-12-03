@@ -26,7 +26,10 @@ ColumnLayout {
         for (const n of root.notifications.history) {        // newest first
             const title = n.summary || "Notification";
             if (!byTitle[title]) {
-                byTitle[title] = { title: title, items: [] };
+                byTitle[title] = {
+                    title: title,
+                    items: []
+                };
                 groups.push(byTitle[title]);
             }
             byTitle[title].items.push(n);
@@ -34,14 +37,26 @@ ColumnLayout {
         const rows = [];
         for (const g of groups) {
             if (g.items.length === 1) {
-                rows.push({ type: "single", item: g.items[0] });
+                rows.push({
+                    type: "single",
+                    item: g.items[0]
+                });
                 continue;
             }
             const open = !!expandedGroups[g.title];
-            rows.push({ type: "group", title: g.title, items: g.items, item: g.items[0], expanded: open });
+            rows.push({
+                type: "group",
+                title: g.title,
+                items: g.items,
+                item: g.items[0],
+                expanded: open
+            });
             if (open)
                 for (const n of g.items)
-                    rows.push({ type: "child", item: n });
+                    rows.push({
+                        type: "child",
+                        item: n
+                    });
         }
         return rows;
     }
@@ -63,8 +78,7 @@ ColumnLayout {
         tone: root.notifications.dnd ? root.theme.inactive : root.theme.accent
         title: "Notifications"
         // nothing under the title when empty: "All caught up!" is in the middle of the page
-        subtitle: root.notifications.history.length === 0 ? ""
-                : root.notifications.history.length + (root.notifications.history.length === 1 ? " notification" : " notifications")
+        subtitle: root.notifications.history.length === 0 ? "" : root.notifications.history.length + (root.notifications.history.length === 1 ? " notification" : " notifications")
         extras: [
             Toggle {
                 theme: root.theme
@@ -80,7 +94,11 @@ ColumnLayout {
                 height: 22
                 radius: 11
                 color: clearMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.3) : root.theme.surfaceAlt
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 120
+                    }
+                }
                 Row {
                     id: clearRow
                     anchors.centerIn: parent
@@ -89,13 +107,20 @@ ColumnLayout {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "clear_all"
                         color: root.theme.fg1
-                        font { family: "Material Symbols Outlined"; pixelSize: 14 }
+                        font {
+                            family: "Material Symbols Outlined"
+                            pixelSize: 14
+                        }
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Clear"
                         color: root.theme.fg1
-                        font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+                        font {
+                            family: root.theme.font
+                            pixelSize: 11
+                            weight: Font.DemiBold
+                        }
                     }
                 }
                 MouseArea {
@@ -111,11 +136,14 @@ ColumnLayout {
 
     Text {
         visible: root.notifications.dnd
-        text: "Do Not Disturb is on: new notifications are kept here without a toast."
+        text: "Do Not Disturb"
         color: root.theme.fg1
         wrapMode: Text.Wrap
         Layout.fillWidth: true
-        font { family: root.theme.font; pixelSize: 11 }
+        font {
+            family: root.theme.font
+            pixelSize: 11
+        }
     }
 
     // Nothing here: a big bell in the middle of the page
@@ -133,13 +161,23 @@ ColumnLayout {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.notifications.dnd ? "notifications_off" : "notifications"
                 color: root.theme.inactive
-                font { family: "Material Symbols Outlined"; pixelSize: 72; variableAxes: { "FILL": 1 } }
+                font {
+                    family: "Material Symbols Outlined"
+                    pixelSize: 72
+                    variableAxes: {
+                        "FILL": 1
+                    }
+                }
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "All caught up!"
                 color: root.theme.fg1
-                font { family: root.theme.font; pixelSize: 16; weight: Font.Medium }
+                font {
+                    family: root.theme.font
+                    pixelSize: 16
+                    weight: Font.Medium
+                }
             }
         }
     }
@@ -173,9 +211,7 @@ ColumnLayout {
                 width: parent.width - x
                 height: parent.height
                 radius: 12
-                color: itemMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.15)
-                     : tile.isChild ? Qt.rgba(root.theme.surfaceAlt.r, root.theme.surfaceAlt.g, root.theme.surfaceAlt.b, 0.6)
-                     : root.theme.surfaceAlt
+                color: itemMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.15) : tile.isChild ? Qt.rgba(root.theme.surfaceAlt.r, root.theme.surfaceAlt.g, root.theme.surfaceAlt.b, 0.6) : root.theme.surfaceAlt
             }
 
             readonly property string glyph: root.notifications.glyphFor(n)
@@ -193,7 +229,13 @@ ColumnLayout {
 
             RowLayout {
                 id: row
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10; leftMargin: 10 + tile.indent }
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    margins: 10
+                    leftMargin: 10 + tile.indent
+                }
                 spacing: 10
 
                 Rectangle {
@@ -217,7 +259,10 @@ ColumnLayout {
                         visible: !pic.visible
                         text: glyph !== "" ? glyph : "notifications"
                         color: root.theme.accent
-                        font { family: "Material Symbols Outlined"; pixelSize: 17 }
+                        font {
+                            family: "Material Symbols Outlined"
+                            pixelSize: 17
+                        }
                     }
                 }
 
@@ -233,7 +278,11 @@ ColumnLayout {
                             text: tile.n.summary
                             color: root.theme.fg
                             elide: Text.ElideRight
-                            font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
+                            font {
+                                family: root.theme.font
+                                pixelSize: 13
+                                weight: Font.DemiBold
+                            }
                         }
                         // How many are in the group
                         Rectangle {
@@ -247,29 +296,50 @@ ColumnLayout {
                                 anchors.centerIn: parent
                                 text: tile.isGroup ? tile.modelData.items.length : ""
                                 color: root.theme.accent
-                                font { family: root.theme.font; pixelSize: 10; weight: Font.Bold }
+                                font {
+                                    family: root.theme.font
+                                    pixelSize: 10
+                                    weight: Font.Bold
+                                }
                             }
                         }
-                        Item { visible: tile.isGroup; Layout.fillWidth: true }
+                        Item {
+                            visible: tile.isGroup
+                            Layout.fillWidth: true
+                        }
                         // Group: open / close arrow (before the time, so time and × line up with single ones)
                         Text {
                             visible: tile.isGroup
                             text: "expand_more"
                             color: root.theme.fg1
                             rotation: tile.isGroup && tile.modelData.expanded ? 180 : 0
-                            Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                            font { family: "Material Symbols Outlined"; pixelSize: 17 }
+                            Behavior on rotation {
+                                NumberAnimation {
+                                    duration: 150
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
+                            font {
+                                family: "Material Symbols Outlined"
+                                pixelSize: 17
+                            }
                         }
                         Text {
                             text: root.ago(tile.n)
                             color: root.theme.fg1
-                            font { family: root.theme.font; pixelSize: 11 }
+                            font {
+                                family: root.theme.font
+                                pixelSize: 11
+                            }
                         }
                         // Dismiss: the whole group, or just this one
                         Text {
                             text: "close"
                             color: closeMouse.containsMouse ? root.theme.fg : root.theme.fg1
-                            font { family: "Material Symbols Outlined"; pixelSize: 15 }
+                            font {
+                                family: "Material Symbols Outlined"
+                                pixelSize: 15
+                            }
                             MouseArea {
                                 id: closeMouse
                                 anchors.fill: parent
@@ -289,14 +359,20 @@ ColumnLayout {
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
                         elide: Text.ElideRight
-                        font { family: root.theme.font; pixelSize: 11 }
+                        font {
+                            family: root.theme.font
+                            pixelSize: 11
+                        }
                     }
                     Text {
                         // group: which app, and that the newest is shown
                         text: (tile.n.appName || "") + (tile.isGroup ? "  ·  latest of " + tile.modelData.items.length : "")
                         color: root.theme.fg1
                         opacity: 0.8
-                        font { family: root.theme.font; pixelSize: 10 }
+                        font {
+                            family: root.theme.font
+                            pixelSize: 10
+                        }
                     }
                 }
             }
