@@ -28,9 +28,19 @@ Item {
     readonly property var pairedDevices: allDevices
         .filter(d => d.paired || d.bonded)
         .sort((a, b) => (b.connected - a.connected) || (a.name || "").localeCompare(b.name || ""))
-    readonly property var availableDevices: allDevices
+    readonly property var availableAll: allDevices
         .filter(d => !(d.paired || d.bonded) && hasName(d))
         .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
+    readonly property var availableDevices: showAll ? availableAll : availableAll.filter(d => isCommon(d))
+    readonly property int hiddenCount: availableAll.length - availableAll.filter(d => isCommon(d)).length
+
+    // Nearby devices that are rarely yours to pair: computers, printers and
+    // devices that report no type (mostly neighbours'). "Show all" reveals them.
+    property bool showAll: false
+    function isCommon(d) {
+        const i = (d.icon || "").toLowerCase()
+        return i.length > 0 && !i.startsWith("computer") && !i.startsWith("printer")
+    }
     readonly property int connectedCount: pairedDevices.filter(d => d.connected).length
 
     // Device the user just asked to connect/pair, for the "Connecting…" label
@@ -209,6 +219,21 @@ Item {
                     text: root.adapter && root.adapter.discovering ? "Looking for devices…" : "No devices found"
                     color: root.theme.fg3
                     font { family: root.theme.font; pixelSize: 12 }
+                }
+                Text {
+                    visible: root.hiddenCount > 0
+                    Layout.leftMargin: 4
+                    Layout.topMargin: 2
+                    text: root.showAll ? "Hide computers and printers" : "Show all (" + root.hiddenCount + " more)"
+                    color: showAllMouse.containsMouse ? root.theme.accent : root.theme.fg3
+                    font { family: root.theme.font; pixelSize: 11 }
+                    MouseArea {
+                        id: showAllMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.showAll = !root.showAll
+                    }
                 }
             }
         }

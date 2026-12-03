@@ -29,9 +29,19 @@ ColumnLayout {
     readonly property var devices: allDevices
         .filter(d => d.paired || d.bonded || d.connected)
         .sort((a, b) => (b.connected - a.connected) || (a.name || "").localeCompare(b.name || ""))
-    readonly property var nearby: allDevices
+    readonly property var nearbyAll: allDevices
         .filter(d => !(d.paired || d.bonded || d.connected) && hasName(d))
         .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
+    readonly property var nearby: showAll ? nearbyAll : nearbyAll.filter(d => isCommon(d))
+    readonly property int hiddenCount: nearbyAll.length - nearbyAll.filter(d => isCommon(d)).length
+
+    // Nearby devices that are rarely yours to pair: computers, printers and
+    // devices that report no type (mostly neighbours'). "Show all" reveals them.
+    property bool showAll: false
+    function isCommon(d) {
+        const i = (d.icon || "").toLowerCase();
+        return i.length > 0 && !i.startsWith("computer") && !i.startsWith("printer");
+    }
     readonly property int connectedCount: devices.filter(d => d.connected).length
 
     // Scan while the card is open (cards are created on open, destroyed on
@@ -152,6 +162,20 @@ ColumnLayout {
                 model: root.nearby
                 DeviceRow { required property var modelData; device: modelData; width: nearbyCol.width }
             }
+        }
+    }
+    Text {
+        visible: root.on && root.hiddenCount > 0
+        text: root.showAll ? "Hide computers and printers" : "Show all (" + root.hiddenCount + " more)"
+        color: showAllMouse.containsMouse ? root.theme.accent : root.theme.fg1
+        font { family: root.theme.font; pixelSize: 11 }
+        Layout.leftMargin: 10
+        MouseArea {
+            id: showAllMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.showAll = !root.showAll
         }
     }
 
