@@ -25,16 +25,56 @@ RowLayout {
     signal openCard(string kind)     // asks the morph to swap to one of the bar's own cards
 
     readonly property var tabs: [
-        { id: "home", icon: "home", label: "Home" },
-        { id: "media", icon: "music_note", label: "Media" },
-        { id: "audio", icon: "volume_up", label: "Audio" },
-        { id: "bluetooth", icon: "bluetooth", label: "Bluetooth" },
-        { id: "system", icon: "monitoring", label: "System" },
-        { id: "weather", icon: "partly_cloudy_day", label: "Weather" },
-        { id: "calendar", icon: "calendar_month", label: "Calendar" },
-        { id: "themes", icon: "palette", label: "Themes" },
-        { id: "wallpapers", icon: "wallpaper", label: "Wallpapers" },
-        { id: "notifications", icon: "notifications", label: "Notifications" }
+        {
+            id: "home",
+            icon: "home",
+            label: "Home"
+        },
+        {
+            id: "media",
+            icon: "music_note",
+            label: "Media"
+        },
+        {
+            id: "audio",
+            icon: "volume_up",
+            label: "Audio"
+        },
+        {
+            id: "bluetooth",
+            icon: "bluetooth",
+            label: "Bluetooth"
+        },
+        {
+            id: "system",
+            icon: "monitoring",
+            label: "System"
+        },
+        {
+            id: "weather",
+            icon: "partly_cloudy_day",
+            label: "Weather"
+        },
+        {
+            id: "calendar",
+            icon: "calendar_month",
+            label: "Calendar"
+        },
+        {
+            id: "themes",
+            icon: "palette",
+            label: "Themes"
+        },
+        {
+            id: "wallpapers",
+            icon: "wallpaper",
+            label: "Wallpapers"
+        },
+        {
+            id: "notifications",
+            icon: "notifications",
+            label: "Notifications"
+        }
     ]
 
     readonly property int pageWidth: 400
@@ -54,7 +94,11 @@ RowLayout {
 
         // Tabs spread evenly down the whole rail (4 px apart at the least)
         Column {
-            anchors { top: parent.top; topMargin: 6; horizontalCenter: parent.horizontalCenter }
+            anchors {
+                top: parent.top
+                topMargin: 6
+                horizontalCenter: parent.horizontalCenter
+            }
             spacing: Math.max(4, (rail.height - 12 - root.tabs.length * 38) / Math.max(1, root.tabs.length - 1))
 
             Repeater {
@@ -66,20 +110,33 @@ RowLayout {
                     height: 38
                     radius: 11
                     color: current ? root.theme.accent : tabMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.3) : "transparent"
-                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 120
+                        }
+                    }
 
                     Text {
                         anchors.centerIn: parent
                         text: modelData.icon
                         color: parent.current ? root.theme.bg : root.theme.fg1
-                        font { family: "Material Symbols Outlined"; pixelSize: 19 }
+                        font {
+                            family: "Material Symbols Outlined"
+                            pixelSize: 19
+                        }
                     }
                     // Unread dot on the notifications tab
                     Rectangle {
                         visible: modelData.id === "notifications" && root.notifications.history.length > 0 && !parent.current
-                        width: 7; height: 7; radius: 4
+                        width: 7
+                        height: 7
+                        radius: 4
                         color: root.theme.error
-                        anchors { top: parent.top; right: parent.right; margins: 7 }
+                        anchors {
+                            top: parent.top
+                            right: parent.right
+                            margins: 7
+                        }
                     }
                     MouseArea {
                         id: tabMouse
@@ -100,28 +157,114 @@ RowLayout {
 
         Loader {
             id: page
-            anchors { left: parent.left; top: parent.top }
+            anchors {
+                left: parent.left
+                top: parent.top
+            }
             width: root.pageWidth
             sourceComponent: ({
-                home: homePage, media: mediaPage, audio: audioPage,
-                bluetooth: bluetoothPage, system: systemPage, weather: weatherPage,
-                calendar: calendarPage, themes: themesPage, wallpapers: wallpapersPage, notifications: notificationsPage
-            })[root.tab]
+                    home: homePage,
+                    media: mediaPage,
+                    audio: audioPage,
+                    bluetooth: bluetoothPage,
+                    system: systemPage,
+                    weather: weatherPage,
+                    calendar: calendarPage,
+                    themes: themesPage,
+                    wallpapers: wallpapersPage,
+                    notifications: notificationsPage
+                })[root.tab]
 
-            onLoaded: { item.opacity = 0; fadeIn.restart(); }
-            NumberAnimation { id: fadeIn; target: page.item; property: "opacity"; to: 1; duration: 160 }
+            onLoaded: {
+                item.opacity = 0;
+                fadeIn.restart();
+            }
+            NumberAnimation {
+                id: fadeIn
+                target: page.item
+                property: "opacity"
+                to: 1
+                duration: 160
+            }
         }
     }
 
-    Component { id: mediaPage; MediaPage { theme: root.theme; media: root.media; width: root.pageWidth; pageHeight: root.pageHeight } }
-    Component { id: audioPage; AudioPage { theme: root.theme; width: root.pageWidth; pageHeight: root.pageHeight } }
-    Component { id: bluetoothPage; BluetoothCard { theme: root.theme; width: root.pageWidth } }
-    Component { id: systemPage; SystemPage { theme: root.theme; stats: root.stats; width: root.pageWidth; pageHeight: root.pageHeight } }
-    Component { id: weatherPage; WeatherPage { theme: root.theme; weather: root.weather; width: root.pageWidth; pageHeight: root.pageHeight } }
-    Component { id: calendarPage; CalendarPage { theme: root.theme; width: root.pageWidth; pageHeight: root.pageHeight } }
-    Component { id: themesPage; ThemesCard { theme: root.theme; width: root.pageWidth; listHeight: 460 } }
-    Component { id: wallpapersPage; WallpapersCard { theme: root.theme; width: root.pageWidth; listHeight: 380 } }
-    Component { id: notificationsPage; NotificationsCard { theme: root.theme; notifications: root.notifications; width: root.pageWidth; listHeight: 440; pageHeight: root.pageHeight } }
+    Component {
+        id: mediaPage
+        MediaPage {
+            theme: root.theme
+            media: root.media
+            width: root.pageWidth
+            pageHeight: root.pageHeight
+        }
+    }
+    Component {
+        id: audioPage
+        AudioPage {
+            theme: root.theme
+            width: root.pageWidth
+            pageHeight: root.pageHeight
+        }
+    }
+    Component {
+        id: bluetoothPage
+        BluetoothCard {
+            theme: root.theme
+            width: root.pageWidth
+        }
+    }
+    Component {
+        id: systemPage
+        SystemPage {
+            theme: root.theme
+            stats: root.stats
+            width: root.pageWidth
+            pageHeight: root.pageHeight
+        }
+    }
+    Component {
+        id: weatherPage
+        WeatherPage {
+            theme: root.theme
+            weather: root.weather
+            width: root.pageWidth
+            pageHeight: root.pageHeight
+        }
+    }
+    Component {
+        id: calendarPage
+        CalendarPage {
+            theme: root.theme
+            width: root.pageWidth
+            pageHeight: root.pageHeight
+        }
+    }
+    Component {
+        id: themesPage
+        ThemesCard {
+            theme: root.theme
+            width: root.pageWidth
+            listHeight: 460
+        }
+    }
+    Component {
+        id: wallpapersPage
+        WallpapersCard {
+            theme: root.theme
+            width: root.pageWidth
+            listHeight: 380
+        }
+    }
+    Component {
+        id: notificationsPage
+        NotificationsCard {
+            theme: root.theme
+            notifications: root.notifications
+            width: root.pageWidth
+            listHeight: 440
+            pageHeight: root.pageHeight
+        }
+    }
 
     // Big square toggle for the home page
     component QuickToggle: Rectangle {
@@ -130,12 +273,16 @@ RowLayout {
         property string icon
         property string label
         property bool on: false
-        signal clicked()
+        signal clicked
         Layout.fillWidth: true
         implicitHeight: 64
         radius: 14
         color: on ? theme.accent : qtMouse.containsMouse ? Qt.lighter(theme.surfaceAlt, 1.25) : theme.surfaceAlt
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color {
+            ColorAnimation {
+                duration: 150
+            }
+        }
         Column {
             anchors.centerIn: parent
             spacing: 4
@@ -143,13 +290,20 @@ RowLayout {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qt.icon
                 color: qt.on ? qt.theme.bg : qt.theme.fg
-                font { family: "Material Symbols Outlined"; pixelSize: 20 }
+                font {
+                    family: "Material Symbols Outlined"
+                    pixelSize: 20
+                }
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qt.label
                 color: qt.on ? qt.theme.bg : qt.theme.fg1
-                font { family: qt.theme.font; pixelSize: 11; weight: Font.DemiBold }
+                font {
+                    family: qt.theme.font
+                    pixelSize: 11
+                    weight: Font.DemiBold
+                }
             }
         }
         MouseArea {
@@ -160,7 +314,6 @@ RowLayout {
             onClicked: qt.clicked()
         }
     }
-
 
     // ── Home ────────────────────────────────────────────────────
     Component {
@@ -175,11 +328,17 @@ RowLayout {
 
             readonly property var adapter: Bluetooth.defaultAdapter
             readonly property var sink: Pipewire.defaultAudioSink
-            PwObjectTracker { objects: [home.sink] }
+            PwObjectTracker {
+                objects: [home.sink]
+            }
 
             // Power buttons arm on the first click and run on the second
             property string armed: ""
-            Timer { id: disarm; interval: 3000; onTriggered: home.armed = "" }
+            Timer {
+                id: disarm
+                interval: 3000
+                onTriggered: home.armed = ""
+            }
 
             // Profile
             Rectangle {
@@ -189,7 +348,10 @@ RowLayout {
                 color: root.theme.surfaceAlt
 
                 RowLayout {
-                    anchors { fill: parent; margins: 14 }
+                    anchors {
+                        fill: parent
+                        margins: 14
+                    }
                     spacing: 14
                     ClippingRectangle {
                         implicitWidth: 56
@@ -211,19 +373,29 @@ RowLayout {
                             text: root.stats.user || "user"
                             Layout.fillWidth: true
                             color: root.theme.fg
-                            font { family: root.theme.font; pixelSize: 17; bold: true }
+                            font {
+                                family: root.theme.font
+                                pixelSize: 17
+                                bold: true
+                            }
                         }
                         Text {
                             text: (root.stats.user || "user") + "@" + (root.stats.host || "host")
                             Layout.fillWidth: true
                             color: root.theme.fg1
-                            font { family: root.theme.font; pixelSize: 12 }
+                            font {
+                                family: root.theme.font
+                                pixelSize: 12
+                            }
                         }
                         Text {
                             text: "Up " + root.stats.uptimeText
                             Layout.fillWidth: true
-                            color: root.theme.inactive
-                            font { family: root.theme.font; pixelSize: 11 }
+                            color: Qt.alpha(root.theme.fg1, 0.75)
+                            font {
+                                family: root.theme.font
+                                pixelSize: 11
+                            }
                         }
                     }
                 }
@@ -237,15 +409,29 @@ RowLayout {
                 radius: 14
                 color: root.theme.surfaceAlt
 
-                SystemClock { id: clock; precision: SystemClock.Minutes }
+                SystemClock {
+                    id: clock
+                    precision: SystemClock.Minutes
+                }
 
                 RowLayout {
-                    anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
+                    anchors {
+                        fill: parent
+                        leftMargin: 16
+                        rightMargin: 16
+                    }
                     spacing: 14
                     Text {
                         text: Qt.formatTime(clock.date, "hh:mm")
                         color: root.theme.accent
-                        font { family: root.theme.font; pixelSize: 28; weight: Font.DemiBold; features: { "tnum": 1 } }
+                        font {
+                            family: root.theme.font
+                            pixelSize: 28
+                            weight: Font.DemiBold
+                            features: {
+                                "tnum": 1
+                            }
+                        }
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -253,19 +439,33 @@ RowLayout {
                         Text {
                             text: Qt.formatDate(clock.date, "dddd, d MMMM")
                             color: root.theme.fg
-                            font { family: root.theme.font; pixelSize: 12; weight: Font.DemiBold }
+                            font {
+                                family: root.theme.font
+                                pixelSize: 12
+                                weight: Font.DemiBold
+                            }
                         }
                         Text {
                             text: root.weather.ready ? root.weather.temp + "° · " + root.weather.description : "Weather loading…"
                             color: root.theme.fg1
-                            font { family: root.theme.font; pixelSize: 11 }
+                            font {
+                                family: root.theme.font
+                                pixelSize: 11
+                            }
                         }
                     }
                     Text {
                         text: root.weather.icon
                         color: root.theme.fg1
-                        font { family: "Material Symbols Outlined"; pixelSize: 26 }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.tab = "weather" }
+                        font {
+                            family: "Material Symbols Outlined"
+                            pixelSize: 26
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.tab = "weather"
+                        }
                     }
                 }
             }
@@ -285,7 +485,10 @@ RowLayout {
                     onClicked: root.tab = "media"
                 }
                 RowLayout {
-                    anchors { fill: parent; margins: 10 }
+                    anchors {
+                        fill: parent
+                        margins: 10
+                    }
                     spacing: 12
                     ClippingRectangle {
                         implicitWidth: 44
@@ -307,14 +510,21 @@ RowLayout {
                             text: root.media.title || "Nothing playing"
                             color: root.theme.fg
                             elide: Text.ElideRight
-                            font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
+                            font {
+                                family: root.theme.font
+                                pixelSize: 13
+                                weight: Font.DemiBold
+                            }
                         }
                         Text {
                             Layout.fillWidth: true
                             text: root.media.artist
                             color: root.theme.fg1
                             elide: Text.ElideRight
-                            font { family: root.theme.font; pixelSize: 11 }
+                            font {
+                                family: root.theme.font
+                                pixelSize: 11
+                            }
                         }
                     }
                     IconButton {
@@ -339,7 +549,8 @@ RowLayout {
                     icon: home.adapter && home.adapter.enabled ? "bluetooth" : "bluetooth_disabled"
                     label: "Bluetooth"
                     on: home.adapter ? home.adapter.enabled : false
-                    onClicked: if (home.adapter) home.adapter.enabled = !home.adapter.enabled
+                    onClicked: if (home.adapter)
+                        home.adapter.enabled = !home.adapter.enabled
                 }
                 QuickToggle {
                     theme: root.theme
@@ -367,7 +578,8 @@ RowLayout {
                     icon: home.sink && home.sink.audio && home.sink.audio.muted ? "volume_off" : "volume_up"
                     label: "Mute"
                     on: home.sink && home.sink.audio ? home.sink.audio.muted : false
-                    onClicked: if (home.sink && home.sink.audio) home.sink.audio.muted = !home.sink.audio.muted
+                    onClicked: if (home.sink && home.sink.audio)
+                        home.sink.audio.muted = !home.sink.audio.muted
                 }
                 QuickToggle {
                     theme: root.theme
@@ -387,24 +599,47 @@ RowLayout {
                 color: root.theme.surfaceAlt
 
                 RowLayout {
-                    anchors { fill: parent; leftMargin: 14; rightMargin: 5 }
+                    anchors {
+                        fill: parent
+                        leftMargin: 14
+                        rightMargin: 5
+                    }
                     spacing: 8
                     Text {
                         text: root.edge === "top" ? "toolbar" : "dock_to_right"
                         color: root.theme.fg1
-                        font { family: "Material Symbols Outlined"; pixelSize: 18 }
+                        font {
+                            family: "Material Symbols Outlined"
+                            pixelSize: 18
+                        }
                     }
                     Text {
                         Layout.fillWidth: true
                         text: "Bar layout"
                         color: root.theme.fg
-                        font { family: root.theme.font; pixelSize: 12; weight: Font.DemiBold }
+                        font {
+                            family: root.theme.font
+                            pixelSize: 12
+                            weight: Font.DemiBold
+                        }
                     }
                     Repeater {
                         model: [
-                            { id: "bar2", icon: "top_panel_open", label: "Island" },
-                            { id: "bar-vertical", icon: "dock_to_right", label: "Vertical" },
-                            { id: "bar-top", icon: "toolbar", label: "Top" }
+                            {
+                                id: "bar2",
+                                icon: "top_panel_open",
+                                label: "Island"
+                            },
+                            {
+                                id: "bar-vertical",
+                                icon: "dock_to_right",
+                                label: "Vertical"
+                            },
+                            {
+                                id: "bar-top",
+                                icon: "toolbar",
+                                label: "Top"
+                            }
                         ]
                         Rectangle {
                             required property var modelData
@@ -413,7 +648,11 @@ RowLayout {
                             implicitHeight: 30
                             radius: 11
                             color: current ? root.theme.accent : segMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.3) : "transparent"
-                            Behavior on color { ColorAnimation { duration: 120 } }
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 120
+                                }
+                            }
                             Row {
                                 id: segRow
                                 anchors.centerIn: parent
@@ -422,13 +661,20 @@ RowLayout {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.icon
                                     color: parent.parent.current ? root.theme.bg : root.theme.fg1
-                                    font { family: "Material Symbols Outlined"; pixelSize: 15 }
+                                    font {
+                                        family: "Material Symbols Outlined"
+                                        pixelSize: 15
+                                    }
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.label
                                     color: parent.parent.current ? root.theme.bg : root.theme.fg1
-                                    font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+                                    font {
+                                        family: root.theme.font
+                                        pixelSize: 11
+                                        weight: Font.DemiBold
+                                    }
                                 }
                             }
                             MouseArea {
@@ -450,11 +696,31 @@ RowLayout {
                 spacing: 8
                 Repeater {
                     model: [
-                        { id: "lock", icon: "lock", label: "Lock" },
-                        { id: "suspend", icon: "bedtime", label: "Sleep" },
-                        { id: "logout", icon: "logout", label: "Log out" },
-                        { id: "reboot", icon: "restart_alt", label: "Restart" },
-                        { id: "poweroff", icon: "power_settings_new", label: "Shut down" }
+                        {
+                            id: "lock",
+                            icon: "lock",
+                            label: "Lock"
+                        },
+                        {
+                            id: "suspend",
+                            icon: "bedtime",
+                            label: "Sleep"
+                        },
+                        {
+                            id: "logout",
+                            icon: "logout",
+                            label: "Log out"
+                        },
+                        {
+                            id: "reboot",
+                            icon: "restart_alt",
+                            label: "Restart"
+                        },
+                        {
+                            id: "poweroff",
+                            icon: "power_settings_new",
+                            label: "Shut down"
+                        }
                     ]
                     Rectangle {
                         required property var modelData
@@ -463,7 +729,11 @@ RowLayout {
                         implicitHeight: 52
                         radius: 14
                         color: armedHere ? root.theme.error : pMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.25) : root.theme.surfaceAlt
-                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 150
+                            }
+                        }
                         Column {
                             anchors.centerIn: parent
                             spacing: 2
@@ -471,13 +741,20 @@ RowLayout {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: modelData.icon
                                 color: armedHere ? root.theme.bg : root.theme.fg
-                                font { family: "Material Symbols Outlined"; pixelSize: 18 }
+                                font {
+                                    family: "Material Symbols Outlined"
+                                    pixelSize: 18
+                                }
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: armedHere ? "Confirm" : modelData.label
                                 color: armedHere ? root.theme.bg : root.theme.fg1
-                                font { family: root.theme.font; pixelSize: 10; weight: Font.DemiBold }
+                                font {
+                                    family: root.theme.font
+                                    pixelSize: 10
+                                    weight: Font.DemiBold
+                                }
                             }
                         }
                         MouseArea {
