@@ -169,6 +169,9 @@ RowLayout {
         ColumnLayout {
             id: home
             spacing: 12
+            // Fill the page, so the last row lines up with the bottom of the
+            // tab rail; the clock and now-playing tiles take up the slack
+            height: root.pageHeight
 
             readonly property var adapter: Bluetooth.defaultAdapter
             readonly property var sink: Pipewire.defaultAudioSink
@@ -229,6 +232,7 @@ RowLayout {
             // Clock and weather
             Rectangle {
                 Layout.fillWidth: true
+                Layout.fillHeight: true
                 implicitHeight: 70
                 radius: 14
                 color: root.theme.surfaceAlt
@@ -269,6 +273,7 @@ RowLayout {
             // Now playing
             Rectangle {
                 Layout.fillWidth: true
+                Layout.fillHeight: true
                 implicitHeight: 64
                 radius: 14
                 color: root.theme.surfaceAlt
