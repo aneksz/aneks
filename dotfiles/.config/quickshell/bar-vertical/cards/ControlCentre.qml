@@ -44,14 +44,18 @@ RowLayout {
 
     // ── Tab rail ────────────────────────────────────────────────
     Rectangle {
+        id: rail
         Layout.fillHeight: true
+        // Never shorter than the tabs at their tightest spacing
+        Layout.minimumHeight: root.tabs.length * 38 + (root.tabs.length - 1) * 4 + 12
         implicitWidth: 48
         radius: 14
         color: root.theme.surfaceAlt
 
+        // Tabs spread evenly down the whole rail (4 px apart at the least)
         Column {
             anchors { top: parent.top; topMargin: 6; horizontalCenter: parent.horizontalCenter }
-            spacing: 4
+            spacing: Math.max(4, (rail.height - 12 - root.tabs.length * 38) / Math.max(1, root.tabs.length - 1))
 
             Repeater {
                 model: root.tabs
