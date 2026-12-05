@@ -294,7 +294,7 @@ Item {
                     calendar: calendarCard, system: systemCard, media: mediaCard,
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
-                    battery: batteryPanel, display: displayPanel, clipboard: clipboardPanel,
+                    battery: batteryPanel, clipboard: clipboardPanel,
                     launcher: launcherCard, osd: osdCard, nowplaying: nowPlayingCard, tray: trayCard, power: powerPanel, timer: timerPanel, auth: authPanel
                 })[root.shownKind] ?? null
             }
@@ -381,13 +381,6 @@ Item {
         Item {
             implicitWidth: 540; implicitHeight: 370
             BatteryModule { anchors.fill: parent; theme: root.theme }
-        }
-    }
-    Component {
-        id: displayPanel
-        Item {
-            implicitWidth: 450; implicitHeight: 470
-            MonitorModule { anchors.fill: parent; theme: root.theme }
         }
     }
     Component {

@@ -434,14 +434,6 @@ PanelWindow {
                     onClicked: morph.toggle("battery", batteryCell)
                 }
                 BarCell {
-                    id: displayCell
-                    theme: bar.theme
-                    inline: bar.horizontal
-                    icon: "brightness_6"
-                    active: morph?.kind === "display"
-                    onClicked: morph.toggle("display", displayCell)
-                }
-                BarCell {
                     id: clipboardCell
                     theme: bar.theme
                     inline: bar.horizontal

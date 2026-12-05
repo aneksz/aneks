@@ -32,11 +32,13 @@ Item {
                                           "08": "9300K", "09": "10000K", "0b": "User 1", "0c": "User 2" })
     readonly property var modeNames: ({ "00": "Standard", "03": "Movie", "05": "Games" })
 
-    onVisibleChanged: {
-        if (!visible) return
+    function refresh() {
         if (!monitors.length) detectProc.running = true
         else loadCurrent()
     }
+    onVisibleChanged: if (visible) refresh()
+    // Also on creation: as a control centre tab it's created already visible
+    Component.onCompleted: if (visible) refresh()
     onCurrentChanged: loadCurrent()
 
     function loadCurrent() {

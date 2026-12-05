@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
+import "ported"
 
 RowLayout {
     id: root
@@ -49,6 +50,11 @@ RowLayout {
             id: "system",
             icon: "monitoring",
             label: "System"
+        },
+        {
+            id: "display",
+            icon: "brightness_6",
+            label: "Display"
         },
         {
             id: "weather",
@@ -168,6 +174,7 @@ RowLayout {
                     audio: audioPage,
                     bluetooth: bluetoothPage,
                     system: systemPage,
+                    display: displayPage,
                     weather: weatherPage,
                     calendar: calendarPage,
                     themes: themesPage,
@@ -253,6 +260,20 @@ RowLayout {
             theme: root.theme
             width: root.pageWidth
             listHeight: 380
+        }
+    }
+    Component {
+        id: displayPage
+        // Monitor brightness, contrast and modes (was its own bar cell).
+        // The module pads itself by 20 px for a card; the negative margins
+        // line it up with the other pages.
+        Item {
+            width: root.pageWidth
+            height: root.pageHeight
+            MonitorModule {
+                anchors { fill: parent; margins: -20 }
+                theme: root.theme
+            }
         }
     }
     Component {
