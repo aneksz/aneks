@@ -487,7 +487,7 @@ Item {
                         id: hint
                         anchors.centerIn: parent
                         visible: inputField.showHint
-                        text: "Wrong password, try again"
+                        text: "Incorrect password"
                         color: root.fg1
                         font {
                             family: root.font
