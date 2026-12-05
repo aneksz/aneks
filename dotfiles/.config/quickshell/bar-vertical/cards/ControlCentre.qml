@@ -8,7 +8,6 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
-import "ported"
 
 RowLayout {
     id: root
@@ -264,16 +263,11 @@ RowLayout {
     }
     Component {
         id: displayPage
-        // Monitor brightness, contrast and modes (was its own bar cell).
-        // The module pads itself by 20 px for a card; the negative margins
-        // line it up with the other pages.
-        Item {
+        // Monitor brightness, contrast and modes (was its own bar cell)
+        DisplayPage {
+            theme: root.theme
             width: root.pageWidth
-            height: root.pageHeight
-            MonitorModule {
-                anchors { fill: parent; margins: -20 }
-                theme: root.theme
-            }
+            pageHeight: root.pageHeight
         }
     }
     Component {
