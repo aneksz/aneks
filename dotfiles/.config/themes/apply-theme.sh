@@ -109,10 +109,17 @@ if ! pacman -Q gtk4-live-css &>/dev/null; then
 fi
 
 # ---------- wallpapers ----------
-for pair in DP-1:wallpaper_dp1 DP-3:wallpaper_dp3; do
-  awww img "$WALL_DIR/${COLORS[${pair#*:}]}" --outputs "${pair%%:*}" --transition-type any
-done
-ln -sf "$WALL_DIR/${COLORS[wallpaper_dp1]}" "$HYPR/background/current.png"
+# DP-1 gets the wallpaper last used with this theme (recorded by the bars'
+# wallpaper pickers and wall.sh), falling back to colors.toml's default.
+REMEMBERED="${XDG_STATE_HOME:-$HOME/.local/state}/aneks/theme-wallpapers/$THEME"
+WALL_DP1="$WALL_DIR/${COLORS[wallpaper_dp1]:-}"
+if [[ -f $REMEMBERED ]]; then
+  last=$(head -n1 "$REMEMBERED")
+  [[ -f $last ]] && WALL_DP1="$last"
+fi
+awww img "$WALL_DP1" --outputs DP-1 --transition-type any
+awww img "$WALL_DIR/${COLORS[wallpaper_dp3]}" --outputs DP-3 --transition-type any
+ln -sf "$WALL_DP1" "$HYPR/background/current.png"
 
 
 # ---------- VSCodium ----------
@@ -123,7 +130,7 @@ VSC="$CFG/VSCodium/User/settings.json"
 if command -v pywalfox >/dev/null 2>&1; then
   WAL="$HOME/.cache/wal"; mkdir -p "$WAL"
   {
-    printf '{\n  "wallpaper": "%s",\n  "alpha": "100",\n' "$WALL_DIR/${COLORS[wallpaper_dp1]:-}"
+    printf '{\n  "wallpaper": "%s",\n  "alpha": "100",\n' "$WALL_DP1"
     printf '  "special": {\n    "background": "%s",\n    "foreground": "%s",\n    "cursor": "%s"\n  },\n' \
       "${COLORS[background]}" "${COLORS[foreground]}" "${COLORS[cursor]:-${COLORS[foreground]}}"
     printf '  "colors": {\n'

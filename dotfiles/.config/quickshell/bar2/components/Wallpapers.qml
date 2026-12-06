@@ -266,7 +266,10 @@ Item {
                                     root.applyWallpaper.command = [
                                         "sh", "-c",
                                         'awww img "$1" --outputs "$2" --transition-type any && ' +
-                                        '{ [ "$2" != "DP-1" ] || ln -sf "$1" "$HOME/.config/hypr/background/current.png"; }',
+                                        '{ [ "$2" != "DP-1" ] || { ln -sf "$1" "$HOME/.config/hypr/background/current.png"; ' +
+                                        // remember it as this theme's wallpaper (theme switcher thumbnail + restore)
+                                        't=$(cat "$HOME/.config/.current_theme" 2>/dev/null); d="${XDG_STATE_HOME:-$HOME/.local/state}/aneks/theme-wallpapers"; ' +
+                                        '[ -z "$t" ] || { mkdir -p "$d" && printf "%s\\n" "$1" > "$d/$t"; }; }; }',
                                         "sh", cell.modelData, root.currentMonitor
                                     ]
                                     root.applyWallpaper.running = true

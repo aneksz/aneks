@@ -91,3 +91,8 @@ sleep 1
 
 awww img "$OUT_DP1" --outputs "DP-1" --transition-type any --transition-duration 1 --transition-fps="60"
 awww img "$OUT_DP3" --outputs "DP-3" --transition-type any --transition-duration 1 --transition-fps="60"
+
+# Remember the DP-1 image as this theme's wallpaper (theme switcher thumbnail,
+# and apply-theme.sh restores it when switching back to the theme)
+REMEMBER="${XDG_STATE_HOME:-$HOME/.local/state}/aneks/theme-wallpapers"
+mkdir -p "$REMEMBER" && printf '%s\n' "$OUT_DP1" > "$REMEMBER/$THEME"
