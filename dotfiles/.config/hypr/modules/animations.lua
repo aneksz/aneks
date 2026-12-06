@@ -71,7 +71,7 @@ hl.animation({
     enabled = true,
     speed = 6,
     bezier = "myBezier",
-    style = "fade",
+    style = "slide",
 })
 
 

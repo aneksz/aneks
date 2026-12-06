@@ -13,6 +13,16 @@ if hl.plugin.hyprglass then
         layers = { enabled = true },
     })
 
+  pcall(hl.config, {
+    plugin = {
+        hyprfocus = {
+            keyboard_focus_animation = "slide",
+            mouse_focus_animation    = "slide",
+            slide_height = 4,
+        },
+    },
+})
+
     -- Layer surfaces: each call whitelists the namespace and configures it
     hg.layer("quickshell:bezel", { preset = "ui", mask_threshold = 0.3 })
     hg.layer("debug-panel", { exclude = true })
@@ -37,6 +47,8 @@ if hl.plugin.hyprglass then
     dark  = { brightness = 0.82, contrast = 0.90, saturation = 0.80, vibrancy = 0.15, adaptive_dim   = 0.4 },
     light = { brightness = 1.12, contrast = 0.92, saturation = 0.85, vibrancy = 0.12, adaptive_boost = 0.4 },
 })
+
+
 
     hg.preset("contrasted", {
         inherits = "high_contrast",

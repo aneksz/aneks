@@ -14,7 +14,7 @@
     ./modules/update-check.nix
     ./modules/plymouth.nix
     ./modules/thunderbird.nix
-    ./modules/hyprglass.nix
+    ./modules/hyprland-plugins.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];

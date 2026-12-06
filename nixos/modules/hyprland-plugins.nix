@@ -43,4 +43,6 @@ let
 in
 {
   environment.etc."hypr/plugins/hyprglass.so".source = "${hyprglass}/lib/libhyprglass.so";
+  environment.etc."hypr/plugins/hyprfocus.so".source = "${pkgs.hyprlandPlugins.hyprfocus}/lib/libhyprfocus.so";
 }
+
