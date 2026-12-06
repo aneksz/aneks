@@ -14,7 +14,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/scripts/spotify-notify.sh")
 
     -- ⏳ Step 2: Handle standard delayed operations safely via explicit shell
-    hl.exec_cmd("bash -c 'sleep 1.2 && hyprpm reload -q'")
+    -- HyprGlass plugin, built by NixOS (nixos/modules/hyprglass.nix); hyprpm can't build on NixOS
+    hl.exec_cmd("bash -c 'sleep 1.2 && hyprctl plugin load /etc/hypr/plugins/hyprglass.so'")
     -- Start whichever bar was chosen last (bar2 or bar-vertical; see quickshell/bar-switch.sh)
     hl.exec_cmd("bash -c 'sleep 4 && ~/.config/quickshell/bar-switch.sh start'")
   
