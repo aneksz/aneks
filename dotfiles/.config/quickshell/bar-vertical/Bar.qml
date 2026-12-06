@@ -269,7 +269,8 @@ PanelWindow {
             }
 
             // Current weather (like the Island bar's), once the forecast has
-            // loaded. Click opens the control centre's Weather tab.
+            // loaded. Hover shows the 3-day card; click opens the control
+            // centre's Weather tab.
             BarCell {
                 id: weatherCell
                 visible: !!(bar.weather && bar.weather.ready)
@@ -278,8 +279,10 @@ PanelWindow {
                 icon: bar.weather ? bar.weather.icon : "cloud"
                 value: bar.weather ? bar.weather.temp + "°" : ""
                 tone: bar.theme.accent
-                active: morph?.kind === "control" && morph?.controlTab === "weather"
-                onClicked: active ? morph.close() : morph.openControl("weather", weatherCell)
+                readonly property bool tabOpen: morph?.kind === "control" && morph?.controlTab === "weather"
+                active: tabOpen || morph?.kind === "weather"
+                onHoveredChanged: bar.peek(weatherCell, "weather")
+                onClicked: tabOpen ? morph.close() : morph.openControl("weather", weatherCell)
             }
 
             // Countdown, only while a timer exists. Click opens the panel (or

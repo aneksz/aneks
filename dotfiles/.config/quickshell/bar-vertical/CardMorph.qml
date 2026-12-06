@@ -31,7 +31,7 @@ Item {
     readonly property bool horizontal: edge === "top"
 
     // ── State ───────────────────────────────────────────────────
-    property string kind: ""             // "calendar", "system", "media", "network", "bluetooth", "volume", "control"
+    property string kind: ""             // "calendar", "weather", "system", "media", "network", "bluetooth", "volume", "control"
     property Item target: null           // bar icon the card grows from
     property bool pinned: false
     readonly property bool open: kind !== ""
@@ -291,7 +291,7 @@ Item {
                 opacity: root.open && (root.grown > 0.7 || root.switching) ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: root.open ? 140 : 200 } }
                 sourceComponent: ({
-                    calendar: calendarCard, system: systemCard, media: mediaCard,
+                    calendar: calendarCard, weather: weatherCard, system: systemCard, media: mediaCard,
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
                     battery: batteryPanel, clipboard: clipboardPanel,
@@ -325,6 +325,7 @@ Item {
 
     // ── Cards ───────────────────────────────────────────────────
     Component { id: calendarCard; CalendarCard { theme: root.theme } }
+    Component { id: weatherCard; WeatherCard { theme: root.theme; weather: root.weather } }
     Component { id: systemCard; SystemCard { theme: root.theme; stats: root.stats } }
     Component { id: mediaCard; MediaCard { theme: root.theme; media: root.media } }
     Component { id: networkCard; NetworkModule { theme: root.theme } }
