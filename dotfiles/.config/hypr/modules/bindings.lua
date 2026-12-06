@@ -26,6 +26,7 @@ bind_exec("SUPER + E", email)
 bind_exec("SUPER + SHIFT + V", editor)
 bind_exec("SUPER + P", bar_call .. "power toggle")
 
+
 -- Scripts & Utilities
 bind_exec("SUPER + R", "~/.config/hypr/scripts/relaunch.sh")
 bind_exec("SUPER + H", "~/.config/hypr/scripts/wall.sh")
@@ -70,6 +71,14 @@ hl.bind("SUPER + V", hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" }))
 
 
 hl.bind("Caps_Lock", hl.dsp.exec_cmd(bar_call .. "caps_osd toggle"), { ignore_mods = true })
+
+-- Overview
+
+hl.bind("SUPER + G", function()
+    if hl.plugin.scrolloverview then
+        hl.plugin.scrolloverview.overview("toggle DP-1")
+    end
+end)
 
 
 -- Volume

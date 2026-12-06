@@ -13,6 +13,7 @@ if hl.plugin.hyprglass then
         layers = { enabled = true },
     })
 
+
   pcall(hl.config, {
     plugin = {
         hyprfocus = {
@@ -22,6 +23,22 @@ if hl.plugin.hyprglass then
         },
     },
 })
+
+if hl.plugin.scrolloverview then
+    hl.config({
+        plugin = {
+            scrolloverview = {
+                gesture_distance = 300,
+                scale = 0.5,
+                workspace_gap = 100,
+                layout = "vertical",
+                wallpaper = 2, -- 0: global only, 1: per-workspace only, 2: both
+                wallpaper_layer = "auto", -- auto, background, or bottom
+                shadow = { enabled = true, range = 50 }
+            },
+        },
+    })
+end
 
     -- Layer surfaces: each call whitelists the namespace and configures it
     hg.layer("quickshell:bezel", { preset = "ui", mask_threshold = 0.3 })
@@ -58,10 +75,3 @@ if hl.plugin.hyprglass then
     })
 end
 
--- Scroll Overview: SUPER+G toggles the overview on all monitors.
--- Checked at key press, since the plugin loads a moment after the config.
-hl.bind("SUPER + G", function()
-    if hl.plugin.scrolloverview then
-        hl.plugin.scrolloverview.overview("toggle all")
-    end
-end)
