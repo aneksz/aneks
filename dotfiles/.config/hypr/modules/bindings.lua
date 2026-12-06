@@ -50,6 +50,10 @@ hl.bind("SUPER + DOWN",  hl.dsp.focus({ direction = "down" }))
 hl.bind("SUPER + UP",    hl.dsp.focus({ direction = "up" }))
 hl.bind("SUPER + RIGHT", hl.dsp.focus({ direction = "right" }))
 
+-- Thumb wheel: move between columns in the scrolling layout
+hl.bind("SUPER + mouse_left",  hl.dsp.focus({ direction = "left" }))
+hl.bind("SUPER + mouse_right", hl.dsp.focus({ direction = "right" }))
+
 -- Workspaces (1-6)
 for i = 1, 6 do
     local ws = tostring(i)
