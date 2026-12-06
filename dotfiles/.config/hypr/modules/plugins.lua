@@ -30,7 +30,7 @@ if hl.plugin.scrolloverview then
             scrolloverview = {
                 gesture_distance = 300,
                 scale = 0.5,
-                workspace_gap = 100,
+                workspace_gap = 40,
                 layout = "vertical",
                 wallpaper = 2, -- 0: global only, 1: per-workspace only, 2: both
                 wallpaper_layer = "auto", -- auto, background, or bottom
