@@ -1,0 +1,61 @@
+# ============================================================
+# Retro 82
+# Source: https://github.com/OldJobobo/omarchy-retro-82-theme
+# Deep navy surfaces, warm amber accents, teal support colours.
+# ============================================================
+
+accent     = "#faa968"
+cursor     = "#f6dcac"
+foreground = "#f6dcac"
+background = "#00172e"
+
+# terminal colours, straight from the source theme
+color0  = "#00172e"
+color1  = "#f85525"
+color2  = "#028391"
+color3  = "#e97b3c"
+color4  = "#faa968"
+color5  = "#3f8f8a"
+color6  = "#8cbfb8"
+color7  = "#f6dcac"
+color8  = "#57898a"
+color9  = "#f97751"
+color10 = "#35a2a7"
+color11 = "#ed9563"
+color12 = "#fbb986"
+color13 = "#65a5a1"
+color14 = "#a3ccc6"
+color15 = "#f6dcac"
+
+# --- Filled in for this setup's schema ---
+# The source uses one flat navy for every surface, so bg1-bg3 are NOT
+# source colours: they step the navy toward the muted teal (12/22/32%).
+bg0 = "#00172e"
+bg1 = "#0a2539"
+bg2 = "#133042"
+bg3 = "#1c3b4b"
+fg0 = "#f6dcac"
+fg1 = "#a29981"   # the source's placeholder / secondary text tone
+
+accent_alt = "#8cbfb8"   # teal
+error   = "#f85525"
+warn    = "#e97b3c"
+info    = "#35a2a7"
+success = "#028391"
+
+border    = "#faa968"
+accent_ws = "#faa968"
+inactive  = "#57898a"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Yaru-wartybrown-dark"
+vscode_theme  = "Retro 82"
+spicetify_theme        = "retro-82"
+spicetify_color_scheme = "retro-82"
+brave_accent  = "#faa968"
+zen_accent    = "#faa968"
+
+wallpaper_dp1 = "02-retro-sf.png"
+wallpaper_dp3 = "07-zen-boat_LE_upscale_digiart.jpg"

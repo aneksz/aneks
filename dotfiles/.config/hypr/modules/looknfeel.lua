@@ -4,7 +4,7 @@ local colors = _G.colors
 hl.config({
     general = {
         gaps_in     = 8,
-        gaps_out    = 8,
+        gaps_out    = 12,
         border_size = 1,
 
         col = {
