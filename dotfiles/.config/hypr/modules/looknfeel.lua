@@ -23,7 +23,7 @@ hl.config({
 
     decoration = {
         rounding = 16,
-        rounding_power = 3,   
+        rounding_power = 2,   
         active_opacity   = 0.85,
         inactive_opacity = 0.75,
 
@@ -32,15 +32,15 @@ hl.config({
 
         shadow = {
             enabled      = true,
-            range        = 8,
+            range        = 18,
             render_power = 3,
             color        = 0xee121212,
         },
 
         blur = {
             enabled    = true,
-            size       = 13,
-            passes     = 2,
+            size       = 8,
+            passes     = 3,
             noise      = 0,
             contrast   = 1,
             vibrancy   = 0.35,
