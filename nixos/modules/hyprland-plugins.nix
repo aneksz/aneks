@@ -40,9 +40,49 @@ let
       license = lib.licenses.bsd3;
     };
   });
+
+  # Scroll Overview: scrollable workspace overview (SUPER+G, see plugins.lua).
+  # No release pinned for Hyprland 0.57.x yet in its hyprpm.toml; main was
+  # updated for the 0.57 API, so this tracks a main commit. Bump `rev` (and
+  # reset `hash` to lib.fakeHash once) when Hyprland updates.
+  scrolloverview = pkgs.hyprlandPlugins.mkHyprlandPlugin (finalAttrs: {
+    pluginName = "scrolloverview";
+    version = "0-unstable-2026-12-02";
+
+    src = pkgs.fetchFromGitHub {
+      owner = "yayuuu";
+      repo = "hyprland-scroll-overview";
+      rev = "3f8df16649dc13ddf6015003f05c6739704f69d0";
+      hash = "sha256-qDglf+W130IiLabvhaz6R0acai5+Wcg3lkxKy26RDZ0=";
+    };
+
+    buildInputs = [ pkgs.lua5_4 ];
+    enableParallelBuilding = true;
+    dontUseCmakeConfigure = true;
+
+    # Same steps as the plugin's own flake: make, then install as lib*.so
+    buildPhase = ''
+      runHook preBuild
+      export SCROLLOVERVIEW_BUILD_VERSION="${finalAttrs.version}"
+      make all
+      runHook postBuild
+    '';
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 scrolloverview.so $out/lib/libscrolloverview.so
+      runHook postInstall
+    '';
+
+    meta = {
+      description = "Scrollable workspace overview for Hyprland";
+      homepage = "https://github.com/yayuuu/hyprland-scroll-overview";
+      license = lib.licenses.bsd3;
+    };
+  });
 in
 {
   environment.etc."hypr/plugins/hyprglass.so".source = "${hyprglass}/lib/libhyprglass.so";
+  environment.etc."hypr/plugins/scrolloverview.so".source = "${scrolloverview}/lib/libscrolloverview.so";
   environment.etc."hypr/plugins/hyprfocus.so".source = "${pkgs.hyprlandPlugins.hyprfocus}/lib/libhyprfocus.so";
 }
 

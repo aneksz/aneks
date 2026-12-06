@@ -17,6 +17,7 @@ hl.on("hyprland.start", function()
     -- HyprGlass plugin, built by NixOS (nixos/modules/hyprglass.nix); hyprpm can't build on NixOS
     hl.exec_cmd("bash -c 'sleep 1.2 && hyprctl plugin load /etc/hypr/plugins/hyprglass.so'")
     hl.exec_cmd("bash -c 'sleep 1.2 && hyprctl plugin load /etc/hypr/plugins/hyprfocus.so'")
+    hl.exec_cmd("bash -c 'sleep 1.2 && hyprctl plugin load /etc/hypr/plugins/scrolloverview.so'")
     -- Start whichever bar was chosen last (bar2 or bar-vertical; see quickshell/bar-switch.sh)
     hl.exec_cmd("bash -c 'sleep 4 && ~/.config/quickshell/bar-switch.sh start'")
   

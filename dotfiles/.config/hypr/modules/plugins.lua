@@ -57,3 +57,11 @@ if hl.plugin.hyprglass then
         dark = { tint_color = 0x02142aa9 },
     })
 end
+
+-- Scroll Overview: SUPER+G toggles the overview on all monitors.
+-- Checked at key press, since the plugin loads a moment after the config.
+hl.bind("SUPER + G", function()
+    if hl.plugin.scrolloverview then
+        hl.plugin.scrolloverview.overview("toggle all")
+    end
+end)
