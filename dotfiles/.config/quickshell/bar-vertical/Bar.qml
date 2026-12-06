@@ -268,6 +268,20 @@ PanelWindow {
                 onClicked: morph.toggle("calendar", clockCell)
             }
 
+            // Current weather (like the Island bar's), once the forecast has
+            // loaded. Click opens the control centre's Weather tab.
+            BarCell {
+                id: weatherCell
+                visible: !!(bar.weather && bar.weather.ready)
+                theme: bar.theme
+                inline: bar.horizontal
+                icon: bar.weather ? bar.weather.icon : "cloud"
+                value: bar.weather ? bar.weather.temp + "°" : ""
+                tone: bar.theme.accent
+                active: morph?.kind === "control" && morph?.controlTab === "weather"
+                onClicked: active ? morph.close() : morph.openControl("weather", weatherCell)
+            }
+
             // Countdown, only while a timer exists. Click opens the panel (or
             // dismisses a finished timer), middle-click pauses, scroll adds or
             // removes a minute.
