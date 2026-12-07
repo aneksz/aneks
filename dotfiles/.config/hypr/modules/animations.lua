@@ -29,12 +29,20 @@ hl.animation({
     bezier = "myBezier",
 })
 
+hl.curve("smoothOut", {
+    type = "bezier",
+    points = {
+        {0.4, 0},
+        {0.2, 1},
+    },
+})
+
 hl.animation({
     leaf = "windowsIn",
     enabled = true,
     speed = 7,
     bezier = "myBezier",
-    style = "popin 80%", -- Style often requires a value/percentage
+    style = "popin 80%", 
 })
 
 hl.animation({
@@ -70,8 +78,7 @@ hl.animation({
     leaf = "workspaces",
     enabled = true,
     speed = 6,
-    bezier = "myBezier",
+    bezier = "smoothOut",
     style = "slide",
 })
-
 
