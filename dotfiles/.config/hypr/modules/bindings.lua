@@ -42,7 +42,7 @@ hl.bind("CONTROL + ALT + Print", hl.dsp.exec_cmd("hyprshot -m window"))
 
 -- Window Management
 hl.bind("SUPER + N", hl.dsp.window.float({ action = "toggle" }))
-hl.bind("SUPER + W", hl.dsp.window.close())
+hl.bind("SUPER + Q", hl.dsp.window.close())
 
 -- Focus
 hl.bind("SUPER + LEFT",  hl.dsp.focus({ direction = "left" }))
