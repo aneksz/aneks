@@ -45,11 +45,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796280778,
-        "narHash": "sha256-MlhEciQU2ahyP6bwf48wU0Nc3uaN19rcx1taC0Q/DUs=",
+        "lastModified": 1796618387,
+        "narHash": "sha256-XvUv/IIv4xQ6ax0c1XS+bTIUy1izLEXcHPldoQWn8kc=",
         "owner": "DanielTallon",
         "repo": "nix-packages",
-        "rev": "9c99228bf4cca745d6951be2d7cdde313d45c6a3",
+        "rev": "cb4f3af3a89249239a6ee72f2e6cb55cf0273a56",
         "type": "github"
       },
       "original": {
@@ -61,11 +61,11 @@
     "nixgl": {
       "flake": false,
       "locked": {
-        "lastModified": 1762090880,
-        "narHash": "sha256-fbRQzIGPkjZa83MowjbD2ALaJf9y6KMDdJBQMKFeY/8=",
+        "lastModified": 1793798159,
+        "narHash": "sha256-c263mBFrDLv2/sguzQeKL99aJ4PkCdcUzcAuA5Cpzjo=",
         "owner": "nix-community",
         "repo": "nixGL",
-        "rev": "b6105297e6f0cd041670c3e8628394d4ee247ed5",
+        "rev": "4306ae1d15adf3d386f1462b330d4f2648404711",
         "type": "github"
       },
       "original": {
