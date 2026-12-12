@@ -2,7 +2,9 @@
 // Ported from bar2/components/PowerModule.qml (Icon helper swapped for a plain
 // Material Symbols Text, keyboard grabbed as soon as the card opens).
 // Quick power menu, opened with SUPER+P (IPC: bar-call.sh power toggle)
-// Keys: Left/Right or Tab to move, Enter to run, 1-5 to run directly, Escape to close.
+// Keys: Left/Right (Up/Down) or Tab to move, Enter to run, 1-5 to run directly, Escape to close.
+// vertical: true stacks the buttons in a narrow column without the label
+// (the bar card uses this, so it takes little room beside the bar).
 import QtQuick
 import Quickshell
 
@@ -13,6 +15,7 @@ Item {
     signal closeRequested()
 
     property int selected: 0
+    property bool vertical: false
 
     readonly property var actions: [
         { label: "Lock",      icon: "lock",               cmd: ["quickshell", "-p", Quickshell.env("HOME") + "/.config/quickshell/lock/shell.qml"] },
@@ -23,8 +26,8 @@ Item {
     ]
 
     // size the host can use for the power panel
-    implicitWidth: content.implicitWidth + 64
-    implicitHeight: content.implicitHeight + 48
+    implicitWidth: content.implicitWidth + (vertical ? 0 : 64)
+    implicitHeight: content.implicitHeight + (vertical ? 0 : 48)
 
     function run(i) {
         const a = actions[i]
@@ -47,6 +50,8 @@ Item {
     focus: visible
     Keys.onLeftPressed:    selected = (selected + actions.length - 1) % actions.length
     Keys.onRightPressed:   selected = (selected + 1) % actions.length
+    Keys.onUpPressed:      selected = (selected + actions.length - 1) % actions.length
+    Keys.onDownPressed:    selected = (selected + 1) % actions.length
     Keys.onTabPressed:     selected = (selected + 1) % actions.length
     Keys.onBacktabPressed: selected = (selected + actions.length - 1) % actions.length
     Keys.onReturnPressed:  run(selected)
@@ -63,13 +68,14 @@ Item {
     Column {
         id: content
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: 3       // nudge down: the label line has empty space below the letters
+        anchors.verticalCenterOffset: root.vertical ? 0 : 3   // nudge down: the label line has empty space below the letters
         spacing: 4
 
-        // round icon buttons
-        Row {
+        // round icon buttons: a row, or a column when vertical
+        Grid {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 18
+            columns: root.vertical ? 1 : root.actions.length
+            spacing: root.vertical ? 10 : 18
 
             Repeater {
                 model: root.actions
@@ -114,6 +120,7 @@ Item {
         // name of the selected action: slides up when it changes
         Item {
             id: labelBox
+            visible: !root.vertical
             anchors.horizontalCenter: parent.horizontalCenter
             width: 160
             height: 22

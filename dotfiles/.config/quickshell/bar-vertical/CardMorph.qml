@@ -443,13 +443,15 @@ Item {
     // bar2's power menu (Lock / Suspend / Log out / Reboot / Power off)
     Component {
         id: powerPanel
-        // bar2's menu pads itself for the island; the card already has
-        // padding, so trim 18px top and bottom
+        // A narrow column of buttons beside the bar (vertical: false for
+        // bar2's row with the action name under it; that one pads itself for
+        // the island, so it's trimmed 8px each side and 18px top and bottom)
         Item {
-            implicitWidth: power.implicitWidth - 16
-            implicitHeight: power.implicitHeight - 36
+            implicitWidth: power.vertical ? power.implicitWidth : power.implicitWidth - 16
+            implicitHeight: power.vertical ? power.implicitHeight : power.implicitHeight - 36
             PowerModule {
                 id: power
+                vertical: true
                 anchors.centerIn: parent
                 width: implicitWidth
                 height: implicitHeight
