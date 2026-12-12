@@ -23,7 +23,7 @@ Item {
 
         onStatusChanged: {
             if (status === Loader.Ready)
-                root.themeUpdateTrigger++
+                root.themeUpdateTrigger++;
         }
     }
 
@@ -47,7 +47,6 @@ Item {
 
         property color surface: ready ? (themeLoader.item?.surface ?? "#313244") : "#313244"
         property color fg1: ready ? (themeLoader.item?.fg1 ?? "#cdd6f4") : "#cdd6f4"
-    
 
         property color warning: ready ? (themeLoader.item?.warning ?? "#ebcb8b") : "#ebcb8b"
         property color success: ready ? (themeLoader.item?.success ?? "#a6e3a1") : "#a6e3a1"
@@ -70,13 +69,13 @@ Item {
     QtObject {
         id: themeObject
 
-        property string font: "SF Compact Display"
+        property string font: "SF Compact Rounded"
         property string iconFont: "JetBrainsMono Nerd Font"
         property real fontSize: 12
         property int fontWeight: Font.Medium
 
         property color bg: c.bg
-        property color fg: c.fg   
+        property color fg: c.fg
         property color fg0: c.fg0
         property color fg1: c.fg1
         property color fg2: c.fg2
