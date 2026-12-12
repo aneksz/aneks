@@ -60,9 +60,10 @@ Item {
                 readonly property bool isActive: wsId === root.activeId
                 readonly property bool isOccupied: !!root.occupied[wsId]
 
-                width: root.horizontal && isActive ? 24 : 8
-                height: !root.horizontal && isActive ? 24 : 8
-                radius: 4
+                // Dots 10 px across; the active one is a 28 px pill
+                width: root.horizontal && isActive ? 28 : 10
+                height: !root.horizontal && isActive ? 28 : 10
+                radius: 5
                 color: isActive ? root.theme.accent
                      : wsMouse.containsMouse ? root.theme.fg
                      : isOccupied ? root.theme.fg1 : root.theme.inactive
