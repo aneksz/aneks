@@ -28,8 +28,12 @@ ColumnLayout {
 
     readonly property var shown: folder === "" ? wallpapers : wallpapers.filter(p => p.includes("/" + folder + "/"))
 
+    // The command is set here rather than bound: when the screen changes,
+    // this handler can run before a binding has caught up, which listed the
+    // previous screen's folder (Portrait showed the 4K files).
     function load() {
         listProc.running = false;
+        listProc.command = ["sh", "-c", listScript, "sh", screens[screenIndex].folder];
         listProc.running = true;
     }
     onScreenIndexChanged: { folder = ""; pickingFolder = false; load(); }
@@ -46,14 +50,14 @@ ColumnLayout {
             "sh", path, screen.output]);
     }
 
-    // Folders, then "@@", then every image under the resolution folder
+    // Folders, then "@@", then every image under ~/Pictures/Wallpapers/<4K|HD>
+    readonly property string listScript:
+        'base="$HOME/Pictures/Wallpapers/$1"; ' +
+        'find "$base" -mindepth 1 -maxdepth 1 -type d -printf "%f\\n" | sort; echo @@; ' +
+        'find "$base" -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) | sort'
+
     Process {
         id: listProc
-        command: ["sh", "-c",
-            'base="$HOME/Pictures/Wallpapers/$1"; ' +
-            'find "$base" -mindepth 1 -maxdepth 1 -type d -printf "%f\\n" | sort; echo @@; ' +
-            'find "$base" -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) | sort',
-            "sh", root.screen.folder]
         stdout: StdioCollector {
             onStreamFinished: {
                 const [dirs, files] = text.split("@@");
