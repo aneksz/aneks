@@ -5,8 +5,8 @@
 //
 // Both are narrow upright cards. With a level (volume): the value on top, a
 // vertical bar filling from the bottom, the icon underneath. Without one
-// (Caps Lock): the icon, then the label one word per line, the last word
-// ("on"/"off") larger in the accent ("Caps Lock on" -> CAPS / LOCK / ON).
+// (Caps Lock): a smaller icon over just the last word of the label, "ON" in
+// the accent or "OFF" in grey ("Caps Lock on" -> ON).
 import QtQuick
 import QtQuick.Layouts
 
@@ -21,9 +21,8 @@ Item {
     readonly property bool upright: level >= 0
     readonly property real clamped: Math.max(0, Math.min(1, level))
 
-    // "Caps Lock on" -> "Caps Lock" and "on"
+    // "Caps Lock on" -> "on"
     readonly property int split: label.lastIndexOf(" ")
-    readonly property string labelHead: split > 0 ? label.slice(0, split) : ""
     readonly property string labelTail: split > 0 ? label.slice(split + 1) : label
 
     implicitWidth: upright ? column.implicitWidth : stack.implicitWidth
@@ -31,17 +30,26 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    // Round icon badge; size sets the circle, the icon scales with it
     component IconBadge: Rectangle {
-        implicitWidth: 34
-        implicitHeight: 34
-        radius: 17
+        property int size: 34
+        implicitWidth: size
+        implicitHeight: size
+        radius: size / 2
         color: Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, root.lit ? 0.18 : 0.06)
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color {
+            ColorAnimation {
+                duration: 150
+            }
+        }
         Text {
             anchors.centerIn: parent
             text: root.icon
             color: root.lit ? root.theme.accent : root.theme.inactive
-            font { family: "Material Symbols Outlined"; pixelSize: 19 }
+            font {
+                family: "Material Symbols Outlined"
+                pixelSize: Math.round(size * 0.56)   // 19 at 34
+            }
         }
     }
 
@@ -57,7 +65,14 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: root.label
             color: root.lit ? root.theme.fg : root.theme.fg1
-            font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold; features: { "tnum": 1 } }
+            font {
+                family: root.theme.font
+                pixelSize: 13
+                weight: Font.DemiBold
+                features: {
+                    "tnum": 1
+                }
+            }
         }
 
         // Level bar, filling upwards
@@ -73,39 +88,45 @@ Item {
                 height: parent.height * root.clamped
                 radius: 3
                 color: root.lit ? root.theme.accent : root.theme.inactive
-                Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                Behavior on height {
+                    NumberAnimation {
+                        duration: 120
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
         }
 
-        IconBadge { Layout.alignment: Qt.AlignHCenter }
+        IconBadge {
+            Layout.alignment: Qt.AlignHCenter
+        }
     }
 
-    // ── Caps Lock: icon over the label, a word per line ──
+    // ── Caps Lock: a smaller icon over ON / OFF ──
     ColumnLayout {
         id: stack
         visible: !root.upright
         spacing: 8
 
-        IconBadge { Layout.alignment: Qt.AlignHCenter }
+        IconBadge {
+            size: 26
+            Layout.alignment: Qt.AlignHCenter
+        }
 
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
             spacing: 1
-            Text {
-                Layout.alignment: Qt.AlignHCenter
-                visible: root.labelHead !== ""
-                // one word per line, to keep the card as narrow as the badge
-                text: root.labelHead.toUpperCase().replace(/ /g, "\n")
-                horizontalAlignment: Text.AlignHCenter
-                lineHeight: 1.1
-                color: root.theme.fg1
-                font { family: root.theme.font; pixelSize: 9; weight: Font.DemiBold; letterSpacing: 1 }
-            }
+
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.labelTail.toUpperCase()
                 color: root.lit ? root.theme.accent : root.theme.fg1
-                font { family: root.theme.font; pixelSize: 14; weight: Font.Bold; letterSpacing: 1 }
+                font {
+                    family: root.theme.font
+                    pixelSize: 10
+                    weight: Font.Bold
+                    letterSpacing: 1
+                }
             }
         }
     }
