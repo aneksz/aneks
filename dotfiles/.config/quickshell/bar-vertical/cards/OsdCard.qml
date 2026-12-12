@@ -32,7 +32,7 @@ Item {
 
     // Round icon badge; size sets the circle, the icon scales with it
     component IconBadge: Rectangle {
-        property int size: 34
+        property int size: 26
         implicitWidth: size
         implicitHeight: size
         radius: size / 2
@@ -61,7 +61,7 @@ Item {
 
         Text {
             Layout.alignment: Qt.AlignHCenter
-            Layout.minimumWidth: 34
+            Layout.minimumWidth: 8
             horizontalAlignment: Text.AlignHCenter
             text: root.label
             color: root.lit ? root.theme.fg : root.theme.fg1
@@ -78,9 +78,9 @@ Item {
         // Level bar, filling upwards
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: 6
+            implicitWidth: 10
             implicitHeight: 140
-            radius: 3
+            radius: 6
             color: root.theme.surfaceAlt
             Rectangle {
                 anchors.bottom: parent.bottom
