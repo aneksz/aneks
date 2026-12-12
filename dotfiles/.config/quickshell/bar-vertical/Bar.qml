@@ -37,7 +37,7 @@ PanelWindow {
     readonly property Item background: bg
 
     readonly property int gap: 8         // distance from the screen edges
-    readonly property int barWidth: 46   // thickness, whichever way the bar runs
+    readonly property int barWidth: 42   // thickness, whichever way the bar runs
 
     WlrLayershell.namespace: "bar-vertical"
     anchors {
