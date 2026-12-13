@@ -86,7 +86,7 @@ Item {
                 anchors.bottom: parent.bottom
                 width: parent.width
                 height: parent.height * root.clamped
-                radius: 3
+                radius: 6
                 color: root.lit ? root.theme.accent : root.theme.inactive
                 Behavior on height {
                     NumberAnimation {
