@@ -348,7 +348,9 @@ ColumnLayout {
             }
         }
 
-        // Visualiser when lyrics are hidden: mirrored Cava bars
+        // Visualiser when lyrics are hidden: thin Cava bars mirrored both ways:
+        // up and down from the centre line, and left and right from the
+        // middle (bass in the middle, higher bands towards the ends)
         Item {
             id: viz
             anchors { fill: parent; topMargin: 12; bottomMargin: 12 }
@@ -356,16 +358,18 @@ ColumnLayout {
 
             readonly property var levels: root.media ? root.media.levels : []
             readonly property bool live: !!(root.media && root.media.playing && root.media.audible)
-            readonly property int count: 32
-            readonly property real gap: 4
+            readonly property int count: 49          // odd: one middle bar
+            readonly property real gap: 3
             readonly property real barW: (width - gap * (count - 1)) / count
 
             function level(i) {
                 const v = levels;
                 if (!live || !v || v.length === 0) return 0;
-                const p = count > 1 ? i * (v.length - 1) / (count - 1) : 0;
+                const c = (count - 1) / 2;
+                const d = Math.abs(i - c) / c;           // 0 middle .. 1 ends
+                const p = d * (v.length - 1);
                 const a = Math.floor(p), b = Math.min(a + 1, v.length - 1), f = p - a;
-                return Math.max(0, Math.min(1, (v[a] * (1 - f) + v[b] * f) / 100));
+                return Math.max(0, Math.min(1, (v[a] * (1 - f) + v[b] * f) / 100 * (1 - 0.3 * d)));
             }
 
             Repeater {

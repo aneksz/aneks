@@ -18,7 +18,23 @@ Item {
     // not the current loudness — quiet passages no longer hide it.
     readonly property bool active: playing
 
-    readonly property int visualWidth: active ? (levels.length * 3) + ((levels.length - 1) * 3) : 0
+    // Mirrored look: thin bars with the bass in the middle, higher bands
+    // spreading out to both ends (tapering a little), symmetrical both ways
+    readonly property int count: 21              // odd: one middle bar
+    readonly property int barW: 2
+    readonly property int gap: 2
+    function mirrored(i) {
+        const lv = levels;
+        if (!lv || !lv.length) return 0;
+        const c = (count - 1) / 2;
+        const d = Math.abs(i - c) / c;           // 0 middle .. 1 ends
+        const p = d * (lv.length - 1);
+        const a = Math.floor(p), b = Math.min(a + 1, lv.length - 1), f = p - a;
+        const v = ((lv[a] || 0) * (1 - f) + (lv[b] || 0) * f) / 100;
+        return Math.max(0, Math.min(1, v * (1 - 0.3 * d)));
+    }
+
+    readonly property int visualWidth: active ? count * barW + (count - 1) * gap : 0
 
     width: visualWidth
     implicitWidth: visualWidth
@@ -62,21 +78,18 @@ Item {
         id: cavaRow
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 2
-        spacing: 3
+        spacing: root.gap
 
         Repeater {
-            model: root.levels ? root.levels.length : 0
+            model: root.levels && root.levels.length ? root.count : 0
 
             delegate: Rectangle {
-                width: 3
+                width: root.barW
                 anchors.verticalCenter: parent.verticalCenter
 
-                height: {
-                    var val = root.levels[index] || 0;
-                    return Math.max(3, (val / 100) * 18);
-                }
+                height: Math.max(2, root.mirrored(index) * 22)
 
-                radius: 1.5
+                radius: 1
                 color: theme.accent
 
                 Behavior on height {

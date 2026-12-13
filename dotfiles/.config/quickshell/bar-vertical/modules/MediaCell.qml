@@ -17,7 +17,20 @@ Item {
     signal middleClicked
 
     readonly property bool showWave: media && media.audible && media.levels.length > 0
-    readonly property int bars: 8
+    readonly property int bars: 11       // odd, so the bass sits on one middle bar
+
+    // Mirrored spectrum: the bass in the middle bar, higher bands spreading
+    // out to both ends (and tapering a little), so the wave is symmetrical.
+    // i: bar index, n: bar count, lv: Cava levels 0-100. Returns 0-1.
+    function mirrored(i, n, lv) {
+        if (!lv || !lv.length) return 0;
+        const c = (n - 1) / 2;
+        const d = c > 0 ? Math.abs(i - c) / c : 0;           // 0 middle .. 1 ends
+        const p = d * (lv.length - 1);
+        const a = Math.floor(p), b = Math.min(a + 1, lv.length - 1), f = p - a;
+        const v = ((lv[a] || 0) * (1 - f) + (lv[b] || 0) * f) / 100;
+        return Math.max(0, Math.min(1, v * (1 - 0.3 * d)));
+    }
 
     visible: media && media.player !== null
     property int titleLength: 170
@@ -69,7 +82,7 @@ Item {
         }
 
         // Cava: bars grow from the centre line (sideways on the side bar,
-        // up and down on the top bar)
+        // up and down on the top bar), mirrored with the bass in the middle
         Line {
             id: wave
             horizontal: root.horizontal
@@ -85,19 +98,7 @@ Item {
             Repeater {
                 model: root.bars
                 Rectangle {
-                    // Average neighbouring Cava bands down to `bars` rows
-                    readonly property real level: {
-                        const lv = root.media ? root.media.levels : [];
-                        if (!lv.length)
-                            return 0;
-                        const per = lv.length / root.bars;
-                        let sum = 0, n = 0;
-                        for (let i = Math.floor(index * per); i < Math.floor((index + 1) * per); i++) {
-                            sum += lv[i] || 0;
-                            n++;
-                        }
-                        return n ? sum / n / 100 : 0;
-                    }
+                    readonly property real level: root.mirrored(index, root.bars, root.media ? root.media.levels : [])
                     readonly property real len: Math.max(3, (root.horizontal ? 20 : 24) * level)
                     width: root.horizontal ? 2 : len
                     height: root.horizontal ? len : 2
