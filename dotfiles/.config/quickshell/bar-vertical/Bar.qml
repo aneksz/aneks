@@ -36,7 +36,7 @@ PanelWindow {
     readonly property bool horizontal: edge === "top"
     readonly property Item background: bg
 
-    readonly property int gap: 8         // distance from the screen edges
+    readonly property int gap: 10         // distance from the screen edges
     readonly property int barWidth: 42   // thickness, whichever way the bar runs
 
     WlrLayershell.namespace: "bar-vertical"
