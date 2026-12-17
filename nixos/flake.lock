@@ -45,11 +45,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796950589,
-        "narHash": "sha256-nzFn5zWvYbdLnBOPomj3m8GMVVqX7p0Or5gfCsw2UFM=",
+        "lastModified": 1797129237,
+        "narHash": "sha256-DgQZBfJsksu12PsbeZVpd3OKy4//ySIxVqjHwoy9wjA=",
         "owner": "DanielTallon",
         "repo": "nix-packages",
-        "rev": "b539097fdc9edc4b59608dbf24ed4c58adcca3db",
+        "rev": "a23d20e979797a288b97acc4d13d03d1778ab36f",
         "type": "github"
       },
       "original": {
