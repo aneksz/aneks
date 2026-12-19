@@ -24,3 +24,4 @@ dotfiles/.config/quickshell/bar-vertical/Colors.qml
 *.rej
 # Holds a password; keep it local
 **/qbittorrent.conf
+**/.uuid
