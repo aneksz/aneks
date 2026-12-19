@@ -44,7 +44,7 @@ Row {
         Loader {
             id: workspaceLoader
             active: true
-            source: "components/Workspaces.qml"
+            source: "Workspaces.qml"
 
             visible: detector.activeHover && !root.islandExpanded && !root.weatherVisible && !root.themeVisible
 
@@ -82,7 +82,7 @@ Row {
                 id: cavaLoader
 
                 active: true
-                source: "components/Cava.qml"
+                source: "Cava.qml"
 
                 width: cavaWrapper.shown && item ? item.visualWidth : 0
                 height: 42
@@ -455,7 +455,7 @@ Row {
             Loader {
                 id: systemTrayLoader
                 active: true
-                source: "components/SystemTray.qml"
+                source: "SystemTray.qml"
                 visible: item && item.implicitWidth > 0 && detector.activeHover && !root.islandExpanded && !root.weatherVisible && !root.launcherVisible && !root.panelVisible && !root.themeVisible
 
                 width: visible && item ? item.implicitWidth : 0
