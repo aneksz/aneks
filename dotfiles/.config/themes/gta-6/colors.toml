@@ -1,0 +1,61 @@
+# ============================================================
+# GTA 6
+# Vice City at sunset: deep night-purple surfaces, the hot pink of the
+# GTA VI logo, sunset orange and gold, ocean teal and palm green.
+# Original palette for this setup (not taken from a published theme).
+# ============================================================
+
+accent     = "#ff4fa3"   # logo pink
+cursor     = "#f8e9f2"
+foreground = "#f8e9f2"
+background = "#120d1f"
+
+# terminal colours
+color0  = "#1b1430"
+color1  = "#ff3d5e"
+color2  = "#4fd6a0"
+color3  = "#ffc857"
+color4  = "#7b6cff"
+color5  = "#ff4fa3"
+color6  = "#34d1e0"
+color7  = "#d9c8e4"
+color8  = "#5b4a78"
+color9  = "#ff6b85"
+color10 = "#7ee8bd"
+color11 = "#ffd98a"
+color12 = "#9d93ff"
+color13 = "#ff7cbe"
+color14 = "#6fe3ee"
+color15 = "#f8e9f2"
+
+# surfaces step from the night sky towards dusk purple
+bg0 = "#120d1f"
+bg1 = "#1b1430"
+bg2 = "#241b3d"
+bg3 = "#352a55"
+fg0 = "#f8e9f2"
+fg1 = "#b9a7c7"
+
+accent_alt = "#ff9b4a"   # sunset orange
+error   = "#ff3d5e"
+warn    = "#ffc857"
+info    = "#34d1e0"
+success = "#4fd6a0"
+
+border    = "#ff4fa3"
+accent_ws = "#ff9b4a"
+inactive  = "#5b4a78"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Yaru-magenta"
+vscode_theme  = "GTA VI"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#ff4fa3"
+zen_accent    = "#ff4fa3"
+
+# put these in ~/Pictures/Wallpapers/themes/gta-6/ (rename to match, or change here)
+wallpaper_dp1 = "gta6-dp1.jpg"
+wallpaper_dp3 = "gta6-dp3.jpg"

@@ -3,7 +3,7 @@
   "displayName": "Aneks Themes",
   "description": "Hand-collected colour themes used by apply-theme.sh",
   "publisher": "aneks",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "engines": {
     "vscode": "^1.60.0"
   },
@@ -46,6 +46,11 @@
         "label": "Solitude",
         "uiTheme": "vs-dark",
         "path": "./themes/solitude-color-theme.json"
+      },
+      {
+        "label": "GTA VI",
+        "uiTheme": "vs-dark",
+        "path": "./themes/gta-6-color-theme.json"
       }
     ]
   }
