@@ -785,31 +785,13 @@ PanelWindow {
 
                     anchors.fill: parent
 
-                    source: "components/Toast.qml"
-
-                    Binding {
-                        target: dynamicToastLoader.item
-                        property: "theme"
-                        value: root.theme
-                        when: dynamicToastLoader.status === Loader.Ready
-                    }
-                    Binding {
-                        target: dynamicToastLoader.item
-                        property: "currentNotif"
-                        value: root.currentNotif
-                        when: dynamicToastLoader.status === Loader.Ready
-                    }
-                    Binding {
-                        target: dynamicToastLoader.item
-                        property: "doNotDisturb"
-                        value: root.dndEnabled
-                        when: dynamicToastLoader.status === Loader.Ready
-                    }
-                    Binding {
-                        target: dynamicToastLoader.item
-                        property: "spotifyArtUrl"
-                        value: root.spotifyArtUrl
-                        when: dynamicToastLoader.status === Loader.Ready
+                    sourceComponent: Component {
+                        LocalComponents.Toast {
+                            theme: root.theme
+                            currentNotif: root.currentNotif
+                            doNotDisturb: root.dndEnabled
+                            spotifyArtUrl: root.spotifyArtUrl
+                        }
                     }
 
                     Connections {
@@ -900,25 +882,17 @@ PanelWindow {
                     active: root.timerOsdVisible
                     visible: root.timerOsdVisible && item
                     anchors.centerIn: parent
-                    source: "components/TimerPanel.qml"
+                    sourceComponent: Component {
+                        LocalComponents.TimerPanel {
+                            theme: root.theme
+                            timer: timerService
+                        }
+                    }
 
                     width: item ? item.implicitWidth : 0
                     height: item ? item.implicitHeight : 0
 
                     z: 500
-
-                    Binding {
-                        target: timerPanelLoader.item
-                        property: "theme"
-                        value: root.theme
-                        when: timerPanelLoader.status === Loader.Ready
-                    }
-                    Binding {
-                        target: timerPanelLoader.item
-                        property: "timer"
-                        value: timerService
-                        when: timerPanelLoader.status === Loader.Ready
-                    }
 
                     Connections {
                         target: timerPanelLoader.item
@@ -933,310 +907,173 @@ PanelWindow {
                 // THEME SELECTOR
                 // =====================================================
 
-                Loader {
-                    id: themeSelectorLoader
-                    active: root.themeVisible
-                    visible: root.themeVisible
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
+                LocalComponents.IslandPanel {
+                    open: root.themeVisible
+                    Loader {
+                        id: themeSelectorLoader
+                        anchors.fill: parent
+                        active: root.themeVisible
+                        sourceComponent: Component {
+                            LocalComponents.Themes {
+                                theme: root.theme
+                                currentTheme: root.currentTheme
+                                themeLoader: themeEngine.themeLoader
+                                themes: root.themes
+                            }
                         }
-                    }
-                    anchors {
-                        fill: parent
-                        margins: 14
-                    }
-                    source: "components/Themes.qml"
 
-                    Keys.onEscapePressed: function (event) {
-                        globalFocusScope.closeAll();
-                        event.accepted = true;
-                    }
+                        Keys.onEscapePressed: function (event) {
+                            globalFocusScope.closeAll();
+                            event.accepted = true;
+                        }
 
-                    Binding {
-                        target: themeSelectorLoader.item
-                        property: "theme"
-                        value: root.theme
-                        when: themeSelectorLoader.status === Loader.Ready
-                    }
-                    Binding {
-                        target: themeSelectorLoader.item
-                        property: "currentTheme"
-                        value: root.currentTheme
-                        when: themeSelectorLoader.status === Loader.Ready
-                    }
-                    Binding {
-                        target: themeSelectorLoader.item
-                        property: "checkCurrent"
-                        value: checkCurrent
-                        when: themeSelectorLoader.status === Loader.Ready
-                    }
-                    Binding {
-                        target: themeSelectorLoader.item
-                        property: "getThemes"
-                        value: getThemes
-                        when: themeSelectorLoader.status === Loader.Ready
-                    }
-                    Binding {
-                        target: themeSelectorLoader.item
-                        property: "themeLoader"
-                        value: themeEngine.themeLoader
-                        when: themeSelectorLoader.status === Loader.Ready
-                    }
-                    Binding {
-                        target: themeSelectorLoader.item
-                        property: "themes"
-                        value: root.themes
-                        when: themeSelectorLoader.status === Loader.Ready
-                    }
+                        // Same name on both sides, so these stay Bindings (a plain
+                        // `checkCurrent: checkCurrent` would point at itself)
+                        Binding {
+                            target: themeSelectorLoader.item
+                            property: "checkCurrent"
+                            value: checkCurrent
+                            when: themeSelectorLoader.status === Loader.Ready
+                        }
+                        Binding {
+                            target: themeSelectorLoader.item
+                            property: "getThemes"
+                            value: getThemes
+                            when: themeSelectorLoader.status === Loader.Ready
+                        }
 
-                    Connections {
-                        target: themeSelectorLoader.item
-                        ignoreUnknownSignals: true
+                        Connections {
+                            target: themeSelectorLoader.item
+                            ignoreUnknownSignals: true
 
-                        function onThemeSelected(name) {
-                            root.currentTheme = name;
+                            function onThemeSelected(name) {
+                                root.currentTheme = name;
+                            }
                         }
                     }
                 }
 
                 // =====================================================
-                // UPDATES MODULE
+                // PANELS: each sits in an IslandPanel, which shows it while
+                // open and fades it out while a toast / OSD owns the island
                 // =====================================================
-                LocalComponents.UpdatesModule {
-                    id: updatesLoader
-
-                    anchors.fill: parent
-                    anchors.margins: 12
-
-                    visible: root.updatesVisible
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
-                        }
-                    }
-                    theme: root.theme
-
-                    archCount: root.archCount
-                    aurCount: root.aurCount
-                    flatpakCount: root.flatpakCount
-                    archChecked: root.archChecked
-                    aurChecked: root.aurChecked
-                    flatpakChecked: root.flatpakChecked
-                    checking: root.updatesChecking
-                    checkAll: root.checkAllUpdates
-                }
-
-                // =====================================================
-                // NETWORK MODULE
-                // =====================================================
-                LocalComponents.NetworkModule {
-                    id: networkLoader
-
-                    anchors.fill: parent
-                    anchors.margins: 12
-
-                    visible: root.networkVisible
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
-                        }
-                    }
-                    theme: root.theme
-                }
-
-                // =====================================================
-                // CLIPBOARD MODULE
-                // =====================================================
-                Loader {
-                    id: clipboardLoader
-                    active: root.clipboardVisible
-                    visible: root.clipboardVisible
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
-                        }
-                    }
-                    anchors {
-                        fill: parent
-                        margins: 14
-                    }
-                    source: "components/ClipboardHistory.qml"
-
-                    Binding {
-                        target: clipboardLoader.item
-                        property: "theme"
-                        value: root.theme
-                        when: clipboardLoader.status === Loader.Ready
+                LocalComponents.IslandPanel {
+                    open: root.updatesVisible
+                    margins: 12
+                    LocalComponents.UpdatesModule {
+                        id: updatesLoader
+                        anchors.fill: parent
+                        theme: root.theme
+                        archCount: root.archCount
+                        aurCount: root.aurCount
+                        flatpakCount: root.flatpakCount
+                        archChecked: root.archChecked
+                        aurChecked: root.aurChecked
+                        flatpakChecked: root.flatpakChecked
+                        checking: root.updatesChecking
+                        checkAll: root.checkAllUpdates
                     }
                 }
-                // =====================================================
-                // GIT MODULE
-                // =====================================================
-                LocalComponents.GitModule {
-                    id: gitLoader
-                    anchors {
-                        fill: parent
-                        margins: 14
-                    }
-                    visible: root.gitVisible
-                    theme: root.theme
-                    onRefreshed: root.checkGit()
 
-                    // the message box keeps the keyboard, so Escape bubbles up here, not to globalFocusScope
-                    Keys.onEscapePressed: function (event) {
-                        globalFocusScope.closeAll();
-                        event.accepted = true;
-                    }
-
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
-                        }
+                LocalComponents.IslandPanel {
+                    open: root.networkVisible
+                    margins: 12
+                    LocalComponents.NetworkModule {
+                        id: networkLoader
+                        anchors.fill: parent
+                        theme: root.theme
                     }
                 }
-                // =====================================================
-                // MONITOR MODULE (DDC/CI via ddcutil)
-                // =====================================================
-                LocalComponents.MonitorModule {
-                    id: monitorModule
-                    anchors {
-                        fill: parent
-                        margins: 14
-                    }
-                    visible: root.monitorVisible
-                    theme: root.theme
 
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
+                LocalComponents.IslandPanel {
+                    open: root.clipboardVisible
+                    Loader {
+                        id: clipboardLoader
+                        anchors.fill: parent
+                        active: root.clipboardVisible
+                        sourceComponent: Component {
+                            LocalComponents.ClipboardHistory {
+                                theme: root.theme
+                            }
                         }
                     }
                 }
 
-                // =====================================================
-                // BLUETOOTH MODULE (opened over IPC from the hub)
-                // =====================================================
-                LocalComponents.BluetoothModule {
-                    id: bluetoothModule
-                    anchors {
-                        fill: parent
-                        margins: 14
-                    }
-                    visible: root.bluetoothVisible
-                    theme: root.theme
-
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
+                LocalComponents.IslandPanel {
+                    open: root.gitVisible
+                    LocalComponents.GitModule {
+                        id: gitLoader
+                        anchors.fill: parent
+                        theme: root.theme
+                        onRefreshed: root.checkGit()
+                        // the message box keeps the keyboard, so Escape bubbles up here, not to globalFocusScope
+                        Keys.onEscapePressed: function (event) {
+                            globalFocusScope.closeAll();
+                            event.accepted = true;
                         }
                     }
                 }
-                // =====================================================
-                // POWER MODULE (SUPER+P, no bar button)
-                // =====================================================
-                LocalComponents.PowerModule {
-                    id: powerModule
-                    anchors {
-                        fill: parent
-                        margins: 14
+
+                // Monitor brightness etc. (DDC/CI via ddcutil)
+                LocalComponents.IslandPanel {
+                    open: root.monitorVisible
+                    LocalComponents.MonitorModule {
+                        id: monitorModule
+                        anchors.fill: parent
+                        theme: root.theme
                     }
-                    visible: root.powerVisible
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
-                        }
-                    }
-                    theme: root.theme
-                    onCloseRequested: root.powerVisible = false
-                }
-                // =====================================================
-                // TRAY MENU (themed replacement for native tray menus)
-                // =====================================================
-                LocalComponents.TrayMenu {
-                    id: trayMenu
-                    anchors {
-                        fill: parent
-                        margins: 14
-                    }
-                    visible: root.trayMenuVisible
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
-                        }
-                    }
-                    theme: root.theme
-                    trayItem: root.trayMenuItem
-                    onCloseRequested: root.trayMenuVisible = false
                 }
 
-                // =====================================================
-                // BATTERY MODULE
-                // =====================================================
-                LocalComponents.BatteryModule {
-                    id: batteryLoader
-
-                    anchors.fill: parent
-                    anchors.margins: 14
-
-                    visible: root.batteryVisible
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
-                        }
+                // Bluetooth (opened over IPC from the hub)
+                LocalComponents.IslandPanel {
+                    open: root.bluetoothVisible
+                    LocalComponents.BluetoothModule {
+                        id: bluetoothModule
+                        anchors.fill: parent
+                        theme: root.theme
                     }
-                    theme: root.theme
                 }
 
-                // =====================================================
-                // VOLUME MODULE
-                // =====================================================
-                LocalComponents.VolumeModule {
-                    id: volumeLoader
-
-                    anchors.fill: parent
-                    anchors.margins: 14
-
-                    visible: root.volumeVisible
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
-                        }
+                // Power menu (SUPER+P, no bar button)
+                LocalComponents.IslandPanel {
+                    open: root.powerVisible
+                    LocalComponents.PowerModule {
+                        id: powerModule
+                        anchors.fill: parent
+                        theme: root.theme
+                        onCloseRequested: root.powerVisible = false
                     }
-                    theme: root.theme
-                    volumeButton: volumeButton
+                }
+
+                // Tray menu (themed replacement for native tray menus)
+                LocalComponents.IslandPanel {
+                    open: root.trayMenuVisible
+                    LocalComponents.TrayMenu {
+                        id: trayMenu
+                        anchors.fill: parent
+                        theme: root.theme
+                        trayItem: root.trayMenuItem
+                        onCloseRequested: root.trayMenuVisible = false
+                    }
+                }
+
+                LocalComponents.IslandPanel {
+                    open: root.batteryVisible
+                    LocalComponents.BatteryModule {
+                        id: batteryLoader
+                        anchors.fill: parent
+                        theme: root.theme
+                    }
+                }
+
+                LocalComponents.IslandPanel {
+                    open: root.volumeVisible
+                    LocalComponents.VolumeModule {
+                        id: volumeLoader
+                        anchors.fill: parent
+                        theme: root.theme
+                        volumeButton: volumeButton
+                    }
                 }
 
                 // =====================================================
@@ -1299,48 +1136,40 @@ PanelWindow {
                 // =======================================================
                 // Hub (tabbed panel)
                 // =======================================================
-                LocalComponents.Hub {
-                    id: hubModule
-
+                LocalComponents.IslandPanel {
+                    open: root.hubVisible
+                    z: 1
+                    anchors.fill: undefined
                     anchors {
                         top: topBarHeader.bottom
                         left: parent.left
                         right: parent.right
                         bottom: parent.bottom
-                        margins: 14
                     }
-
-                    visible: root.hubVisible
-                    theme: root.theme
-                    notifServer: notificationServer
-                    shell: root
-                    dndEnabled: root.dndEnabled
-                    currentTab: root.hubTab
-                    onTabSelected: function (tab) {
-                        root.hubTab = tab;
-                    }
-                    onDndToggleRequested: function (enabled) {
-                        root.dndEnabled = enabled;
-                    }
-                    wallpaperApplier: applyWallpaper
-                    mediaControl: spotifyControl
-                    cavaValues: cavaWrapper.levels
-                    cavaPlaying: cavaWrapper.playing
-
-                    // hide while a toast / OSD owns the island (state is kept, it fades back afterwards)
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
+                    LocalComponents.Hub {
+                        id: hubModule
+                        anchors.fill: parent
+                        theme: root.theme
+                        notifServer: notifService.server
+                        shell: root
+                        dndEnabled: root.dndEnabled
+                        currentTab: root.hubTab
+                        onTabSelected: function (tab) {
+                            root.hubTab = tab;
+                        }
+                        onDndToggleRequested: function (enabled) {
+                            root.dndEnabled = enabled;
+                        }
+                        wallpaperApplier: applyWallpaper
+                        mediaControl: spotifyControl
+                        cavaValues: cavaWrapper.levels
+                        cavaPlaying: cavaWrapper.playing
+                        onCloseRequested: root.hubVisible = false
+                        onWallpaperResolutionChanged: function (folder) {
+                            root.currentResolutionFolder = folder;
+                            root.scanWallpapers();
                         }
                     }
-                    onCloseRequested: root.hubVisible = false
-                    onWallpaperResolutionChanged: function (folder) {
-                        root.currentResolutionFolder = folder;
-                        root.scanWallpapers();
-                    }
-                    z: 1
                 }
 
                 // ============================================================
@@ -1376,7 +1205,19 @@ PanelWindow {
                                 duration: 150
                             }
                         }
-                        source: "components/MediaPlayer.qml"
+                        sourceComponent: Component {
+                            LocalComponents.MediaPlayer {
+                                theme: root.theme
+                                track: root.spotifyTrack
+                                artUrl: root.spotifyArtUrl
+                                position: root.spotifyPosition
+                                length: root.spotifyLength
+                                status: root.spotifyStatus
+                                islandState: root.islandState
+                                cavaValues: cavaWrapper.levels
+                                cavaPlaying: cavaWrapper.playing
+                            }
+                        }
                         width: root.mediaVisible ? 440 : 220
 
                         anchors {
@@ -1403,64 +1244,11 @@ PanelWindow {
 
                         opacity: root.islandState === root.islandStateCollapsed ? 0.0 : 1.0
 
-                        Binding {
-                            target: embeddedMediaContent.item
-                            property: "track"
-                            value: root.spotifyTrack
-                            when: embeddedMediaContent.status === Loader.Ready
-                        }
-                        Binding {
-                            target: embeddedMediaContent.item
-                            property: "artUrl"
-                            value: root.spotifyArtUrl
-                            when: embeddedMediaContent.status === Loader.Ready
-                        }
-                        Binding {
-                            target: embeddedMediaContent.item
-                            property: "position"
-                            value: root.spotifyPosition
-                            when: embeddedMediaContent.status === Loader.Ready
-                        }
-                        Binding {
-                            target: embeddedMediaContent.item
-                            property: "length"
-                            value: root.spotifyLength
-                            when: embeddedMediaContent.status === Loader.Ready
-                        }
-                        Binding {
-                            target: embeddedMediaContent.item
-                            property: "status"
-                            value: root.spotifyStatus
-                            when: embeddedMediaContent.status === Loader.Ready
-                        }
-                        Binding {
-                            target: embeddedMediaContent.item
-                            property: "theme"
-                            value: root.theme
-                            when: embeddedMediaContent.status === Loader.Ready
-                        }
+                        // Same name on both sides, so it stays a Binding
                         Binding {
                             target: embeddedMediaContent.item
                             property: "spotifyControl"
                             value: spotifyControl
-                            when: embeddedMediaContent.status === Loader.Ready
-                        }
-                        Binding {
-                            target: embeddedMediaContent.item
-                            property: "islandState"
-                            value: root.islandState
-                            when: embeddedMediaContent.status === Loader.Ready
-                        }
-                        Binding {
-                            target: embeddedMediaContent.item
-                            property: "cavaValues"
-                            value: cavaWrapper.levels
-                            when: embeddedMediaContent.status === Loader.Ready
-                        }
-                        Binding {
-                            target: embeddedMediaContent.item
-                            property: "cavaPlaying"
-                            value: cavaWrapper.playing
                             when: embeddedMediaContent.status === Loader.Ready
                         }
                     }
@@ -2103,29 +1891,22 @@ PanelWindow {
                 // ================================================
                 // Launcher
                 // ================================================
-                LocalComponents.Launcher {
-                    id: launcher
+                LocalComponents.IslandPanel {
+                    open: root.launcherVisible
+                    margins: 0
+                    anchors.fill: undefined
                     anchors {
                         top: topBarHeader.bottom
                         left: parent.left
                         right: parent.right
                         bottom: parent.bottom
-                        margins: 0
                     }
-
-                    visible: root.launcherVisible
-                    // hide while a toast / OSD owns the island
-                    opacity: root.osdMode === "" ? 1 : 0
-                    enabled: root.osdMode === ""
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 150
-                        }
-                    }
-                    theme: root.theme
-                    launcherVisible: root.launcherVisible
-                    onCloseRequested: {
-                        root.launcherVisible = false;
+                    LocalComponents.Launcher {
+                        id: launcher
+                        anchors.fill: parent
+                        theme: root.theme
+                        launcherVisible: root.launcherVisible
+                        onCloseRequested: root.launcherVisible = false
                     }
                 }
             }

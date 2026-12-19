@@ -14,6 +14,8 @@ Item {
 
     // Keys already shown as a toast (JSON), so a reload doesn't show them again
     property alias seenJson: persist.seenJson
+    // The server itself, for the hub's notification list
+    readonly property alias server: notificationServer
 
     signal toast(var notification)
 
@@ -35,6 +37,7 @@ Item {
     }
 
     NotificationServer {
+        id: notificationServer
         keepOnReload: true
         actionsSupported: true
         bodyMarkupSupported: true
