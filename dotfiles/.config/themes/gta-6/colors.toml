@@ -1,60 +1,62 @@
 # ============================================================
 # GTA 6
-# Vice City at sunset: deep night-purple surfaces, the hot pink of the
-# GTA VI logo, sunset orange and gold, ocean teal and palm green.
-# Original palette for this setup (not taken from a published theme).
+# Built from two colour palettes taken from GTA VI key art: Vice
+# City sunset (#EB9998 #5D549C #6F70A2 #7E3A63 #A373D3) and the
+# waterfront (#7AB3C9 #7679B5 #C1E1CD #9993C3 #2B3F5A).
+# Colours marked "source" are straight from them; the rest are
+# filled in to match (darker surfaces, terminal red/gold/brights).
 # ============================================================
 
-accent     = "#ff4fa3"   # logo pink
-cursor     = "#f8e9f2"
-foreground = "#f8e9f2"
-background = "#120d1f"
+accent     = "#eb9998"   # source: sunset salmon
+cursor     = "#e6e4f2"
+foreground = "#e6e4f2"
+background = "#151d2c"
 
 # terminal colours
-color0  = "#1b1430"
-color1  = "#ff3d5e"
-color2  = "#4fd6a0"
-color3  = "#ffc857"
-color4  = "#7b6cff"
-color5  = "#ff4fa3"
-color6  = "#34d1e0"
-color7  = "#d9c8e4"
-color8  = "#5b4a78"
-color9  = "#ff6b85"
-color10 = "#7ee8bd"
-color11 = "#ffd98a"
-color12 = "#9d93ff"
-color13 = "#ff7cbe"
-color14 = "#6fe3ee"
-color15 = "#f8e9f2"
+color0  = "#1b2537"
+color1  = "#e0727f"
+color2  = "#8fcfaa"
+color3  = "#e8c08a"
+color4  = "#7679b5"   # source: periwinkle
+color5  = "#a373d3"   # source: lavender
+color6  = "#7ab3c9"   # source: sky teal
+color7  = "#c9c7de"
+color8  = "#6f70a2"   # source: slate violet
+color9  = "#eb9998"   # source: salmon
+color10 = "#c1e1cd"   # source: mint
+color11 = "#f2d3a6"
+color12 = "#9993c3"   # source: lilac
+color13 = "#c29be6"
+color14 = "#a3cfe0"
+color15 = "#eceaf6"
 
-# surfaces step from the night sky towards dusk purple
-bg0 = "#120d1f"
-bg1 = "#1b1430"
-bg2 = "#241b3d"
-bg3 = "#352a55"
-fg0 = "#f8e9f2"
-fg1 = "#b9a7c7"
+# surfaces: the source navy (#2B3F5A) and three darker steps below it
+bg0 = "#151d2c"
+bg1 = "#1b2537"
+bg2 = "#223047"
+bg3 = "#2b3f5a"   # source: navy
+fg0 = "#e6e4f2"
+fg1 = "#9993c3"   # source: lilac
 
-accent_alt = "#ff9b4a"   # sunset orange
-error   = "#ff3d5e"
-warn    = "#ffc857"
-info    = "#34d1e0"
-success = "#4fd6a0"
+accent_alt = "#7ab3c9"   # source: sky teal
+error   = "#e0727f"
+warn    = "#e8c08a"
+info    = "#7ab3c9"
+success = "#8fcfaa"
 
-border    = "#ff4fa3"
-accent_ws = "#ff9b4a"
-inactive  = "#5b4a78"
+border    = "#eb9998"
+accent_ws = "#a373d3"   # source: lavender
+inactive  = "#6f70a2"
 
 # non-colour metadata
 color_scheme  = "prefer-dark"
 gtk_theme     = "Adwaita-dark"
-icon_theme    = "Yaru-magenta"
+icon_theme    = "Yaru-purple-dark"
 vscode_theme  = "GTA VI"
 spicetify_theme        = "aneks"
 spicetify_color_scheme = ""
-brave_accent  = "#ff4fa3"
-zen_accent    = "#ff4fa3"
+brave_accent  = "#5d549c"   # source: indigo
+zen_accent    = "#eb9998"
 
 # put these in ~/Pictures/Wallpapers/themes/gta-6/ (rename to match, or change here)
 wallpaper_dp1 = "gta6-dp1.jpg"
