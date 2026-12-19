@@ -346,6 +346,31 @@ PanelWindow {
     onGitVisibleChanged: if (!gitVisible)
         checkGit()
 
+    // Bar buttons: hovering one keeps the island open (flag: the detector's
+    // "<name>Hovered" property); leaving starts the close countdown unless
+    // the bar is pinned
+    function hoverIn(flag) {
+        if (flag)
+            detector[flag] = true;
+        detector.activeHover = true;
+        hoverDebounceTimer.stop();
+    }
+    function hoverOut(flag) {
+        if (flag)
+            detector[flag] = false;
+        if (!detector.isPinned)
+            hoverDebounceTimer.start();
+    }
+
+    // Open one panel (closing the rest) or close it if it's open; returns
+    // whether it's now open. name: "batteryVisible", "networkVisible", ...
+    function togglePanel(name) {
+        const open = !root[name];
+        closeAllPanels();
+        root[name] = open;
+        return open;
+    }
+
     // Close every panel (click-away, and the power menu before it opens)
     function closeAllPanels() {
         root.hubVisible = false;
@@ -475,7 +500,6 @@ PanelWindow {
         property bool timerHovered: false
         property bool calendarHovered: false
         property bool authHovered: false
-        property bool volumesHovered: false
         property bool batteryHovered: false
         property bool clipboardHovered: false
         property bool torrentsHovered: false
@@ -1361,28 +1385,9 @@ PanelWindow {
                                     return 1.0;
                                 }
 
-                                onHoverEntered: {
-                                    detector.batteryHovered = true;
-                                    detector.activeHover = true;
-                                    hoverDebounceTimer.stop();
-                                }
-                                onHoverExited: {
-                                    detector.batteryHovered = false;
-
-                                    if (!detector.isPinned) {
-                                        hoverDebounceTimer.start();
-                                    }
-                                }
-                                onClicked: {
-                                    root.launcherVisible = false;
-                                    root.weatherVisible = false;
-                                    root.mediaVisible = false;
-                                    root.themeVisible = false;
-                                    root.wallpaperVisible = false;
-                                    root.calendarVisible = false;
-                                    root.volumeVisible = false;
-                                    root.batteryVisible = !root.batteryVisible;
-                                }
+                                onHoverEntered: root.hoverIn("batteryHovered")
+                                onHoverExited: root.hoverOut("batteryHovered")
+                                onClicked: root.togglePanel("batteryVisible")
                             }
 
                             // ========================================================
@@ -1394,31 +1399,9 @@ PanelWindow {
                                 theme: root.theme
                                 detector: detector
 
-                                onHoverEntered: {
-                                    detector.clipboardHovered = true;
-                                    detector.activeHover = true;
-                                    hoverDebounceTimer.stop();
-                                }
-                                onHoverExited: {
-                                    detector.clipboardHovered = false;
-
-                                    if (!detector.isPinned) {
-                                        hoverDebounceTimer.start();
-                                    }
-                                }
-                                onClicked: {
-                                    root.launcherVisible = false;
-                                    root.weatherVisible = false;
-                                    root.mediaVisible = false;
-                                    root.themeVisible = false;
-                                    root.wallpaperVisible = false;
-                                    root.calendarVisible = false;
-                                    root.volumeVisible = false;
-                                    root.batteryVisible = false;
-                                    root.networkVisible = false;
-                                    root.torrentsVisible = false;
-                                    root.clipboardVisible = !root.clipboardVisible;
-                                }
+                                onHoverEntered: root.hoverIn("clipboardHovered")
+                                onHoverExited: root.hoverOut("clipboardHovered")
+                                onClicked: root.togglePanel("clipboardVisible")
                             }
 
                             // ========================================================
@@ -1432,17 +1415,9 @@ PanelWindow {
                                 changes: root.gitChanges
                                 ahead: root.gitAhead
 
-                                onHoverEntered: {
-                                    detector.gitHovered = true;
-                                    detector.activeHover = true;
-                                    hoverDebounceTimer.stop();
-                                }
-                                onHoverExited: {
-                                    detector.gitHovered = false;
-                                    if (!detector.isPinned)
-                                        hoverDebounceTimer.start();
-                                }
-                                onClicked: root.gitVisible = !root.gitVisible
+                                onHoverEntered: root.hoverIn("gitHovered")
+                                onHoverExited: root.hoverOut("gitHovered")
+                                onClicked: root.togglePanel("gitVisible")
                             }
 
                             // ========================================================
@@ -1459,27 +1434,10 @@ PanelWindow {
                                 mediaVisible: root.mediaVisible
                                 themeVisible: root.themeVisible
 
-                                onHoverEntered: {
-                                    detector.themeHovered = true;
-                                    detector.activeHover = true;
-                                    hoverDebounceTimer.stop();
-                                }
+                                onHoverEntered: root.hoverIn("themeHovered")
+                                onHoverExited: root.hoverOut("themeHovered")
 
-                                onHoverExited: {
-                                    detector.themeHovered = false;
-
-                                    if (!detector.isPinned) {
-                                        hoverDebounceTimer.start();
-                                    }
-                                }
-
-                                onClicked: {
-                                    root.panelVisible = false;
-                                    root.launcherVisible = false;
-                                    root.wallpaperVisible = false;
-                                    root.weatherVisible = false;
-                                    root.themeVisible = !root.themeVisible;
-                                }
+                                onClicked: root.togglePanel("themeVisible")
                             }
 
                             // ---------------------------------------------
@@ -1509,23 +1467,8 @@ PanelWindow {
                                     visible: root.osdMode === "" && !root.mediaVisible
                                     anchors.verticalCenter: parent.verticalCenter
                                     onClicked: {
-                                        root.launcherVisible = false;
-                                        root.weatherVisible = false;
-                                        root.mediaVisible = false;
-                                        root.themeVisible = false;
-                                        root.wallpaperVisible = false;
                                         root.spotifyVisible = false;
-                                        root.panelVisible = false;
-                                        root.networkVisible = false;
-                                        root.updatesVisible = false;
-                                        root.volumeVisible = false;
-                                        root.batteryVisible = false;
-                                        root.clipboardVisible = false;
-                                        root.torrentsVisible = false;
-                                        root.calendarVisible = false;
-                                        root.hubVisible = !root.hubVisible;
-
-                                        if (root.hubVisible) {
+                                        if (root.togglePanel("hubVisible")) {
                                             root.hubTab = "today";
                                             detector.activeHover = false;
                                             detector.childHovered = false;
@@ -1540,24 +1483,16 @@ PanelWindow {
                                 Loader {
                                     id: timerLoader
                                     active: root.timerActive
-                                    source: "components/Timer.qml"
+                                    sourceComponent: Component {
+                                        LocalComponents.Timer {
+                                            theme: root.theme
+                                            timer: timerService
+                                        }
+                                    }
                                     visible: root.timerActive && timerLoader.item
                                     width: visible && item ? item.implicitWidth : 0
                                     height: 30
                                     anchors.verticalCenter: parent.verticalCenter
-
-                                    Binding {
-                                        target: timerLoader.item
-                                        property: "theme"
-                                        value: root.theme
-                                        when: timerLoader.status === Loader.Ready
-                                    }
-                                    Binding {
-                                        target: timerLoader.item
-                                        property: "timer"
-                                        value: timerService
-                                        when: timerLoader.status === Loader.Ready
-                                    }
 
                                     Connections {
                                         target: timerLoader.item
@@ -1616,17 +1551,9 @@ PanelWindow {
                                     theme: root.theme
                                     detector: detector
 
-                                    onHoverEntered: {
-                                        detector.monitorHovered = true;
-                                        detector.activeHover = true;
-                                        hoverDebounceTimer.stop();
-                                    }
-                                    onHoverExited: {
-                                        detector.monitorHovered = false;
-                                        if (!detector.isPinned)
-                                            hoverDebounceTimer.start();
-                                    }
-                                    onClicked: root.monitorVisible = !root.monitorVisible
+                                    onHoverEntered: root.hoverIn("monitorHovered")
+                                    onHoverExited: root.hoverOut("monitorHovered")
+                                    onClicked: root.togglePanel("monitorVisible")
                                 }
 
                                 // ========================================================
@@ -1638,28 +1565,9 @@ PanelWindow {
                                     theme: root.theme
                                     detector: detector
 
-                                    onHoverEntered: {
-                                        detector.networkHovered = true;
-                                        detector.activeHover = true;
-                                        hoverDebounceTimer.stop();
-                                    }
-                                    onHoverExited: {
-                                        detector.networkHovered = false;
-
-                                        if (!detector.isPinned) {
-                                            hoverDebounceTimer.start();
-                                        }
-                                    }
-                                    onClicked: {
-                                        root.launcherVisible = false;
-                                        root.weatherVisible = false;
-                                        root.mediaVisible = false;
-                                        root.themeVisible = false;
-                                        root.wallpaperVisible = false;
-                                        root.calendarVisible = false;
-                                        root.volumeVisible = false;
-                                        root.networkVisible = !root.networkVisible;
-                                    }
+                                    onHoverEntered: root.hoverIn("networkHovered")
+                                    onHoverExited: root.hoverOut("networkHovered")
+                                    onClicked: root.togglePanel("networkVisible")
                                 }
 
                                 // ========================================================
@@ -1681,38 +1589,16 @@ PanelWindow {
                                     // HOVER
                                     // ----------------------------------------------------
 
-                                    onHoverEntered: {
-                                        detector.updatesHovered = true;
-                                        detector.activeHover = true;
-                                        hoverDebounceTimer.stop();
-                                    }
-
-                                    onHoverExited: {
-                                        detector.updatesHovered = false;
-
-                                        if (!detector.isPinned) {
-                                            hoverDebounceTimer.start();
-                                        }
-                                    }
+                                    onHoverEntered: root.hoverIn("updatesHovered")
+                                    onHoverExited: root.hoverOut("updatesHovered")
 
                                     // ----------------------------------------------------
                                     // CLICK
                                     // ----------------------------------------------------
 
                                     onClicked: {
-                                        root.launcherVisible = false;
-                                        root.weatherVisible = false;
-                                        root.mediaVisible = false;
-                                        root.themeVisible = false;
-                                        root.wallpaperVisible = false;
-                                        root.calendarVisible = false;
-                                        root.networkVisible = false;
-                                        root.volumeVisible = false;
                                         root.updateAuthVisible = false;
-
-                                        root.updatesVisible = !root.updatesVisible;
-
-                                        if (root.updatesVisible) {
+                                        if (root.togglePanel("updatesVisible")) {
                                             detector.activeHover = false;
                                             hoverDebounceTimer.stop();
 
@@ -1754,7 +1640,14 @@ PanelWindow {
                                 Loader {
                                     id: spotifyLoader
                                     active: true
-                                    source: "components/Spotify.qml"
+                                    sourceComponent: Component {
+                                        LocalComponents.Spotify {
+                                            theme: root.theme
+                                            track: root.spotifyTrack
+                                            icon: root.spotifyIcon
+                                            artUrl: root.spotifyArtUrl
+                                        }
+                                    }
                                     visible: root.spotifyTrack !== "" && !root.launcherVisible && !root.panelVisible && !root.weatherVisible && !root.themeVisible && !root.calendarVisible && !root.hubVisible && !root.networkVisible && !root.updatesVisible && !root.volumeVisible && !root.updateAuthVisible && !root.batteryVisible && !root.clipboardVisible && !root.torrentsVisible && !root.gitVisible && !root.monitorVisible && !root.bluetoothVisible && !root.powerVisible && !root.trayMenuVisible
 
                                     width: visible && item ? item.implicitWidth : 0
@@ -1767,30 +1660,7 @@ PanelWindow {
                                         }
                                     }
 
-                                    Binding {
-                                        target: spotifyLoader.item
-                                        property: "track"
-                                        value: root.spotifyTrack
-                                        when: spotifyLoader.status === Loader.Ready
-                                    }
-                                    Binding {
-                                        target: spotifyLoader.item
-                                        property: "icon"
-                                        value: root.spotifyIcon
-                                        when: spotifyLoader.status === Loader.Ready
-                                    }
-                                    Binding {
-                                        target: spotifyLoader.item
-                                        property: "artUrl"
-                                        value: root.spotifyArtUrl
-                                        when: spotifyLoader.status === Loader.Ready
-                                    }
-                                    Binding {
-                                        target: spotifyLoader.item
-                                        property: "theme"
-                                        value: root.theme
-                                        when: spotifyLoader.status === Loader.Ready
-                                    }
+                                    // Same name on both sides, so it stays a Binding
                                     Binding {
                                         target: spotifyLoader.item
                                         property: "spotifyControl"
@@ -1828,17 +1698,7 @@ PanelWindow {
                                     theme: root.theme
 
                                     onClicked: {
-                                        root.launcherVisible = false;
-                                        root.weatherVisible = false;
-                                        root.mediaVisible = false;
-                                        root.themeVisible = false;
-                                        root.wallpaperVisible = false;
-                                        root.calendarVisible = false;
-                                        root.networkVisible = false;
-
-                                        root.volumeVisible = !root.volumeVisible;
-
-                                        if (root.volumeVisible) {
+                                        if (root.togglePanel("volumeVisible")) {
                                             detector.activeHover = false;
                                             hoverDebounceTimer.stop();
                                             Qt.callLater(function () {
@@ -1846,7 +1706,7 @@ PanelWindow {
                                             });
                                         } else {
                                             detector.activeHover = false;
-                                            detector.volumesHovered = false;
+                                            detector.volumeHovered = false;
                                         }
                                     }
                                 }
