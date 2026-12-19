@@ -17,7 +17,6 @@ Item {
     visible: true
     required property string updateCount
     required property var theme
-    required property var themeRunner
     required property var updateCheck
     property bool hovered: false
 

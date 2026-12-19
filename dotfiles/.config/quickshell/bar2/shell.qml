@@ -33,7 +33,7 @@ PanelWindow {
     color: "transparent"
     implicitHeight: 900
     exclusiveZone: 50
-    WlrLayershell.keyboardFocus: root.hubVisible || root.launcherVisible || root.panelVisible || root.mediaVisible || root.weatherVisible || root.themeVisible || root.wallpaperVisible || root.timerOsdVisible || root.calendarVisible || root.networkVisible || root.updateAuthVisible || root.updatesVisible || root.volumeVisible || root.batteryVisible || root.clipboardVisible || root.torrentsVisible || root.gitVisible || root.monitorVisible || root.bluetoothVisible || root.powerVisible || root.trayMenuVisible
+    WlrLayershell.keyboardFocus: root.timerOsdVisible || root.anyPanelOpenExcept([])
     mask: Region {
         item: clickAwayDismissMask.enabled ? clickAwayDismissMask : island
     }
@@ -121,7 +121,7 @@ PanelWindow {
 
         anchors.fill: parent
 
-        enabled: root.hubVisible || root.launcherVisible || root.panelVisible || root.mediaVisible || root.themeVisible || root.calendarVisible || root.weatherVisible || root.wallpaperVisible || root.timerOsdVisible || root.networkVisible || root.updatesVisible || root.volumeVisible || root.batteryVisible || root.clipboardVisible || root.torrentsVisible || root.gitVisible || root.monitorVisible || root.bluetoothVisible || root.powerVisible || root.trayMenuVisible
+        enabled: root.timerOsdVisible || root.anyPanelOpenExcept(["updateAuthVisible"])
 
         z: -1
 
@@ -192,6 +192,14 @@ PanelWindow {
     property alias isNixOS: updatesService.isNixOS
     property bool mediaLyricsOpen: false
 
+    // Every panel's "open" flag. anyPanelOpenExcept() checks them all,
+    // leaving out the ones named; bindings that use it update when any flag
+    // changes, like the long `a || b || c ...` lists it replaces.
+    readonly property var panelFlags: ["hubVisible", "launcherVisible", "panelVisible", "mediaVisible", "weatherVisible", "themeVisible", "wallpaperVisible", "calendarVisible", "networkVisible", "updatesVisible", "updateAuthVisible", "volumeVisible", "batteryVisible", "clipboardVisible", "torrentsVisible", "gitVisible", "monitorVisible", "bluetoothVisible", "powerVisible", "trayMenuVisible"]
+    function anyPanelOpenExcept(except) {
+        return panelFlags.some(f => except.indexOf(f) < 0 && root[f]);
+    }
+
     // Hub (tabbed panel opened from the clock)
     property bool hubVisible: false
     property string hubTab: "today"
@@ -199,23 +207,23 @@ PanelWindow {
     readonly property int hubHeight: 612
 
     // Opening any other panel closes the hub, so buttons don't need to know about it
-    readonly property bool otherPanelOpen: launcherVisible || panelVisible || mediaVisible || weatherVisible || themeVisible || wallpaperVisible || networkVisible || updatesVisible || volumeVisible || batteryVisible || clipboardVisible || torrentsVisible || updateAuthVisible || gitVisible || monitorVisible || bluetoothVisible || powerVisible || trayMenuVisible
+    readonly property bool otherPanelOpen: anyPanelOpenExcept(["hubVisible", "calendarVisible"])
     onOtherPanelOpenChanged: {
         if (otherPanelOpen)
             hubVisible = false;
     }
 
-    readonly property bool panelTakesOver: hubVisible || calendarVisible || launcherVisible || panelVisible || weatherVisible || themeVisible || wallpaperVisible || networkVisible || updatesVisible || updateAuthVisible || volumeVisible || batteryVisible || clipboardVisible || torrentsVisible || gitVisible || monitorVisible || bluetoothVisible || powerVisible || trayMenuVisible
+    readonly property bool panelTakesOver: anyPanelOpenExcept(["mediaVisible"])
 
     // Opening any other panel closes the git panel, so other buttons don't need to know about it
-    readonly property bool nonGitPanelOpen: hubVisible || calendarVisible || launcherVisible || panelVisible || mediaVisible || weatherVisible || themeVisible || wallpaperVisible || networkVisible || updatesVisible || volumeVisible || batteryVisible || clipboardVisible || torrentsVisible || updateAuthVisible || powerVisible || trayMenuVisible || monitorVisible || bluetoothVisible
+    readonly property bool nonGitPanelOpen: anyPanelOpenExcept(["gitVisible"])
     onNonGitPanelOpenChanged: {
         if (nonGitPanelOpen)
             gitVisible = false;
     }
 
     // Same for the monitor panel: any other panel opening closes it
-    readonly property bool nonMonitorPanelOpen: hubVisible || calendarVisible || launcherVisible || panelVisible || mediaVisible || weatherVisible || themeVisible || wallpaperVisible || networkVisible || updatesVisible || volumeVisible || batteryVisible || clipboardVisible || torrentsVisible || updateAuthVisible || gitVisible || powerVisible || trayMenuVisible || bluetoothVisible
+    readonly property bool nonMonitorPanelOpen: anyPanelOpenExcept(["monitorVisible"])
     onNonMonitorPanelOpenChanged: {
         if (nonMonitorPanelOpen)
             monitorVisible = false;
@@ -274,9 +282,9 @@ PanelWindow {
 
     property int islandState: islandStateCollapsed
 
-    property bool islandExpanded: launcherVisible || panelVisible || mediaVisible || networkVisible || updatesVisible || updateAuthVisible || volumeVisible || batteryVisible || wallpaperVisible || clipboardVisible || torrentsVisible || gitVisible || monitorVisible || bluetoothVisible || powerVisible || trayMenuVisible
+    property bool islandExpanded: anyPanelOpenExcept(["hubVisible", "weatherVisible", "themeVisible", "calendarVisible"])
 
-    property bool showHoverModules: detector.activeHover && !root.launcherVisible && !root.panelVisible && !root.weatherVisible && !root.themeVisible && !root.networkVisible && !root.updatesVisible && !root.volumeVisible && !root.batteryVisible && !root.wallpaperVisible && !root.clipboardVisible && !root.torrentsVisible && !root.gitVisible && !root.monitorVisible && !root.bluetoothVisible && !root.powerVisible && !root.trayMenuVisible
+    property bool showHoverModules: detector.activeHover && !anyPanelOpenExcept(["hubVisible", "mediaVisible", "calendarVisible", "updateAuthVisible"])
 
     property var bar: root
     property var globalClock: clock
@@ -373,25 +381,10 @@ PanelWindow {
 
     // Close every panel (click-away, and the power menu before it opens)
     function closeAllPanels() {
-        root.hubVisible = false;
-        root.launcherVisible = false;
-        root.panelVisible = false;
-        root.mediaVisible = false;
-        root.themeVisible = false;
-        root.calendarVisible = false;
-        root.weatherVisible = false;
-        root.wallpaperVisible = false;
-        root.networkVisible = false;
-        root.updatesVisible = false;
-        root.volumeVisible = false;
-        root.batteryVisible = false;
-        root.clipboardVisible = false;
-        root.torrentsVisible = false;
-        root.gitVisible = false;
-        root.monitorVisible = false;
-        root.bluetoothVisible = false;
-        root.powerVisible = false;
-        root.trayMenuVisible = false;
+        // every panel but the password prompt, which polkit closes itself
+        for (const f of panelFlags)
+            if (f !== "updateAuthVisible")
+                root[f] = false;
     }
 
     // ============================================================
@@ -509,7 +502,7 @@ PanelWindow {
         // -------------------------------------------------
         // PINNED: return to expanded once every panel has closed
         // -------------------------------------------------
-        readonly property bool anyPanelOpen: root.hubVisible || root.launcherVisible || root.panelVisible || root.mediaVisible || root.weatherVisible || root.themeVisible || root.wallpaperVisible || root.calendarVisible || root.networkVisible || root.updatesVisible || root.updateAuthVisible || root.volumeVisible || root.batteryVisible || root.clipboardVisible || root.torrentsVisible || root.gitVisible || root.monitorVisible || root.bluetoothVisible || root.powerVisible || root.trayMenuVisible
+        readonly property bool anyPanelOpen: root.anyPanelOpenExcept([])
 
         onAnyPanelOpenChanged: {
             if (!anyPanelOpen && isPinned) {
@@ -532,7 +525,7 @@ PanelWindow {
                         detector.activeHover = false;
                     return;
                 }
-                let workspacesHovered = !!(workspaceLoader?.item?.masterWorkspaceMouse?.containsMouse);
+                let workspacesHovered = !!(mainRow.workspaceLoader?.item?.masterWorkspaceMouse?.containsMouse);
 
                 if (!masterHoverHandler.hovered && !workspacesHovered && !detector.volumeHovered && !detector.updatesHovered && !detector.launcherHovered && !detector.themeHovered && !detector.spotifyHovered && !detector.timerHovered && !detector.authHovered && !detector.networkHovered && !detector.batteryHovered && !detector.clipboardHovered && !detector.torrentsHovered && !detector.gitHovered && !detector.monitorHovered && !detector.isPinned) {
                     detector.activeHover = false;
@@ -547,7 +540,7 @@ PanelWindow {
             id: globalFocusScope
             anchors.fill: parent
 
-            focus: root.hubVisible || root.launcherVisible || root.panelVisible || root.mediaVisible || root.weatherVisible || root.themeVisible || root.wallpaperVisible || root.timerOsdVisible || root.calendarVisible || root.networkVisible || root.updatesVisible || root.volumeVisible || root.batteryVisible || root.clipboardVisible || root.torrentsVisible || root.gitVisible || root.monitorVisible || root.bluetoothVisible || root.powerVisible || root.trayMenuVisible
+            focus: root.timerOsdVisible || root.anyPanelOpenExcept(["updateAuthVisible"])
 
             // Closes every panel; used by Escape (both paths below)
             function closeAll() {
@@ -1096,7 +1089,7 @@ PanelWindow {
                         id: volumeLoader
                         anchors.fill: parent
                         theme: root.theme
-                        volumeButton: volumeButton
+                        volumeButton: mainRow.volumeButton
                     }
                 }
 
@@ -1186,8 +1179,8 @@ PanelWindow {
                         }
                         wallpaperApplier: applyWallpaper
                         mediaControl: spotifyControl
-                        cavaValues: cavaWrapper.levels
-                        cavaPlaying: cavaWrapper.playing
+                        cavaValues: mainRow.cavaLevels
+                        cavaPlaying: mainRow.cavaPlaying
                         onCloseRequested: root.hubVisible = false
                         onWallpaperResolutionChanged: function (folder) {
                             root.currentResolutionFolder = folder;
@@ -1238,8 +1231,8 @@ PanelWindow {
                                 length: root.spotifyLength
                                 status: root.spotifyStatus
                                 islandState: root.islandState
-                                cavaValues: cavaWrapper.levels
-                                cavaPlaying: cavaWrapper.playing
+                                cavaValues: mainRow.cavaLevels
+                                cavaPlaying: mainRow.cavaPlaying
                             }
                         }
                         width: root.mediaVisible ? 440 : 220
@@ -1281,470 +1274,10 @@ PanelWindow {
                     // MAIN ISLAND ROW
                     // WORKSPACES -> CAVA -> LAUNCHER -> CLOCK -> SYSTEM -> SPOTIFY
                     // ============================================================
-                    Row {
+                    LocalComponents.IslandRow {
                         id: mainRow
-
                         anchors.centerIn: parent
-
-                        height: 42
-                        spacing: 10
-                        visible: root.osdMode === "" && !root.wallpaperVisible && !root.timerOsdVisible && !root.panelTakesOver
-
-                        // ============================
-                        // LEFT SIDE
-                        // ============================
-                        Row {
-                            id: leftRow
-
-                            height: 42
-                            spacing: 6
-
-                            // ========================================================
-                            // WORKSPACES (HOVER ONLY)
-                            // ========================================================
-
-                            Loader {
-                                id: workspaceLoader
-                                active: true
-                                source: "components/Workspaces.qml"
-
-                                visible: detector.activeHover && !root.islandExpanded && !root.weatherVisible && !root.themeVisible
-
-                                height: 30
-                                opacity: visible ? 1 : 0
-
-                                anchors.verticalCenter: parent.verticalCenter
-
-                                onLoaded: {
-                                    if (item) {
-                                        item.theme = theme;
-                                        item.detector = detector;
-                                    }
-                                }
-                            }
-
-                            // ========================================================
-                            // CAVA
-                            // ========================================================
-
-                            Item {
-                                id: cavaWrapper
-
-                                // Hidden entirely when not playing, so the Row skips its spacing
-                                readonly property bool shown: cavaLoader.item && cavaLoader.item.active && !root.islandExpanded && !root.weatherVisible && !root.themeVisible && !root.calendarVisible && !root.hubVisible && !root.updateAuthVisible
-
-                                visible: shown
-                                width: shown ? cavaLoader.width + 8 : 0
-                                height: 42
-
-                                readonly property var levels: cavaLoader.item ? cavaLoader.item.levels : []
-                                readonly property bool playing: cavaLoader.item ? cavaLoader.item.playing : false
-
-                                Loader {
-                                    id: cavaLoader
-
-                                    active: true
-                                    source: "components/Cava.qml"
-
-                                    width: cavaWrapper.shown && item ? item.visualWidth : 0
-                                    height: 42
-
-                                    anchors {
-                                        verticalCenter: parent.verticalCenter
-                                        left: parent.left
-                                        leftMargin: 8
-                                    }
-
-                                    Behavior on width {
-                                        NumberAnimation {
-                                            duration: 250
-                                        }
-                                    }
-                                }
-                            }
-
-                            // ========================================================
-                            // BATTERY BUTTON
-                            // ========================================================
-                            Buttons.BatteryButton {
-                                id: batteryButton
-                                visible: root.showHoverModules && !root.batteryVisible && !root.mediaVisible
-                                theme: root.theme
-                                detector: detector
-
-                                // Show the lowest battery of the devices that have reported a level
-                                batteryPercent: {
-                                    const m = batteryLoader.mousePercent;
-                                    const k = batteryLoader.keyboardPercent;
-                                    if (m > 0 && k > 0)
-                                        return Math.min(m, k);
-                                    if (m > 0)
-                                        return m;
-                                    if (k > 0)
-                                        return k;
-                                    return 1.0;
-                                }
-
-                                onHoverEntered: root.hoverIn("batteryHovered")
-                                onHoverExited: root.hoverOut("batteryHovered")
-                                onClicked: root.togglePanel("batteryVisible")
-                            }
-
-                            // ========================================================
-                            // CLIPBOARD BUTTON
-                            // ========================================================
-                            Buttons.ClipboardButton {
-                                id: clipboardButton
-                                visible: root.showHoverModules && !root.clipboardVisible && !root.mediaVisible
-                                theme: root.theme
-                                detector: detector
-
-                                onHoverEntered: root.hoverIn("clipboardHovered")
-                                onHoverExited: root.hoverOut("clipboardHovered")
-                                onClicked: root.togglePanel("clipboardVisible")
-                            }
-
-                            // ========================================================
-                            // GIT BUTTON
-                            // ========================================================
-                            Buttons.GitButton {
-                                id: gitButton
-                                visible: root.showHoverModules && !root.gitVisible && !root.mediaVisible
-                                theme: root.theme
-                                detector: detector
-                                changes: root.gitChanges
-                                ahead: root.gitAhead
-
-                                onHoverEntered: root.hoverIn("gitHovered")
-                                onHoverExited: root.hoverOut("gitHovered")
-                                onClicked: root.togglePanel("gitVisible")
-                            }
-
-                            // ========================================================
-                            // THEME BUTTON
-                            // ========================================================
-
-                            Buttons.ThemeButton {
-                                id: themeButton
-
-                                visible: root.showHoverModules && !root.mediaVisible
-                                theme: root.theme
-                                detector: detector
-                                osdActive: root.osdMode !== ""
-                                mediaVisible: root.mediaVisible
-                                themeVisible: root.themeVisible
-
-                                onHoverEntered: root.hoverIn("themeHovered")
-                                onHoverExited: root.hoverOut("themeHovered")
-
-                                onClicked: root.togglePanel("themeVisible")
-                            }
-
-                            // ---------------------------------------------
-                            // LOAD THEME DATA FIRST
-                            // ---------------------------------------------
-
-                            Component.onCompleted: {
-                                getThemes.running = true;
-                                checkCurrent.running = true;
-                            }
-
-                            // ============================
-                            // CENTER
-                            // ============================
-                            Row {
-                                id: centerRow
-
-                                height: 42
-                                spacing: 6
-
-                                // ========================================================
-                                // CLOCK
-                                // ========================================================
-                                LocalComponents.Clock {
-                                    id: clockModule
-                                    theme: root.theme
-                                    visible: root.osdMode === "" && !root.mediaVisible
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    onClicked: {
-                                        root.spotifyVisible = false;
-                                        if (root.togglePanel("hubVisible")) {
-                                            root.hubTab = "today";
-                                            detector.activeHover = false;
-                                            detector.childHovered = false;
-                                        }
-                                    }
-                                }
-
-                                // =======================================================
-                                // Timer
-                                // =======================================================
-
-                                Loader {
-                                    id: timerLoader
-                                    active: root.timerActive
-                                    sourceComponent: Component {
-                                        LocalComponents.Timer {
-                                            theme: root.theme
-                                            timer: timerService
-                                        }
-                                    }
-                                    visible: root.timerActive && timerLoader.item
-                                    width: visible && item ? item.implicitWidth : 0
-                                    height: 30
-                                    anchors.verticalCenter: parent.verticalCenter
-
-                                    Connections {
-                                        target: timerLoader.item
-                                        ignoreUnknownSignals: true
-
-                                        function onHoveredChanged() {
-                                            detector.timerHovered = timerLoader.item.hovered;
-                                            timerLoader.item.hovered ? (detector.activeHover = true, hoverDebounceTimer.stop()) : (!detector.isPinned && hoverDebounceTimer.start());
-                                        }
-                                    }
-
-                                    Connections {
-                                        target: timerLoader.item
-                                        ignoreUnknownSignals: true
-
-                                        function onClicked() {
-                                            // The bar row hides while the panel is open, so the pill
-                                            // never sees the mouse leave: clear its hover state here,
-                                            // or the island stays hover-wide after the panel closes.
-                                            detector.timerHovered = false;
-                                            detector.activeHover = false;
-                                            hoverDebounceTimer.stop();
-                                            root.timerOsdVisible = true;
-                                        }
-                                    }
-                                }
-                                // =======================================================
-                                // Weather
-                                // =======================================================
-
-                                LocalComponents.BarWeather {
-                                    id: weather
-                                    theme: root.theme
-                                    visible: root.osdMode === "" && !root.mediaVisible
-                                    icon: root.currentWeatherIcon
-                                    temperature: root.currentTemperature
-                                    anchors.verticalCenter: parent.verticalCenter
-
-                                    height: 30
-                                }
-                            }
-                            // ============================
-                            // RIGHT SIDE
-                            // ============================
-                            Row {
-                                id: rightRow
-                                height: 42
-                                spacing: 6
-
-                                // ========================================================
-                                // MONITOR BUTTON
-                                // ========================================================
-                                Buttons.MonitorButton {
-                                    id: monitorButton
-                                    visible: root.showHoverModules && !root.monitorVisible && !root.mediaVisible
-                                    theme: root.theme
-                                    detector: detector
-
-                                    onHoverEntered: root.hoverIn("monitorHovered")
-                                    onHoverExited: root.hoverOut("monitorHovered")
-                                    onClicked: root.togglePanel("monitorVisible")
-                                }
-
-                                // ========================================================
-                                // NETWORK BUTTON
-                                // ========================================================
-                                Buttons.NetworkButton {
-                                    id: networkButton
-                                    visible: root.showHoverModules && !root.networkVisible && !root.mediaVisible
-                                    theme: root.theme
-                                    detector: detector
-
-                                    onHoverEntered: root.hoverIn("networkHovered")
-                                    onHoverExited: root.hoverOut("networkHovered")
-                                    onClicked: root.togglePanel("networkVisible")
-                                }
-
-                                // ========================================================
-                                // UPDATES
-                                // ========================================================
-
-                                LocalComponents.Updates {
-                                    id: updatesButton
-
-                                    visible: root.showHoverModules && !root.updatesVisible && !root.mediaVisible
-
-                                    height: 32
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    updateCount: root.totalUpdateCount
-                                    theme: root.theme
-                                    themeRunner: themeRunner
-
-                                    // ----------------------------------------------------
-                                    // HOVER
-                                    // ----------------------------------------------------
-
-                                    onHoverEntered: root.hoverIn("updatesHovered")
-                                    onHoverExited: root.hoverOut("updatesHovered")
-
-                                    // ----------------------------------------------------
-                                    // CLICK
-                                    // ----------------------------------------------------
-
-                                    onClicked: {
-                                        root.updateAuthVisible = false;
-                                        if (root.togglePanel("updatesVisible")) {
-                                            detector.activeHover = false;
-                                            hoverDebounceTimer.stop();
-
-                                            Qt.callLater(function () {
-                                                globalFocusScope.forceActiveFocus();
-                                            });
-                                        } else {
-                                            detector.activeHover = false;
-                                            detector.updatesHovered = false;
-                                        }
-                                    }
-                                }
-                                // ========================================================
-                                // VOLUME HOVER BRIDGE
-                                // ========================================================
-                                Connections {
-                                    target: volumeButton
-                                    function onHoveredChanged() {
-                                        detector.volumeHovered = volumeButton.hovered;
-                                    }
-                                }
-                                Connections {
-                                    target: updatesButton
-                                    function onHoveredChanged() {
-                                        detector.updatesHovered = updatesButton.hovered;
-                                        if (updatesButton.hovered) {
-                                            detector.activeHover = true;
-                                            hoverDebounceTimer.stop();
-                                        } else if (!detector.isPinned) {
-                                            hoverDebounceTimer.start();
-                                        }
-                                    }
-                                }
-
-                                // ========================================================
-                                // SPOTIFY
-                                // ========================================================
-
-                                Loader {
-                                    id: spotifyLoader
-                                    active: true
-                                    sourceComponent: Component {
-                                        LocalComponents.Spotify {
-                                            theme: root.theme
-                                            track: root.spotifyTrack
-                                            icon: root.spotifyIcon
-                                            artUrl: root.spotifyArtUrl
-                                        }
-                                    }
-                                    visible: root.spotifyTrack !== "" && !root.launcherVisible && !root.panelVisible && !root.weatherVisible && !root.themeVisible && !root.calendarVisible && !root.hubVisible && !root.networkVisible && !root.updatesVisible && !root.volumeVisible && !root.updateAuthVisible && !root.batteryVisible && !root.clipboardVisible && !root.torrentsVisible && !root.gitVisible && !root.monitorVisible && !root.bluetoothVisible && !root.powerVisible && !root.trayMenuVisible
-
-                                    width: visible && item ? item.implicitWidth : 0
-                                    height: 42
-                                    anchors.verticalCenter: parent.verticalCenter
-
-                                    Behavior on width {
-                                        NumberAnimation {
-                                            duration: 250
-                                        }
-                                    }
-
-                                    // Same name on both sides, so it stays a Binding
-                                    Binding {
-                                        target: spotifyLoader.item
-                                        property: "spotifyControl"
-                                        value: spotifyControl
-                                        when: spotifyLoader.status === Loader.Ready
-                                    }
-
-                                    Connections {
-                                        target: spotifyLoader.item
-                                        ignoreUnknownSignals: true
-
-                                        function onClicked() {
-                                            root.launcherVisible = false;
-                                            root.panelVisible = false;
-                                            root.themeVisible = false;
-                                            root.weatherVisible = false;
-                                            !root.mediaVisible ? (root.mediaVisible = true, root.islandState = root.islandStateExpanded) : root.islandState = root.islandStateClosing;
-                                        }
-                                        function onHoveredChanged() {
-                                            detector.spotifyHovered = spotifyLoader.item.hovered;
-                                            spotifyLoader.item.hovered ? hoverDebounceTimer.stop() : (!detector.isPinned && hoverDebounceTimer.start());
-                                        }
-                                    }
-                                }
-
-                                // ========================================================
-                                // VOLUME BUTTON
-                                // ========================================================
-
-                                LocalComponents.Volume {
-                                    id: volumeButton
-                                    visible: root.showHoverModules && !root.volumeVisible && !root.mediaVisible
-                                    height: 30
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    theme: root.theme
-
-                                    onClicked: {
-                                        if (root.togglePanel("volumeVisible")) {
-                                            detector.activeHover = false;
-                                            hoverDebounceTimer.stop();
-                                            Qt.callLater(function () {
-                                                globalFocusScope.forceActiveFocus();
-                                            });
-                                        } else {
-                                            detector.activeHover = false;
-                                            detector.volumeHovered = false;
-                                        }
-                                    }
-                                }
-
-                                // ========================================================
-                                // SYSTEM TRAY (HOVER / EXPANDED ISLAND ONLY)
-                                // ========================================================
-
-                                Loader {
-                                    id: systemTrayLoader
-                                    active: true
-                                    source: "components/SystemTray.qml"
-                                    visible: item && item.implicitWidth > 0 && detector.activeHover && !root.islandExpanded && !root.weatherVisible && !root.launcherVisible && !root.panelVisible && !root.themeVisible
-
-                                    width: visible && item ? item.implicitWidth : 0
-                                    height: 30
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    onLoaded: {
-                                        item.theme = theme;
-                                    }
-
-                                    Connections {
-                                        target: systemTrayLoader.item
-                                        function onMenuRequested(item) {
-                                            root.trayMenuItem = item;
-                                            root.trayMenuVisible = true;
-                                        }
-                                    }
-
-                                    Behavior on width {
-                                        NumberAnimation {
-                                            duration: 250
-                                            easing.type: Easing.OutCubic
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        theme: root.theme
                     }
                 }
 
