@@ -25,3 +25,4 @@ dotfiles/.config/quickshell/bar-vertical/Colors.qml
 # Holds a password; keep it local
 **/qbittorrent.conf
 **/.uuid
+dotfiles/.local/share/fonts/ttf/sf-compact-rounded/
