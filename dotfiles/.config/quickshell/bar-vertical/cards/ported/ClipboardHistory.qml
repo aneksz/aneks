@@ -8,6 +8,9 @@ Item {
     id: root
 
     property var theme
+    // Space between the edge and the content: 24 in a card, 0 as a control
+    // centre tab (the page already sits inside the card's padding)
+    property int pad: 24
 
     // ============================================================
     // CLIPBOARD DATA
@@ -58,6 +61,11 @@ Item {
     // Created already visible (bar-vertical's card can be): load straight away too
     Component.onCompleted: if (visible) getClipboard.running = true
 
+    // Put the cursor in the search box (the control centre's Clipboard tab)
+    function focusSearch() {
+        searchInput.forceActiveFocus();
+    }
+
     property bool clearConfirming: false
 
     Timer {
@@ -95,14 +103,15 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 670
-        height: 480
+        // Up to 670 x 480, smaller when there's less room (a control centre tab)
+        width: Math.min(670, parent.width)
+        height: Math.min(480, parent.height)
         radius: 24
         color: "transparent"
     
         Column {
             anchors.fill: parent
-            anchors.margins: 24
+            anchors.margins: root.pad
             spacing: 16
 
             // ---------------- Header ----------------

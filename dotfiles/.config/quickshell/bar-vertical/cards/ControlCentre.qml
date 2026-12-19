@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
+import "ported"
 
 RowLayout {
     id: root
@@ -23,6 +24,7 @@ RowLayout {
     property string tab: "home"
     property string edge: "left"         // which edge this bar is on, for the Bar layout switch
     signal openCard(string kind)     // asks the morph to swap to one of the bar's own cards
+    signal closeRequested()          // asks the morph to close (e.g. after copying from the clipboard)
 
     readonly property var tabs: [
         {
@@ -74,6 +76,11 @@ RowLayout {
             id: "wallpapers",
             icon: "wallpaper",
             label: "Wallpapers"
+        },
+        {
+            id: "clipboard",
+            icon: "content_paste",
+            label: "Clipboard"
         },
         {
             id: "notifications",
@@ -178,6 +185,7 @@ RowLayout {
                     calendar: calendarPage,
                     themes: themesPage,
                     wallpapers: wallpapersPage,
+                    clipboard: clipboardPage,
                     notifications: notificationsPage
                 })[root.tab]
 
@@ -268,6 +276,28 @@ RowLayout {
             theme: root.theme
             width: root.pageWidth
             pageHeight: root.pageHeight
+        }
+    }
+    Component {
+        id: clipboardPage
+        // Clipboard history (was its own bar cell). It hides itself after
+        // copying or on Esc; close the control centre instead, but only while
+        // it's actually showing (it can read as hidden for a moment when the
+        // card starts at zero size).
+        Item {
+            width: root.pageWidth
+            height: root.pageHeight
+            ClipboardHistory {
+                id: clip
+                anchors.fill: parent
+                pad: 0
+                theme: root.theme
+                onVisibleChanged: if (!visible && root.visible) {
+                    visible = true;
+                    root.closeRequested();
+                }
+                Component.onCompleted: Qt.callLater(() => clip.focusSearch())
+            }
         }
     }
     Component {

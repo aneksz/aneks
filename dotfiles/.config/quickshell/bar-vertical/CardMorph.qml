@@ -294,7 +294,7 @@ Item {
                     calendar: calendarCard, weather: weatherCard, system: systemCard, media: mediaCard,
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
-                    battery: batteryPanel, clipboard: clipboardPanel,
+                    battery: batteryPanel,
                     launcher: launcherCard, osd: osdCard, nowplaying: nowPlayingCard, tray: trayCard, power: powerPanel, timer: timerPanel, auth: authPanel
                 })[root.shownKind] ?? null
             }
@@ -384,23 +384,6 @@ Item {
             BatteryModule { anchors.fill: parent; theme: root.theme }
         }
     }
-    Component {
-        id: clipboardPanel
-        Item {
-            implicitWidth: 660; implicitHeight: 490
-            focus: true                  // pass the keyboard on to its search box
-            ClipboardHistory {
-                anchors.fill: parent
-                focus: true
-                theme: root.theme
-                // It hides itself after copying or on Esc; close the card instead.
-                // Only while the card is showing: it also reads as hidden for a
-                // moment when the card starts at zero size, and closing then
-                // shut the card on the first click.
-                onVisibleChanged: if (!visible && blob.visible) { visible = true; root.close(); }
-            }
-        }
-    }
     // bar2's timer panel: set, run, pause, snooze
     Component {
         id: timerPanel
@@ -473,6 +456,7 @@ Item {
             tab: root.controlTab
             edge: root.edge
             onOpenCard: k => root.show(k, root.target, true)
+            onCloseRequested: root.close()
         }
     }
 

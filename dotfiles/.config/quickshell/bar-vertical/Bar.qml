@@ -207,10 +207,14 @@ PanelWindow {
     }
 
     // Keybind: qs ipc -p ~/.config/quickshell/bar-vertical call clipboard toggle
+    // Opens the control centre's Clipboard tab (closes it if that's showing)
     IpcHandler {
         target: "clipboard"
         function toggle(): void {
-            morph.toggle("clipboard", clipboardCell);
+            if (morph.kind === "control" && morph.controlTab === "clipboard")
+                morph.close();
+            else
+                morph.openControl("clipboard", controlCell);
         }
     }
 
@@ -450,14 +454,6 @@ PanelWindow {
                     onHoveredChanged: bar.peek(batteryCell, "battery")
                     onClicked: morph.toggle("battery", batteryCell)
                 }
-                BarCell {
-                    id: clipboardCell
-                    theme: bar.theme
-                    inline: bar.horizontal
-                    icon: "content_paste"
-                    active: morph?.kind === "clipboard"
-                    onClicked: morph.toggle("clipboard", clipboardCell)
-                }
             }
 
             Rectangle {
@@ -513,15 +509,6 @@ PanelWindow {
                         if (bar.sink && bar.sink.audio)
                             bar.sink.audio.volume = Math.max(0, Math.min(1, bar.sink.audio.volume + d * 0.05));
                     }
-                }
-                BarCell {
-                    id: themeCell
-                    theme: bar.theme
-                    inline: bar.horizontal
-                    icon: "palette"
-                    active: morph?.kind === "control" && morph.target === themeCell
-                    onClicked: morph.openControl("themes", themeCell)
-                    onRightClicked: morph.openControl("wallpapers", themeCell)
                 }
                 BarCell {
                     id: bellCell
