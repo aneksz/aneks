@@ -111,8 +111,11 @@ fi
 # ---------- wallpapers ----------
 # DP-1 gets the wallpaper last used with this theme (recorded by the bars'
 # wallpaper pickers and wall.sh), falling back to colors.toml's default.
+# Editing colors.toml after the last pick means you chose a new default, so
+# the old pick is forgotten (the switcher thumbnail follows it too).
 REMEMBERED="${XDG_STATE_HOME:-$HOME/.local/state}/aneks/theme-wallpapers/$THEME"
 WALL_DP1="$WALL_DIR/${COLORS[wallpaper_dp1]:-}"
+[[ -f $REMEMBERED && $COLORS_FILE -nt $REMEMBERED ]] && rm -f "$REMEMBERED"
 if [[ -f $REMEMBERED ]]; then
   last=$(head -n1 "$REMEMBERED")
   [[ -f $last ]] && WALL_DP1="$last"
