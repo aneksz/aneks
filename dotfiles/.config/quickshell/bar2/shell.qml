@@ -13,6 +13,7 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 
 import "./components" as LocalComponents
+import "./components/services" as LocalServices
 import "components/buttons" as Buttons
 import "./components/system" as SystemModules
 import "components/singletons"
@@ -37,20 +38,31 @@ PanelWindow {
         item: clickAwayDismissMask.enabled ? clickAwayDismissMask : island
     }
 
-    Connections {
-        target: root.theme
+    // ===========================================================
+    // SERVICES (components/services): background data the island shows.
+    // Their values are re-exported below under the old root.* names, so
+    // components keep using root.cpuTemp, root.archCount and so on.
+    // ===========================================================
+    LocalServices.NotificationService {
+        id: notifService
+        onToast: function (n) {
+            root.currentNotif = n;
+        }
     }
-
-    // ===========================================================
-    // PERSISTENT NOTIFICATION STORAGE (In shell.qml)
-    // ===========================================================
-
-    PersistentProperties {
-        id: persist
-        reloadableId: "notificationHistoryStateCache"
-
-        property string timestampsJson: "{}"
-        property string seenJson: "{}"
+    LocalServices.SystemStats {
+        id: systemStats
+        fast: detector.activeHover || root.panelVisible || root.systemTabOpen
+    }
+    LocalServices.UpdatesService {
+        id: updatesService
+    }
+    LocalServices.BarStatus {
+        id: barStatus
+    }
+    LocalComponents.Ipc {
+        shell: root
+        launcherPanel: launcher
+        timer: timerService
     }
 
     // ===========================================================
@@ -67,61 +79,6 @@ PanelWindow {
                 detector.isPinned = true;
                 detector.activeHover = true;
             }
-        }
-    }
-
-    // ===========================================================
-    // Notifications Server
-    // ===========================================================
-
-    NotificationServer {
-        id: notificationServer
-
-        keepOnReload: true
-        actionsSupported: true
-        bodyMarkupSupported: true
-        persistenceSupported: true
-
-        onNotification: function (n) {
-            if (!n)
-                return;
-
-            const app = String(n.appName || n.desktopEntry || "").toLowerCase();
-            const isSpotify = app.includes("spotify");
-            const isBetterbird = app.includes("betterbird") || app.includes("thunderbird");
-
-            n.tracked = true;
-            n.isSpotifyTransient = isSpotify;
-
-            let key = String(n.id || (n.summary + n.body));
-            if (isBetterbird) {
-                key = key + "_" + Date.now();
-            }
-            n.historyKey = key;
-            let timestamps = {};
-            let seen = {};
-            try {
-                timestamps = JSON.parse(persist.timestampsJson);
-                seen = JSON.parse(persist.seenJson);
-            } catch (e) { /* fallback to clean dictionaries */ }
-
-            if (!timestamps[key]) {
-                timestamps[key] = Date.now();
-                persist.timestampsJson = JSON.stringify(timestamps);
-            }
-            n.timestamp = timestamps[key];
-
-            if (!isSpotify) {
-                NotificationHistory.addEntry(key, n.summary, n.body, n.timestamp, app);
-            }
-
-            if (n.lastGeneration || seen[key]) {
-                return;
-            }
-
-            seen[key] = true;
-            persist.seenJson = JSON.stringify(seen);
-            root.currentNotif = n;
         }
     }
 
@@ -168,27 +125,7 @@ PanelWindow {
 
         z: -1
 
-        onClicked: {
-            root.hubVisible = false;
-            root.launcherVisible = false;
-            root.panelVisible = false;
-            root.mediaVisible = false;
-            root.themeVisible = false;
-            root.calendarVisible = false;
-            root.weatherVisible = false;
-            root.wallpaperVisible = false;
-            root.networkVisible = false;
-            root.updatesVisible = false;
-            root.volumeVisible = false;
-            root.batteryVisible = false;
-            root.clipboardVisible = false;
-            root.torrentsVisible = false;
-            root.gitVisible = false;
-            root.monitorVisible = false;
-            root.bluetoothVisible = false;
-            root.powerVisible = false;
-            root.trayMenuVisible = false;
-        }
+        onClicked: root.closeAllPanels()
     }
 
     // =====================================================
@@ -205,23 +142,23 @@ PanelWindow {
     // =====================================================
     // CORE SYSTEM MONITORING PROPERTIES
     // =====================================================
-    property string cpuTemp: "00°C"
-    property string cpuUsage: "0%"
-    property string gpuTemp: "00°C"
-    property string systemUptime: "0m"
-    property string dataUsage: "0 / 1"
-    property string homeUsage: "0 / 1"
-    property string ramUsage: "0B"
-    property string ramTotal: "0B"
-    property string spotifyTrack: ""
-    property string spotifyArtUrl: ""
-    property string spotifyIcon: ""
+    property alias cpuTemp: systemStats.cpuTemp
+    property alias cpuUsage: systemStats.cpuUsage
+    property alias gpuTemp: systemStats.gpuTemp
+    property alias systemUptime: systemStats.systemUptime
+    property alias dataUsage: systemStats.dataUsage
+    property alias homeUsage: systemStats.homeUsage
+    property alias ramUsage: systemStats.ramUsage
+    property alias ramTotal: systemStats.ramTotal
+    property alias spotifyTrack: barStatus.spotifyTrack
+    property alias spotifyArtUrl: barStatus.spotifyArtUrl
+    property alias spotifyIcon: barStatus.spotifyIcon
     property bool mediaVisible: false
     property bool volumeVisible: false
     property bool spotifyVisible: false
-    property real spotifyPosition: 0
-    property real spotifyLength: 0
-    property string spotifyStatus: "Paused"
+    property alias spotifyPosition: barStatus.spotifyPosition
+    property alias spotifyLength: barStatus.spotifyLength
+    property alias spotifyStatus: barStatus.spotifyStatus
     property bool panelVisible: false
     property bool networkVisible: false
     property bool updatesVisible: false
@@ -234,15 +171,15 @@ PanelWindow {
     property bool powerVisible: false
     property bool trayMenuVisible: false
     property var trayMenuItem: null   // tray app whose menu is open
-    property int gitChanges: 0      // uncommitted changes in the dotfiles repo
-    property int gitAhead: 0        // commits not yet pushed
+    property alias gitChanges: barStatus.gitChanges   // uncommitted changes in the dotfiles repo
+    property alias gitAhead: barStatus.gitAhead       // commits not yet pushed
     property bool dndEnabled: false
     property bool caffeineEnabled: false
     property var currentNotif: null
     property bool themeVisible: false
     property string currentTheme: ""
     property string currentThemeFolder: ""
-    property var themeFolders: []``
+    property var themeFolders: []
     property var themes: []
     property string osdMode: ""
     property bool osdVisible: root.osdMode !== ""
@@ -252,7 +189,7 @@ PanelWindow {
     property string currentResolutionFolder: "4K"
     property bool weatherVisible: false
     property bool calendarVisible: false
-    property bool isNixOS: false
+    property alias isNixOS: updatesService.isNixOS
     property bool mediaLyricsOpen: false
 
     // Hub (tabbed panel opened from the clock)
@@ -287,29 +224,39 @@ PanelWindow {
     readonly property bool systemTabOpen: hubVisible && hubTab === "system"
     onSystemTabOpenChanged: {
         if (systemTabOpen)
-            statsPoller.triggered();
+            systemStats.refresh();
     }
     property var toast: dynamicToastLoader.item
     property var theme: themeEngine.theme
     property int themeUpdateTrigger: themeEngine.themeUpdateTrigger
     property var notifications: []
-    property string currentWeatherIcon: "❔"
-    property string currentTemperature: "--"
+    property alias currentWeatherIcon: barStatus.weatherIcon
+    property alias currentTemperature: barStatus.temperature
     property string weatherText: "--°C"
     // Timer: logic lives in components/TimerService.qml, the panel in TimerPanel.qml
     readonly property bool timerActive: timerService.active
     property bool timerOsdVisible: false   // the timer panel
     property bool updateAuthVisible: false
-    property int archCount: 0
-    property int aurCount: 0
-    property int flatpakCount: 0
-    property string archChecked: "—"
-    property string aurChecked: "—"
-    property string flatpakChecked: "—"
-    property bool updatesChecking: false
-    readonly property int totalUpdateCount: archCount + aurCount + flatpakCount
-    property int notifiedUpdateCount: 0
-    onTotalUpdateCountChanged: updateToastTimer.restart()
+    property alias archCount: updatesService.archCount
+    property alias aurCount: updatesService.aurCount
+    property alias flatpakCount: updatesService.flatpakCount
+    property alias archChecked: updatesService.archChecked
+    property alias aurChecked: updatesService.aurChecked
+    property alias flatpakChecked: updatesService.flatpakChecked
+    property alias updatesChecking: updatesService.checking
+    readonly property int totalUpdateCount: updatesService.total
+    function checkAllUpdates() {
+        updatesService.checkAll();
+    }
+    function updateArch() {
+        updatesService.updateArch();
+    }
+    function updateAur() {
+        updatesService.updateAur();
+    }
+    function updateFlatpak() {
+        updatesService.updateFlatpak();
+    }
 
     // Dynamic Island State Controls
     property bool launcherVisible: false
@@ -341,35 +288,13 @@ PanelWindow {
     // =====================================================
     // ACTIVE CORE UTILITY PROCESSES
     // =====================================================
-    Process {
-        id: vpnRunner
-    }
+    // Small processes that components start by name (caffeine toggle,
+    // Spotify controls, wallpapers, theme list)
     Process {
         id: caffeineProc
     }
     Process {
         id: spotifyControl
-    }
-    Process {
-        id: spotifyProc
-        command: ["sh", "-c", "/home/igor/.config/waybar/scripts/spotify.sh"]
-        running: true
-        stdout: StdioCollector {
-            onTextChanged: {
-                try {
-                    let j = JSON.parse(text.trim());
-                    root.spotifyTrack = j.text || "";
-                    root.spotifyIcon = j.icon || "";
-                    root.spotifyArtUrl = j.art || "";
-                    root.spotifyPosition = Number(j.position) || 0;
-                    root.spotifyLength = Number(j.length) || 0;
-                    root.spotifyStatus = j.status || "Paused";
-                } catch (e) {}
-            }
-        }
-    }
-    Process {
-        id: volumeProc
     }
     Process {
         id: wallpaperProc
@@ -393,70 +318,6 @@ PanelWindow {
         id: applyWallpaper
     }
     Process {
-        id: cpuCheck
-        command: ["sh", "-c", "sensors -u k10temp-pci-00c3 | awk '/temp1_input:/ {print int($2)}'"]
-        stdout: StdioCollector {
-            onTextChanged: root.cpuTemp = (text.trim() || "00") + "°C"
-        }
-    }
-    Process {
-        id: cpuUsageCheck
-        command: ["sh", "-c", "read cpu user nice system idle iowait irq softirq steal guest guest_nice < /proc/stat; total1=$((user + nice + system + idle + iowait + irq + softirq + steal)); idle1=$((idle + iowait)); sleep 0.1; read cpu user nice system idle iowait irq softirq steal guest guest_nice < /proc/stat; total2=$((user + nice + system + idle + iowait + irq + softirq + steal)); idle2=$((idle + iowait)); total=$((total2 - total1)); idle=$((idle2 - idle1)); usage=$((100 * (total - idle) / total)); echo \"${usage}%\""]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.cpuUsage = text.trim() || "--";
-            }
-        }
-    }
-    Process {
-        id: gpuCheck
-        command: ["sh", "-c", "nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | head -n1"]
-        stdout: StdioCollector {
-            onTextChanged: {
-                // Newer drivers print "41.00"; show whole degrees like the CPU
-                const t = parseFloat(text);
-                root.gpuTemp = (isNaN(t) ? "00" : Math.round(t)) + "°C";
-            }
-        }
-    }
-    Process {
-        id: uptimeCheck
-        command: ["sh", "-c", "uptime -p | sed 's/up //; s/ hours,/h/; s/ minutes/m/'"]
-        stdout: StdioCollector {
-            onTextChanged: root.systemUptime = text.trim()
-        }
-    }
-    Process {
-        id: diskCheck
-        command: ["sh", "-c", "df -h | awk '$6==\"/mnt/data\" {print \"DATA:\" $3 \" / \" $2} $6==\"/home\" {print \"HOME:\" $3 \" / \" $2}'"]
-        stdout: StdioCollector {
-            onTextChanged: {
-                let lines = text.trim().split("\n");
-                root.dataUsage = "0 / 1";
-                root.homeUsage = "0 / 1";
-                for (let line of lines) {
-                    if (line.startsWith("DATA:"))
-                        root.dataUsage = line.replace("DATA:", "");
-                    if (line.startsWith("HOME:"))
-                        root.homeUsage = line.replace("HOME:", "");
-                }
-            }
-        }
-    }
-    Process {
-        id: ramCheck
-        command: ["sh", "-c", "free -h --si | awk '/^Mem:/ {print $3 \" \" $2}' | sed 's/Gi/GB/g'"]
-        stdout: StdioCollector {
-            onTextChanged: {
-                let parts = text.trim().split(/\s+/);
-                if (parts.length >= 2) {
-                    root.ramUsage = parts[0];
-                    root.ramTotal = parts[1];
-                }
-            }
-        }
-    }
-    Process {
         id: checkCurrent
         command: ["cat", "/home/igor/.config/.current_theme"]
         stdout: StdioCollector {
@@ -470,208 +331,42 @@ PanelWindow {
             onTextChanged: root.themes = text.trim().split("\n").filter(name => name.length > 0)
         }
     }
-    Process {
-        id: archCheck
-        command: ["sh", "-c", "if [ -e /etc/NIXOS ]; then nixos-update-list | wc -l; else checkupdates 2>/dev/null | wc -l; fi"]
-        stdout: SplitParser {
-            onRead: line => {
-                const n = parseInt(line.trim());
-                root.archCount = isNaN(n) ? 0 : n;
-                root.archChecked = root.tsNow();
-            }
-        }
-    }
-    Process {
-        id: aurCheck
-        command: ["sh", "-c", "yay -Qua 2>/dev/null | wc -l"]
-        stdout: SplitParser {
-            onRead: line => {
-                const n = parseInt(line.trim());
-                root.aurCount = isNaN(n) ? 0 : n;
-                root.aurChecked = root.tsNow();
-            }
-        }
-    }
-    Process {
-        id: flatpakCheck
-        command: ["sh", "-c", "flatpak remote-ls --updates 2>/dev/null | wc -l"]
-        stdout: SplitParser {
-            onRead: line => {
-                const n = parseInt(line.trim());
-                root.flatpakCount = isNaN(n) ? 0 : n;
-                root.flatpakChecked = root.tsNow();
-            }
-        }
-    }
-    Process {
-        id: archUpdateProcess
-        command: ["kitty", "-e", "pkexec", "bash", "-c", "pacman -Syu"]
-        onExited: root.checkAllUpdates()
-    }
-    Process {
-        id: aurUpdateProcess
-        command: ["kitty", "-e", "bash", "-c", "yay -Syu --aur"]
-        onExited: root.checkAllUpdates()
-    }
-    Process {
-        id: flatpakUpdateProcess
-        command: ["kitty", "-e", "bash", "-c", "flatpak update"]
-        onExited: root.checkAllUpdates()
-    }
-    Process {
-        id: barWeatherProc
-        command: ["/home/igor/.config/waybar/scripts/weather.sh"]
-        running: true
-        stdout: StdioCollector {
-            onTextChanged: {
-                const output = text.trim();
-                if (!output)
-                    return;
-                const parts = output.split(/\s+/);
-                root.currentWeatherIcon = parts[0] || "❔";
-                root.currentTemperature = parts[1] ? parts[1].replace("°C", "") : "--";
-            }
-        }
-    }
 
-    Component.onCompleted: {
-        scanWallpapers();
-        root.checkAllUpdates();
-    }
+    Component.onCompleted: scanWallpapers()
 
     function scanWallpapers() {
         wallpaperProc.command = ["sh", "-c", `find "$HOME/Pictures/Wallpapers/${root.currentResolutionFolder}" -type f \\( -iname '*.jpeg' -o -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \\)`];
         wallpaperProc.running = true;
     }
 
-    Process {
-        command: ["test", "-e", "/etc/NIXOS"]
-        running: true
-        onExited: code => root.isNixOS = code === 0
-    }
-
-    // ---------- git: keep the bar button's dot current ----------
+    // Git button: recheck when the git panel closes
     function checkGit() {
-        gitPoll.running = true;
-    }
-    Process {
-        id: gitPoll
-        command: ["bash", "-c", 'cd "$HOME/Projects/aneks" 2>/dev/null || exit 0\n' + 'git status --porcelain | wc -l\n' + 'git rev-list --count @{u}..HEAD 2>/dev/null || echo 0']
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const v = text.trim().split("\n");
-                root.gitChanges = parseInt(v[0]) || 0;
-                root.gitAhead = parseInt(v[1]) || 0;
-            }
-        }
-    }
-    Timer {
-        interval: 30000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: root.checkGit()
+        barStatus.checkGit();
     }
     onGitVisibleChanged: if (!gitVisible)
         checkGit()
 
-    function tsNow() {
-        return Qt.formatTime(new Date(), "hh:mm:ss");
-    }
-
-    function checkAllUpdates() {
-        root.updatesChecking = true;
-        archCheck.running = true;
-        aurCheck.running = true;
-        flatpakCheck.running = true;
-        updatesCheckingResetTimer.start();
-    }
-
-    function updateArch() {
-        archUpdateProcess.running = true;
-    }
-    function updateAur() {
-        aurUpdateProcess.running = true;
-    }
-    function updateFlatpak() {
-        flatpakUpdateProcess.running = true;
-    }
-
-    // =====================================================
-    // CORE SYSTEM STATISTICS REFRESH TIMER
-    // =====================================================
-    Timer {
-        id: statsPoller
-        interval: (detector.activeHover || root.panelVisible || root.systemTabOpen) ? 2000 : 8000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: {
-            cpuUsageCheck.running = true;
-            ramCheck.running = true;
-            if (detector.activeHover || root.panelVisible || root.systemTabOpen) {
-                cpuCheck.running = true;
-                gpuCheck.running = true;
-                uptimeCheck.running = true;
-                diskCheck.running = true;
-            }
-        }
-    }
-    Timer {
-        interval: 500
-        running: true
-        repeat: true
-        onTriggered: {
-            if (!spotifyProc.running)
-                spotifyProc.running = true;
-        }
-    }
-    Timer {
-        interval: 600000
-        running: true
-        repeat: true
-        onTriggered: {
-            if (!barWeatherProc.running)
-                barWeatherProc.running = true;
-        }
-    }
-    Timer {
-        id: countdownTimer
-        interval: 1000
-        repeat: true
-    }
-    Timer {
-        id: updatesCheckingResetTimer
-        interval: 3000
-        onTriggered: root.updatesChecking = false
-    }
-    Timer {
-        interval: 600000
-        running: true
-        repeat: true
-        onTriggered: root.checkAllUpdates()
-    }
-    // What was last announced is kept in the session's runtime folder and
-    // shared with bar-vertical, so switching bars or a reload doesn't announce
-    // the same updates again; a new login or a reboot starts fresh.
-    FileView {
-        id: updatesNotifiedStore
-        path: Quickshell.env("XDG_RUNTIME_DIR") + "/aneks-updates-notified"
-        blockLoading: true
-        printErrors: false
-    }
-    Timer {
-        id: updateToastTimer
-        interval: 3000
-        onTriggered: {
-            const n = root.totalUpdateCount;
-            updatesNotifiedStore.reload();
-            root.notifiedUpdateCount = parseInt(updatesNotifiedStore.text()) || 0;
-            if (n > 0 && root.notifiedUpdateCount === 0)
-                Quickshell.execDetached(["notify-send", "-a", "Update Center", "Updates available", n + (n === 1 ? " update is" : " updates are") + " ready to install"]);
-            root.notifiedUpdateCount = n;
-            updatesNotifiedStore.setText(String(n));
-        }
+    // Close every panel (click-away, and the power menu before it opens)
+    function closeAllPanels() {
+        root.hubVisible = false;
+        root.launcherVisible = false;
+        root.panelVisible = false;
+        root.mediaVisible = false;
+        root.themeVisible = false;
+        root.calendarVisible = false;
+        root.weatherVisible = false;
+        root.wallpaperVisible = false;
+        root.networkVisible = false;
+        root.updatesVisible = false;
+        root.volumeVisible = false;
+        root.batteryVisible = false;
+        root.clipboardVisible = false;
+        root.torrentsVisible = false;
+        root.gitVisible = false;
+        root.monitorVisible = false;
+        root.bluetoothVisible = false;
+        root.powerVisible = false;
+        root.trayMenuVisible = false;
     }
 
     // ============================================================
@@ -694,9 +389,8 @@ PanelWindow {
     // EVENT-DRIVEN INSTANT PANEL REFRESH HOOK
     // =====================================================
     onPanelVisibleChanged: {
-        if (root.panelVisible) {
-            statsPoller.triggered();
-        }
+        if (root.panelVisible)
+            systemStats.refresh();
     }
 
     // =====================================================
@@ -746,73 +440,6 @@ PanelWindow {
             root.currentNotif = null;
             root.osdMode = "";
             root.islandState = root.islandStateCollapsed;
-        }
-    }
-
-    IpcHandler {
-        target: "launcher"
-        function toggle() {
-            root.launcherVisible = !root.launcherVisible;
-            if (root.launcherVisible)
-                launcher.openLauncher();
-        }
-    }
-    IpcHandler {
-        target: "timer"
-        function open() {
-            root.timerOsdVisible = true;
-        }
-        function toggle() {
-            root.timerOsdVisible ? root.closeTimerPanel() : (root.timerOsdVisible = true);
-        }
-        // qs ipc call timer start 25   -> 25 minute timer
-        function start(minutes: int) {
-            timerService.start(minutes * 60);
-        }
-        function pause() {
-            timerService.toggle();
-        }
-        function cancel() {
-            timerService.cancel();
-        }
-    }
-    // Bluetooth panel: opened from the hub's Bluetooth button (or a keybind)
-    IpcHandler {
-        target: "bluetooth"
-        function open() {
-            root.bluetoothVisible = true;
-        }       // the hub closes itself when another panel opens
-        function toggle() {
-            root.bluetoothVisible = !root.bluetoothVisible;
-        }
-    }
-    IpcHandler {
-        target: "power"
-        function toggle() {
-            if (root.powerVisible) {
-                root.powerVisible = false;
-                return;
-            }
-            // close anything else first so the menu gets the whole island
-            root.hubVisible = false;
-            root.launcherVisible = false;
-            root.panelVisible = false;
-            root.mediaVisible = false;
-            root.weatherVisible = false;
-            root.themeVisible = false;
-            root.wallpaperVisible = false;
-            root.calendarVisible = false;
-            root.networkVisible = false;
-            root.updatesVisible = false;
-            root.volumeVisible = false;
-            root.batteryVisible = false;
-            root.clipboardVisible = false;
-            root.torrentsVisible = false;
-            root.gitVisible = false;
-            root.monitorVisible = false;
-            root.bluetoothVisible = false;
-            root.trayMenuVisible = false;
-            root.powerVisible = true;
         }
     }
 
@@ -1193,14 +820,10 @@ PanelWindow {
                             if (root.currentNotif) {
                                 let key = String(root.currentNotif.id || (root.currentNotif.summary + root.currentNotif.body));
 
-                                try {
-                                    let seen = JSON.parse(persist.seenJson);
-                                    delete seen[key];
-                                    persist.seenJson = JSON.stringify(seen);
-                                } catch (e) {}
+                                notifService.forget(key);
                             }
 
-                            root.islandState = root.islandClosing;
+                            root.islandState = root.islandStateClosing;
 
                             toastCloseTimer.start();
                         }
