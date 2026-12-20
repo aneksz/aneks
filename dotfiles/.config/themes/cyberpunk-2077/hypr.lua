@@ -1,19 +1,19 @@
 return {
     -- Backgrounds
-    bg  = "0xff0b0c10",
-    bg0 = "0xff0b0c10",
-    bg1 = "0xff121419",
-    bg2 = "0xff1a1d24",
-    bg3 = "0xff252932",
+    bg  = "0xff0c0e1d",
+    bg0 = "0xff0c0e1d",
+    bg1 = "0xff131629",
+    bg2 = "0xff1b1f38",
+    bg3 = "0xff272c4a",
     -- Foreground
-    fg0 = "0xffe6eef0",
-    fg1 = "0xff98a3ab",
+    fg0 = "0xffe6e9ff",
+    fg1 = "0xff9ca2c9",
     -- Accents
-    accent     = "0xfff3e600",
-    accent_alt = "0xff19e3e8",
+    accent     = "0xffee5fc6",
+    accent_alt = "0xff4fe3f0",
     -- Status
-    error   = "0xffff3b5c",
-    warn    = "0xffff9f1c",
-    info    = "0xff19e3e8",
-    success = "0xff2fe39a",
+    error   = "0xffff5577",
+    warn    = "0xffffc46b",
+    info    = "0xff4fe3f0",
+    success = "0xff3ee0a8",
 }

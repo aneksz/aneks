@@ -3,7 +3,7 @@
   "displayName": "Aneks Themes",
   "description": "Hand-collected colour themes used by apply-theme.sh",
   "publisher": "aneks",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "engines": {
     "vscode": "^1.60.0"
   },
