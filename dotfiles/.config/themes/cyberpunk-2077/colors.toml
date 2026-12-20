@@ -1,0 +1,62 @@
+# ============================================================
+# Cyberpunk 2077
+# Night City: near-black surfaces with a cold steel tint, the
+# game's signature yellow, netrunner cyan, and Arasaka red
+# for workspaces.
+# Original palette for this setup (not taken from a published theme).
+# ============================================================
+
+accent     = "#f3e600"   # Cyberpunk yellow
+cursor     = "#f3e600"
+foreground = "#e6eef0"
+background = "#0b0c10"
+
+# terminal colours
+color0  = "#14161c"
+color1  = "#ff3b5c"
+color2  = "#2fe39a"
+color3  = "#f3e600"
+color4  = "#3d8bff"
+color5  = "#e040c8"   # neon magenta
+color6  = "#19e3e8"
+color7  = "#c5ced3"
+color8  = "#454b57"
+color9  = "#ff6e86"
+color10 = "#6aefb9"
+color11 = "#f8ef5c"
+color12 = "#76abff"
+color13 = "#ea75d8"
+color14 = "#62edf0"
+color15 = "#e6eef0"
+
+# surfaces: Night City after dark, cold steel tint
+bg0 = "#0b0c10"
+bg1 = "#121419"
+bg2 = "#1a1d24"
+bg3 = "#252932"
+fg0 = "#e6eef0"
+fg1 = "#98a3ab"
+
+accent_alt = "#19e3e8"   # netrunner cyan
+error   = "#ff3b5c"
+warn    = "#ff9f1c"
+info    = "#19e3e8"
+success = "#2fe39a"
+
+border    = "#f3e600"
+accent_ws = "#ff3b5c"   # Arasaka red
+inactive  = "#454b57"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Tela-yellow-dark"
+vscode_theme  = "Cyberpunk 2077"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#f3e600"
+zen_accent    = "#f3e600"
+
+# put these in ~/Pictures/Wallpapers/themes/cyberpunk-2077/ (rename to match, or change here)
+wallpaper_dp1 = "cyberpunk-dp1.jpg"
+wallpaper_dp3 = "cyberpunk-dp3.jpg"
