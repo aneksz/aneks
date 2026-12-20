@@ -1,0 +1,61 @@
+# ============================================================
+# The Last of Us Part II
+# Overgrown Seattle: dark moss-tinted surfaces, bone-white text,
+# an ember/rust accent, moss green and a teal-grey for the rest.
+# Original palette for this setup (not taken from a published theme).
+# ============================================================
+
+accent     = "#c8714f"   # ember / rust
+cursor     = "#e4dfcf"
+foreground = "#e4dfcf"
+background = "#121512"
+
+# terminal colours
+color0  = "#181c18"
+color1  = "#c45b4f"
+color2  = "#8fa36a"
+color3  = "#d6a35c"
+color4  = "#6f8fa6"
+color5  = "#a77b8f"
+color6  = "#6f9a94"
+color7  = "#c9c4b3"
+color8  = "#55604f"
+color9  = "#d9776b"
+color10 = "#a9bd86"
+color11 = "#e3bd80"
+color12 = "#8eabc0"
+color13 = "#c098ab"
+color14 = "#8fb8b2"
+color15 = "#e4dfcf"
+
+# surfaces: dark, with a hint of moss
+bg0 = "#121512"
+bg1 = "#181c18"
+bg2 = "#20261f"
+bg3 = "#2c342a"
+fg0 = "#e4dfcf"   # bone
+fg1 = "#a7a593"
+
+accent_alt = "#8fa36a"   # moss
+error   = "#c45b4f"
+warn    = "#d6a35c"
+info    = "#78a3a0"
+success = "#8fa36a"
+
+border    = "#c8714f"
+accent_ws = "#6f9a94"   # teal-grey
+inactive  = "#55604f"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Yaru-sage-dark"
+vscode_theme  = "The Last of Us Part II"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#c8714f"
+zen_accent    = "#c8714f"
+
+# put these in ~/Pictures/Wallpapers/themes/last-of-us-2/ (rename to match, or change here)
+wallpaper_dp1 = "tlou2-dp1.jpg"
+wallpaper_dp3 = "tlou2-dp3.jpg"

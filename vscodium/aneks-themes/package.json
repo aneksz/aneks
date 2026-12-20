@@ -3,7 +3,7 @@
   "displayName": "Aneks Themes",
   "description": "Hand-collected colour themes used by apply-theme.sh",
   "publisher": "aneks",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "engines": {
     "vscode": "^1.60.0"
   },
@@ -51,6 +51,16 @@
         "label": "GTA VI",
         "uiTheme": "vs-dark",
         "path": "./themes/gta-6-color-theme.json"
+      },
+      {
+        "label": "The Last of Us Part II",
+        "uiTheme": "vs-dark",
+        "path": "./themes/last-of-us-2-color-theme.json"
+      },
+      {
+        "label": "Spider-Man 2",
+        "uiTheme": "vs-dark",
+        "path": "./themes/spider-man-2-color-theme.json"
       }
     ]
   }
