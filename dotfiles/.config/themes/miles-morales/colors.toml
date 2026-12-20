@@ -1,0 +1,62 @@
+# ============================================================
+# Miles Morales
+# Harlem at night: near-black surfaces with a faint violet tint
+# (the black suit), Miles's red spider, an electric cyan, and
+# warm gold from the holiday lights for workspaces.
+# Original palette for this setup (not taken from a published theme).
+# ============================================================
+
+accent     = "#e23d4b"   # Miles red
+cursor     = "#f2edf4"
+foreground = "#f2edf4"
+background = "#0f0d13"
+
+# terminal colours
+color0  = "#16131c"
+color1  = "#e23d4b"
+color2  = "#5ccf8f"
+color3  = "#f5b83d"
+color4  = "#5a8dee"
+color5  = "#c45bd6"   # graffiti violet
+color6  = "#2bc0e4"
+color7  = "#cfc8d8"
+color8  = "#4d4560"
+color9  = "#ff6b78"
+color10 = "#85dfad"
+color11 = "#f9cf75"
+color12 = "#85aaf3"
+color13 = "#d98ae4"
+color14 = "#6ad3ee"
+color15 = "#f2edf4"
+
+# surfaces: the black suit, with a faint violet tint
+bg0 = "#0f0d13"
+bg1 = "#16131c"
+bg2 = "#1f1b27"
+bg3 = "#2b2535"
+fg0 = "#f2edf4"
+fg1 = "#ada5ba"
+
+accent_alt = "#2bc0e4"   # electric cyan
+error   = "#ff5d6c"
+warn    = "#f5b83d"
+info    = "#2bc0e4"
+success = "#5ccf8f"
+
+border    = "#e23d4b"
+accent_ws = "#f5b83d"   # holiday-light gold
+inactive  = "#4d4560"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Tela-red"
+vscode_theme  = "Miles Morales"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#e23d4b"
+zen_accent    = "#e23d4b"
+
+# put these in ~/Pictures/Wallpapers/themes/miles-morales/ (rename to match, or change here)
+wallpaper_dp1 = "miles-dp1.jpg"
+wallpaper_dp3 = "miles-dp3.jpg"
