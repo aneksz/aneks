@@ -57,5 +57,5 @@ brave_accent  = "#ee5fc6"
 zen_accent    = "#ee5fc6"
 
 # put these in ~/Pictures/Wallpapers/themes/cyberpunk-2077/ (rename to match, or change here)
-wallpaper_dp1 = "cyberpunk-dp1.jpg"
-wallpaper_dp3 = "cyberpunk-dp3.jpg"
+wallpaper_dp1 = "cyberpunk-1.png"
+wallpaper_dp3 = "cyberpunk-3.png"
