@@ -23,6 +23,7 @@
     irssi
     kitty
     libreoffice
+    luciole
     nautilus
     nwg-look
     # Vencord from nixpkgs instead of Vesktop downloading its own copy: no
