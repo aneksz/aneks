@@ -39,7 +39,9 @@ Item {
     onVisibleChanged: if (visible) refresh()
     // Also on creation: as a control centre tab it's created already visible
     Component.onCompleted: if (visible) refresh()
-    onCurrentChanged: loadCurrent()
+    // Wait a tick: inside this handler `mon` still points at the monitor you
+    // just left, so loading straight away re-read the old one.
+    onCurrentChanged: Qt.callLater(loadCurrent)
 
     // Each ddcutil job remembers which monitor (bus) it was for. If you switch
     // monitors while one is still running, which is easy when the module has

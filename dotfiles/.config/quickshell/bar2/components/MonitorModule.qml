@@ -35,7 +35,9 @@ Item {
         if (!monitors.length) detectProc.running = true
         else loadCurrent()
     }
-    onCurrentChanged: loadCurrent()
+    // Wait a tick: inside this handler `mon` still points at the monitor you
+    // just left, so loading straight away re-read the old one.
+    onCurrentChanged: Qt.callLater(loadCurrent)
 
     // Each ddcutil job remembers which monitor (bus) it was for. If you switch
     // monitors while one is still running, which is easy when the module has
