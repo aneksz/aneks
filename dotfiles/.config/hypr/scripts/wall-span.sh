@@ -22,10 +22,10 @@ if [[ -z "$THEME" ]]; then
     exit 1
 fi
 
-WALL_4K="$HOME/Pictures/Wallpapers/4K/$THEME"
+WALL_4K="$HOME/Pictures/Wallpapers/themes/$THEME"
 
 if [[ ! -d "$WALL_4K" ]]; then
-    echo "No 4K wallpaper folder for theme '$THEME' at $WALL_4K"
+    echo "No wallpaper folder for theme '$THEME' at $WALL_4K"
     exit 1
 fi
 

@@ -307,18 +307,11 @@ PanelWindow {
     Process {
         id: wallpaperProc
         stdout: StdioCollector {
-            onTextChanged: {
-                root.wallpapers = text.trim().split("\n").filter(path => path.length > 0);
-            }
-        }
-    }
-    Process {
-        id: themeFolderProc
-        command: ["sh", "-c", `find ~/Pictures/Wallpapers/${root.currentResolutionFolder} -mindepth 1 -maxdepth 1 -type d -printf '%f\n'`]
-        running: true
-        stdout: StdioCollector {
-            onTextChanged: {
-                root.themeFolders = [""].concat(text.trim().split("\n").filter(x => x.length > 0));
+            // Theme folders, "@@", then the images (scripts/wallpapers.sh)
+            onStreamFinished: {
+                const [dirs, files] = text.split("@@");
+                root.themeFolders = [""].concat((dirs || "").trim().split("\n").filter(x => x.length > 0));
+                root.wallpapers = (files || "").trim().split("\n").filter(path => path.length > 0);
             }
         }
     }
@@ -343,7 +336,11 @@ PanelWindow {
     Component.onCompleted: scanWallpapers()
 
     function scanWallpapers() {
-        wallpaperProc.command = ["sh", "-c", `find "$HOME/Pictures/Wallpapers/${root.currentResolutionFolder}" -type f \\( -iname '*.jpeg' -o -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \\)`];
+        // Theme wallpapers (~/Pictures/Wallpapers/themes/<theme>), landscape
+        // ones for DP-1 ("4K") and portrait ones for DP-3 ("HD")
+        wallpaperProc.running = false;
+        wallpaperProc.command = [Quickshell.env("HOME") + "/.config/quickshell/scripts/wallpapers.sh",
+                                 root.currentResolutionFolder === "HD" ? "portrait" : "landscape"];
         wallpaperProc.running = true;
     }
 

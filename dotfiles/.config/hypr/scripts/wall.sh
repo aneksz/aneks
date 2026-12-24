@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Picks a random image from the current theme's 4K wallpaper folder and
+# Picks a random image from the current theme's wallpaper folder
+# (~/Pictures/Wallpapers/themes/<theme>/span if it exists, else the theme
+# folder itself) and
 # splits it across both monitors:
 #   DP-1: 3840x2160 physical, scale 1.5 -> logical 2560x1440, at (1080,0)
 #   DP-3: 1920x1080 physical, rotated 270 (transform=3) -> logical 1080x1920, at (0,0)
@@ -22,16 +24,22 @@ if [[ -z "$THEME" ]]; then
     exit 1
 fi
 
-WALL_4K="$HOME/Pictures/Wallpapers/4K/$THEME/span"
+WALL_4K="$HOME/Pictures/Wallpapers/themes/$THEME"
+[[ -d $WALL_4K/span ]] && WALL_4K="$WALL_4K/span"
 STATE_DIR="$HOME/.cache/awww_wallpapers"
 mkdir -p "$STATE_DIR"
 
 if [[ ! -d "$WALL_4K" ]]; then
-    echo "No 4K wallpaper folder for theme '$THEME' at $WALL_4K"
+    echo "No wallpaper folder for theme '$THEME' at $WALL_4K"
     exit 1
 fi
 
-SOURCE_IMG=$(find "$WALL_4K" -type f \( -iname "*.jpg" -o -iname "*.png" -o -iname "*.jpeg" \) | shuf -n 1)
+if [[ $WALL_4K == */span ]]; then
+    SOURCE_IMG=$(find -L "$WALL_4K" -type f \( -iname "*.jpg" -o -iname "*.png" -o -iname "*.jpeg" -o -iname "*.webp" \) | shuf -n 1)
+else
+    # Landscape images only (the same list the wallpaper pickers use)
+    SOURCE_IMG=$("$HOME/.config/quickshell/scripts/wallpapers.sh" landscape | sed '1,/^@@$/d' | grep -F "/themes/$THEME/" | shuf -n 1)
+fi
 if [[ -z "$SOURCE_IMG" ]]; then
     echo "No image files found in $WALL_4K"
     exit 1

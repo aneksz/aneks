@@ -1,8 +1,8 @@
 // cards/WallpapersCard.qml
-// Wallpaper picker, same folders and command as bar2's:
-// ~/Pictures/Wallpapers/<4K|HD>/<folder>/..., applied with awww. 4K goes to
-// the landscape monitor (DP-1, which also sets the lock screen picture),
-// HD to the portrait one (DP-3).
+// Wallpaper picker, same list as bar2's: the theme folders in
+// ~/Pictures/Wallpapers/themes/<theme>/ (the ones apply-theme.sh uses),
+// via ~/.config/quickshell/scripts/wallpapers.sh. Landscape images go to
+// DP-1 (which also sets the lock screen picture), portrait ones to DP-3.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -15,8 +15,8 @@ ColumnLayout {
     property int listHeight: 400
 
     readonly property var screens: [
-        { folder: "4K", output: "DP-1", label: "Landscape", icon: "desktop_windows" },
-        { folder: "HD", output: "DP-3", label: "Portrait", icon: "stay_current_portrait" }
+        { shape: "landscape", output: "DP-1", label: "Landscape", icon: "desktop_windows" },
+        { shape: "portrait", output: "DP-3", label: "Portrait", icon: "stay_current_portrait" }
     ]
     property int screenIndex: 0
     readonly property var screen: screens[screenIndex]
@@ -33,7 +33,7 @@ ColumnLayout {
     // previous screen's folder (Portrait showed the 4K files).
     function load() {
         listProc.running = false;
-        listProc.command = ["sh", "-c", listScript, "sh", screens[screenIndex].folder];
+        listProc.command = [Quickshell.env("HOME") + "/.config/quickshell/scripts/wallpapers.sh", screens[screenIndex].shape];
         listProc.running = true;
     }
     onScreenIndexChanged: { folder = ""; pickingFolder = false; load(); }
@@ -49,12 +49,6 @@ ColumnLayout {
             '[ -z "$t" ] || { mkdir -p "$d" && printf "%s\\n" "$1" > "$d/$t"; }; }; }',
             "sh", path, screen.output]);
     }
-
-    // Folders, then "@@", then every image under ~/Pictures/Wallpapers/<4K|HD>
-    readonly property string listScript:
-        'base="$HOME/Pictures/Wallpapers/$1"; ' +
-        'find "$base" -mindepth 1 -maxdepth 1 -type d -printf "%f\\n" | sort; echo @@; ' +
-        'find "$base" -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) | sort'
 
     Process {
         id: listProc
@@ -235,7 +229,7 @@ ColumnLayout {
 
     Text {
         visible: root.shown.length === 0 && !root.pickingFolder
-        text: "No wallpapers in ~/Pictures/Wallpapers/" + root.screen.folder + (root.folder !== "" ? "/" + root.folder : "")
+        text: "No " + root.screen.shape + " wallpapers in ~/Pictures/Wallpapers/themes" + (root.folder !== "" ? "/" + root.folder : "")
         color: root.theme.fg1
         font { family: root.theme.font; pixelSize: 12 }
     }

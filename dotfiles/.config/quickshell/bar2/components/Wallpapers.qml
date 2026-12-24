@@ -109,7 +109,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                         }
                         Text {
-                            text: root.currentResolutionFolder
+                            text: root.currentResolutionFolder === "HD" ? "Portrait" : "Landscape"
                             font.family: theme.font
                             font.pixelSize: 13
                             font.bold: true
