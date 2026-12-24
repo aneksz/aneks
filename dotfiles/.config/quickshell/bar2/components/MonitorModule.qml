@@ -37,17 +37,36 @@ Item {
     }
     onCurrentChanged: loadCurrent()
 
+    // Each ddcutil job remembers which monitor (bus) it was for. If you switch
+    // monitors while one is still running, which is easy when the module has
+    // just been opened, the new request waits and runs when the old one ends,
+    // and the old answer is filed under its own monitor, not the new one.
+    property int capsBus: -1
+    property int readBus: -1
+    property bool capsPending: false
+    property bool readPending: false
+
     function loadCurrent() {
         if (!mon) return
         brightness = -1; contrast = -1; preset = ""; mode = ""
-        if (!mon.presets) { capsProc.command = ["ddcutil", "--bus", String(mon.bus), "capabilities"]; capsProc.running = true }
+        if (!mon.presets) requestCaps()
         else readValues()
+    }
+
+    function requestCaps() {
+        if (!mon) return
+        if (capsProc.running) { capsPending = true; return }
+        capsBus = mon.bus
+        capsProc.command = ["ddcutil", "--bus", String(capsBus), "capabilities"]
+        capsProc.running = true
     }
 
     function readValues() {
         if (!mon) return
+        if (readProc.running) { readPending = true; return }
         reading = true
-        readProc.command = ["ddcutil", "--bus", String(mon.bus), "getvcp", "10", "12", "14", "DC", "--brief"]
+        readBus = mon.bus
+        readProc.command = ["ddcutil", "--bus", String(readBus), "getvcp", "10", "12", "14", "DC", "--brief"]
         readProc.running = true
     }
 
@@ -98,6 +117,7 @@ Item {
     // Which presets / picture modes this monitor offers
     Process {
         id: capsProc
+        onRunningChanged: if (!running && root.capsPending) { root.capsPending = false; Qt.callLater(root.loadCurrent) }
         stdout: StdioCollector {
             onStreamFinished: {
                 function valuesFor(feature) {
@@ -111,13 +131,18 @@ Item {
                     }
                     return out
                 }
-                const list = root.monitors.slice()
-                const m = Object.assign({}, list[root.current])
-                m.presets = valuesFor("14").map(p => ({ code: p.code, label: root.presetNames[p.code] || p.label }))
-                m.modes = valuesFor("DC").map(p => ({ code: p.code, label: root.modeNames[p.code] || p.label }))
-                list[root.current] = m
-                root.monitors = list
-                root.readValues()
+                const presets = valuesFor("14").map(p => ({ code: p.code, label: root.presetNames[p.code] || p.label }))
+                const modes = valuesFor("DC").map(p => ({ code: p.code, label: root.modeNames[p.code] || p.label }))
+                // File it under the monitor it was asked for. An empty answer
+                // usually means the monitor was busy, so it isn't kept and is
+                // asked for again next time.
+                const i = root.monitors.findIndex(x => x.bus === root.capsBus)
+                if (i >= 0 && (presets.length || modes.length)) {
+                    const list = root.monitors.slice()
+                    list[i] = Object.assign({}, list[i], { presets: presets, modes: modes })
+                    root.monitors = list
+                }
+                if (root.mon && root.mon.bus === root.capsBus) root.readValues()
             }
         }
     }
@@ -125,8 +150,11 @@ Item {
     // "VCP 10 C 94 100" (slider) / "VCP 14 SNC x05" (choice)
     Process {
         id: readProc
+        onRunningChanged: if (!running && root.readPending) { root.readPending = false; Qt.callLater(root.readValues) }
         stdout: StdioCollector {
             onStreamFinished: {
+                // Values for a monitor you've since switched away from
+                if (!root.mon || root.mon.bus !== root.readBus) return
                 for (const line of text.split("\n")) {
                     const p = line.trim().split(/\s+/)
                     if (p[0] !== "VCP") continue
