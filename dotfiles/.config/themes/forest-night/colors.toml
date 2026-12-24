@@ -1,0 +1,61 @@
+# ============================================================
+# Forest Night
+# Deep blue-slate night with muted forest green, teal, purple
+# and amber accents.
+# Ported from ForrestKnight/omarchy-forest-night-theme (MIT).
+# ============================================================
+
+accent     = "#8fbc8f"   # forest green
+cursor     = "#8fbc8f"
+foreground = "#c9d1d9"
+background = "#1a2125"
+
+# terminal colours
+color0  = "#14191c"
+color1  = "#e91e63"
+color2  = "#8fbc8f"
+color3  = "#f39c12"   # amber
+color4  = "#4ecdc4"
+color5  = "#9b59b6"   # purple
+color6  = "#4ecdc4"   # teal
+color7  = "#c9d1d9"
+color8  = "#4a5568"
+color9  = "#c78a7a"
+color10 = "#8fbc8f"
+color11 = "#ffb74d"
+color12 = "#66d9ef"
+color13 = "#9b59b6"
+color14 = "#66d9ef"
+color15 = "#ffffff"
+
+# surfaces: blue-slate night
+bg0 = "#1a2125"
+bg1 = "#222a30"
+bg2 = "#2b353c"
+bg3 = "#3a4a55"
+fg0 = "#c9d1d9"
+fg1 = "#8a96a3"
+
+accent_alt = "#4ecdc4"   # teal
+error   = "#e91e63"
+warn    = "#f39c12"
+info    = "#4ecdc4"
+success = "#8fbc8f"
+
+border    = "#8fbc8f"
+accent_ws = "#9b59b6"   # purple
+inactive  = "#4a5568"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Yaru-sage-dark"
+vscode_theme  = "Forest Night"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#8fbc8f"
+zen_accent    = "#8fbc8f"
+
+# put these in ~/Pictures/Wallpapers/themes/forest-night/ (rename to match, or change here)
+wallpaper_dp1 = "1-mesmeric-forest.webp"
+wallpaper_dp3 = "2-forest-night.webp"
