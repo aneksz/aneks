@@ -3,7 +3,7 @@
   "displayName": "Aneks Themes",
   "description": "Hand-collected colour themes used by apply-theme.sh",
   "publisher": "aneks",
-  "version": "1.9.1",
+  "version": "1.10.0",
   "engines": {
     "vscode": "^1.60.0"
   },
@@ -66,6 +66,11 @@
         "label": "Cyberpunk 2077",
         "uiTheme": "vs-dark",
         "path": "./themes/cyberpunk-2077-color-theme.json"
+      },
+      {
+        "label": "Black Moss",
+        "uiTheme": "vs-dark",
+        "path": "./themes/black-moss-color-theme.json"
       }
     ]
   }

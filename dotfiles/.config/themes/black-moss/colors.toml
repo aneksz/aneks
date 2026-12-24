@@ -1,0 +1,61 @@
+# ============================================================
+# Black Moss
+# Japanese linocut and sumi ink: deep forest moss, lichen green,
+# dried ochre, rusty orange and ember red. No blues, no whites.
+# Ported from dankunk/omarchy-black-moss-theme (MIT).
+# ============================================================
+
+accent     = "#8fb874"   # lichen green
+cursor     = "#8fb874"
+foreground = "#a8bc9e"
+background = "#0d110e"
+
+# terminal colours
+color0  = "#131d16"
+color1  = "#a83e36"   # ember red
+color2  = "#8fb874"
+color3  = "#b58e4c"   # dried ochre
+color4  = "#6e876c"
+color5  = "#c46a3a"   # rusty orange
+color6  = "#6e9e68"
+color7  = "#a8bc9e"
+color8  = "#435c46"
+color9  = "#c95348"
+color10 = "#a4cc88"
+color11 = "#cca55e"
+color12 = "#88a484"
+color13 = "#d67f4e"
+color14 = "#85b37e"
+color15 = "#b8caa8"
+
+# surfaces: sumi ink with a moss tint
+bg0 = "#0d110e"
+bg1 = "#131d16"
+bg2 = "#1b3022"
+bg3 = "#2b4031"
+fg0 = "#a8bc9e"
+fg1 = "#6e876c"
+
+accent_alt = "#c46a3a"   # rusty orange
+error   = "#c95348"
+warn    = "#b58e4c"
+info    = "#6e9e68"
+success = "#8fb874"
+
+border    = "#8fb874"
+accent_ws = "#b58e4c"   # dried ochre
+inactive  = "#435c46"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Yaru-sage-dark"
+vscode_theme  = "Black Moss"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#8fb874"
+zen_accent    = "#8fb874"
+
+# put these in ~/Pictures/Wallpapers/themes/black-moss/ (rename to match, or change here)
+wallpaper_dp1 = "01-tree-rings.webp"
+wallpaper_dp3 = "08-basalt-moss.webp"
