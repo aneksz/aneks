@@ -4,7 +4,8 @@
 # ~/Pictures/Wallpapers/themes/<theme>/ (the same folders apply-theme.sh uses).
 # Prints the theme folders that have at least one matching image, then "@@",
 # then the matching images. Taller-than-wide images are "portrait" (DP-3),
-# everything else "landscape" (DP-1).
+# everything else "landscape" (DP-1). A theme with no portrait images shows
+# its landscape ones under portrait instead, so every theme is listed there.
 # Each image's shape is measured once with ImageMagick and cached by
 # modification time, so later runs only measure new or changed files.
 # Without ImageMagick every image is listed for both screens.
@@ -23,8 +24,8 @@ if [[ -f $cache ]]; then
     while IFS=$'\t' read -r p m s; do seen_mtime[$p]=$m; seen_shape[$p]=$s; done < "$cache"
 fi
 
-files=() dirs=() new_cache=""
-declare -A dir_has
+new_cache=""
+declare -A dir_L dir_P dir_any    # per theme folder: its landscape / portrait / unknown images
 while IFS= read -r f; do
     m=$(stat -c %Y "$f" 2>/dev/null) || continue
     if [[ ${seen_mtime[$f]:-} == "$m" ]]; then
@@ -36,15 +37,29 @@ while IFS= read -r f; do
         s=?
     fi
     new_cache+="$f"$'\t'"$m"$'\t'"$s"$'\n'
-    if [[ $s == "?" || ($want == portrait && $s == P) || ($want != portrait && $s == L) ]]; then
-        files+=("$f")
-        d=${f#"$base"/}; d=${d%%/*}
-        [[ -n ${dir_has[$d]:-} ]] || { dir_has[$d]=1; dirs+=("$d"); }
-    fi
+    d=${f#"$base"/}; d=${d%%/*}
+    case $s in
+        L) dir_L[$d]+="$f"$'\n' ;;
+        P) dir_P[$d]+="$f"$'\n' ;;
+        *) dir_any[$d]+="$f"$'\n' ;;
+    esac
 done < <(find -L "$base" -mindepth 2 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) 2>/dev/null | sort)
 
 (( ${#identify[@]} )) && printf '%s' "$new_cache" > "$cache.tmp" && mv -f "$cache.tmp" "$cache"
 
-printf '%s\n' "${dirs[@]}" | sort
+dirs="" files=""
+while IFS= read -r d; do
+    [[ -n $d ]] || continue
+    if [[ $want == portrait ]]; then
+        list=${dir_P[$d]:-${dir_L[$d]:-}}
+    else
+        list=${dir_L[$d]:-}
+    fi
+    list+=${dir_any[$d]:-}
+    [[ -n $list ]] || continue
+    dirs+="$d"$'\n'; files+=$list
+done < <(printf '%s\n' "${!dir_L[@]}" "${!dir_P[@]}" "${!dir_any[@]}" | sort -u)
+
+printf '%s' "$dirs"
 echo "@@"
-printf '%s\n' "${files[@]}"
+printf '%s' "$files"
