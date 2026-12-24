@@ -9,25 +9,48 @@
 # Each image's shape is measured once with ImageMagick and cached by
 # modification time, so later runs only measure new or changed files.
 # Without ImageMagick every image is listed for both screens.
-want="${1:-landscape}"
+#
+# It also keeps small thumbnails for the pickers' tiles in
+# ~/.cache/wallpaper-thumbs/<theme>/<file>.jpg, made in the background for
+# new or changed images (the pickers fall back to the full image until then).
 base="$HOME/Pictures/Wallpapers/themes"
+thumbs="$HOME/.cache/wallpaper-thumbs"
+
+# ImageMagick 7 (magick) or 6 (identify / convert)
+if command -v magick >/dev/null; then identify=(magick identify); convert=(magick)
+elif command -v identify >/dev/null; then identify=(identify); convert=(convert)
+else identify=(); convert=(); fi
+
+# Background mode: make the thumbnails listed (one path per line) in file $2
+if [[ ${1:-} == --thumbs ]]; then
+    exec 9>"$thumbs/.lock"
+    flock -n 9 || { rm -f "$2"; exit 0; }    # another run is already on it
+    while IFS= read -r f; do
+        t="$thumbs/${f#"$base"/}.jpg"
+        mkdir -p "${t%/*}"
+        "${convert[@]}" "${f}[0]" -auto-orient -thumbnail "480x480^" -quality 82 "$t.part.jpg" 2>/dev/null \
+            && mv -f "$t.part.jpg" "$t"
+    done < "$2"
+    rm -f "$2"
+    exit 0
+fi
+
+want="${1:-landscape}"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/wallpaper-shapes.tsv"   # path<TAB>mtime<TAB>L|P
 mkdir -p "${cache%/*}"
-
-# ImageMagick 7 (magick identify) or 6 (identify)
-if command -v magick >/dev/null; then identify=(magick identify)
-elif command -v identify >/dev/null; then identify=(identify)
-else identify=(); fi
 
 declare -A seen_mtime seen_shape
 if [[ -f $cache ]]; then
     while IFS=$'\t' read -r p m s; do seen_mtime[$p]=$m; seen_shape[$p]=$s; done < "$cache"
 fi
 
-new_cache=""
+new_cache="" need_thumbs=""
 declare -A dir_L dir_P dir_any    # per theme folder: its landscape / portrait / unknown images
-while IFS= read -r f; do
-    m=$(stat -c %Y "$f" 2>/dev/null) || continue
+# find prints each file's modification time with it (one process for all)
+while IFS=$'\t' read -r m f; do
+    m=${m%%.*}
+    t="$thumbs/${f#"$base"/}.jpg"
+    [[ -f $t && ! $f -nt $t ]] || need_thumbs+="$f"$'\n'
     if [[ ${seen_mtime[$f]:-} == "$m" ]]; then
         s=${seen_shape[$f]}
     elif (( ${#identify[@]} )); then
@@ -43,7 +66,17 @@ while IFS= read -r f; do
         P) dir_P[$d]+="$f"$'\n' ;;
         *) dir_any[$d]+="$f"$'\n' ;;
     esac
-done < <(find -L "$base" -mindepth 2 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) 2>/dev/null | sort)
+done < <(find -L "$base" -mindepth 2 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) \
+           -not -path "*/.*" -printf '%T@\t%p\n' 2>/dev/null | sort -t $'\t' -k2)
+
+# Missing thumbnails: made by a detached copy of this script, so the list
+# below comes back straight away
+if [[ -n $need_thumbs ]] && (( ${#convert[@]} )); then
+    mkdir -p "$thumbs"
+    todo=$(mktemp "$thumbs/.todo.XXXXXX")
+    printf '%s' "$need_thumbs" > "$todo"
+    setsid -f "$0" --thumbs "$todo" </dev/null >/dev/null 2>&1
+fi
 
 (( ${#identify[@]} )) && printf '%s' "$new_cache" > "$cache.tmp" && mv -f "$cache.tmp" "$cache"
 

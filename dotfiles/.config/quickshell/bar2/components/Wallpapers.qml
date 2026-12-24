@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
+import Quickshell
 
 Item {
     id: root
@@ -15,6 +16,13 @@ Item {
     property string currentMonitor: "DP-1"
     property string currentResolutionFolder: "4K"
     property string currentThemeFolder: ""
+
+    // Thumbnails made by scripts/wallpapers.sh: ~/.cache/wallpaper-thumbs/<theme>/<file>.jpg
+    readonly property string thumbDir: Quickshell.env("HOME") + "/.cache/wallpaper-thumbs/"
+    function thumbFor(path) {
+        const i = path.lastIndexOf("/themes/")
+        return i < 0 ? path : thumbDir + path.slice(i + 8) + ".jpg"
+    }
 
     signal closeRequested()
     signal folderChanged(string folder)
@@ -225,10 +233,13 @@ Item {
                             Image {
                                 id: img
                                 anchors.fill: parent
-                                source: "file://" + cell.modelData
+                                // the small cached thumbnail; the full image until it exists
+                                property bool full: false
+                                source: "file://" + (full ? cell.modelData : root.thumbFor(cell.modelData))
+                                onStatusChanged: if (status === Image.Error && !full) full = true
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
-                                cache: false
+                                cache: true
                                 sourceSize.width: 400
                                 visible: false
                             }

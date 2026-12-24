@@ -39,6 +39,13 @@ ColumnLayout {
     onScreenIndexChanged: { folder = ""; pickingFolder = false; load(); }
     Component.onCompleted: load()
 
+    // Thumbnails made by scripts/wallpapers.sh: ~/.cache/wallpaper-thumbs/<theme>/<file>.jpg
+    readonly property string thumbDir: Quickshell.env("HOME") + "/.cache/wallpaper-thumbs/"
+    function thumbFor(path) {
+        const i = path.lastIndexOf("/themes/");
+        return i < 0 ? path : thumbDir + path.slice(i + 8) + ".jpg";
+    }
+
     function apply(path) {
         applied = path;
         Quickshell.execDetached(["sh", "-c",
@@ -210,7 +217,10 @@ ColumnLayout {
 
                 Image {
                     anchors.fill: parent
-                    source: "file://" + modelData
+                    // the small cached thumbnail; the full image until it exists
+                    property bool full: false
+                    source: "file://" + (full ? modelData : root.thumbFor(modelData))
+                    onStatusChanged: if (status === Image.Error && !full) full = true
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: true
