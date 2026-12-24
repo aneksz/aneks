@@ -21,12 +21,15 @@ color14 = "#a4ffff"
 color15 = "#ffffff"
 
 # extra keys used only by hypr.lua
+# Tiles and cards sit on Dracula's "current line" grey (#44475a), not its
+# bright comment blue, which white text and icons couldn't stand out on.
+# fg1 (secondary text) is a lighter comment blue, readable on those tiles.
 bg0 = "#282a36"
-bg1 = "#44475a"
-bg2 = "#6272a4"
-bg3 = "#6272a4"
+bg1 = "#343746"
+bg2 = "#44475a"
+bg3 = "#515469"
 fg0 = "#f8f8f2"
-fg1 = "#6272a4"
+fg1 = "#a1aacb"
 accent_alt = "#8be9fd"
 error = "#ff5555"
 warn = "#f1fa8c"

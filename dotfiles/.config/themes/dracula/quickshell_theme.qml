@@ -4,22 +4,22 @@ import QtQuick
 QtObject {
     // ---- what the theme-engine (bar2/Colors.qml consumer) actually reads ----
     readonly property color bg:            "#282a36"
-    readonly property color bg1:           "#44475a"
+    readonly property color bg1:           "#343746"
     readonly property color fg0:           "#f8f8f2"
-    readonly property color fg1:           "#6272a4"
+    readonly property color fg1:           "#a1aacb"
     readonly property color fg2:           "#f8f8f2"
     readonly property color fg3:           "#6272a4"
     readonly property color textPrimary:   "#f8f8f2"
-    readonly property color textSecondary: "#6272a4"
+    readonly property color textSecondary: "#a1aacb"
 
     readonly property color accent:      "#bd93f9"
-    readonly property color accentHover: "#6272a4"
+    readonly property color accentHover: "#515469"
     readonly property color border:      "#bd93f9"
     readonly property color activeWs:    "#bd93f9"
     readonly property color inactive:    "#6272a4"
 
     readonly property color surface:    "#21222c"
-    readonly property color surfaceAlt: "#6272a4"
+    readonly property color surfaceAlt: "#44475a"
 
     readonly property color green:   "#50fa7b"
     readonly property color red:     "#ff5555"
