@@ -3,7 +3,7 @@
   "displayName": "Aneks Themes",
   "description": "Hand-collected colour themes used by apply-theme.sh",
   "publisher": "aneks",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "engines": {
     "vscode": "^1.60.0"
   },
@@ -76,6 +76,11 @@
         "label": "Forest Night",
         "uiTheme": "vs-dark",
         "path": "./themes/forest-night-color-theme.json"
+      },
+      {
+        "label": "Snoopy",
+        "uiTheme": "vs",
+        "path": "./themes/snoopy-color-theme.json"
       }
     ]
   }
