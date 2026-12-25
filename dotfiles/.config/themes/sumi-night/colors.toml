@@ -1,0 +1,60 @@
+# ============================================================
+# Sumi Night
+# Ivory ink on charcoal paper, ink-wash colours, one vermilion seal.
+# Ported from erikrjohansson/omarchy-sumi-night-theme (MIT).
+# ============================================================
+
+accent     = "#d4523b"   # vermilion seal
+cursor     = "#e6dfd0"
+foreground = "#e6dfd0"
+background = "#16171b"
+
+# terminal colours (the original's ink-wash roles)
+color0  = "#202126"
+color1  = "#d4523b"
+color2  = "#a3ab8c"
+color3  = "#cbb48a"
+color4  = "#929fb0"
+color5  = "#b394a3"
+color6  = "#95aba7"
+color7  = "#e6dfd0"
+color8  = "#6a6762"
+color9  = "#db705c"
+color10 = "#b6bca4"
+color11 = "#d8c6a6"
+color12 = "#aab4c1"
+color13 = "#c4acb8"
+color14 = "#acbdba"
+color15 = "#f7f2e6"
+
+# surfaces: charcoal paper
+bg0 = "#16171b"
+bg1 = "#202126"
+bg2 = "#28292f"
+bg3 = "#35353b"
+fg0 = "#e6dfd0"
+fg1 = "#9a958b"
+
+accent_alt = "#cbb48a"   # ink-wash ochre
+error   = "#db705c"
+warn    = "#c98f6a"
+info    = "#95aba7"
+success = "#a3ab8c"
+
+border    = "#b84936"   # seal softened into the paper
+accent_ws = "#95aba7"   # ink-wash teal
+inactive  = "#444343"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Tela-red-dark"
+vscode_theme  = "Sumi Night"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#d4523b"
+zen_accent    = "#d4523b"
+
+# put these in ~/Pictures/Wallpapers/themes/sumi-night/ (rename to match, or change here)
+wallpaper_dp1 = "1-plum-branch.webp"
+wallpaper_dp3 = "2-enso.webp"

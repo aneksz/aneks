@@ -3,7 +3,7 @@
   "displayName": "Aneks Themes",
   "description": "Hand-collected colour themes used by apply-theme.sh",
   "publisher": "aneks",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "engines": {
     "vscode": "^1.60.0"
   },
@@ -86,6 +86,11 @@
         "label": "Sumi",
         "uiTheme": "vs-dark",
         "path": "./themes/sumi-color-theme.json"
+      },
+      {
+        "label": "Sumi Night",
+        "uiTheme": "vs-dark",
+        "path": "./themes/sumi-night-color-theme.json"
       }
     ]
   }
