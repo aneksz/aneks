@@ -11,6 +11,12 @@
     modesetting.enable = true;
     open = true;
     package = config.boot.kernelPackages.nvidiaPackages.latest;
+
+    # Save the GPU's memory to disk across sleep and restore it on wake
+    # (NVreg_PreserveVideoMemoryAllocations + the nvidia-suspend/resume/
+    # hibernate services). Without it, textures apps keep on the GPU can come
+    # back garbage after resume, e.g. kitty drawing every letter as a block.
+    powerManagement.enable = true;
   };
 
   # VA-API: hardware video decoding on the GPU (used by Firefox, VLC, mpv...)
