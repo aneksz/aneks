@@ -3,7 +3,7 @@
   "displayName": "Aneks Themes",
   "description": "Hand-collected colour themes used by apply-theme.sh",
   "publisher": "aneks",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "engines": {
     "vscode": "^1.60.0"
   },
@@ -81,6 +81,11 @@
         "label": "Snoopy",
         "uiTheme": "vs",
         "path": "./themes/snoopy-color-theme.json"
+      },
+      {
+        "label": "Sumi",
+        "uiTheme": "vs-dark",
+        "path": "./themes/sumi-color-theme.json"
       }
     ]
   }

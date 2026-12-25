@@ -1,0 +1,63 @@
+# ============================================================
+# Sumi
+# Silver text, steel blue and silver mint on ink black, with a
+# warm cream window rim.
+# Ported from HANCORE-linux/omarchy-sumi-theme (MIT).
+# The original has no red (its "red" is cream); the terminal keeps
+# that, but bar errors use a soft coral so they still stand out.
+# ============================================================
+
+accent     = "#c4d0d3"   # silver
+cursor     = "#c4d0d3"
+foreground = "#d5dad9"
+background = "#030706"
+
+# terminal colours (as the original)
+color0  = "#030706"
+color1  = "#fef9ea"   # cream white
+color2  = "#a1cebc"   # celadon
+color3  = "#697d94"   # steel blue
+color4  = "#9fb4c6"   # smoke blue
+color5  = "#b5c8bd"   # silver mint
+color6  = "#89c2bd"   # turquoise
+color7  = "#d5dad9"
+color8  = "#7f908c"
+color9  = "#fffcf5"
+color10 = "#b6e3d1"
+color11 = "#7c90a8"
+color12 = "#b3c9db"
+color13 = "#caddd2"
+color14 = "#9dd7d2"
+color15 = "#eef1f0"
+
+# surfaces: ink black with a green-grey cast
+bg0 = "#030706"
+bg1 = "#0e1514"
+bg2 = "#182120"
+bg3 = "#2b3030"
+fg0 = "#d5dad9"
+fg1 = "#8e9e9a"
+
+accent_alt = "#a1cebc"   # silver mint
+error   = "#d98e80"
+warn    = "#c7bdad"
+info    = "#89c2bd"
+success = "#a1cebc"
+
+border    = "#f2e9e5"   # warm cream rim
+accent_ws = "#9fb4c6"   # smoke blue
+inactive  = "#3b4847"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Yaru-sage-dark"
+vscode_theme  = "Sumi"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#c4d0d3"
+zen_accent    = "#c4d0d3"
+
+# put these in ~/Pictures/Wallpapers/themes/sumi/ (rename to match, or change here)
+wallpaper_dp1 = "1-gravity.webp"
+wallpaper_dp3 = "7-sumi.webp"
