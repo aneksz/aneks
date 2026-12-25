@@ -3,6 +3,7 @@
 // wallpaper and colours. Click one to apply it with apply-theme.sh.
 // Type to filter (the search box in the top right has the keyboard as soon
 // as the tab opens); Enter applies the first match, Esc clears the search.
+// The shuffle button applies a random theme (from the matches, if searching).
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -35,6 +36,13 @@ ColumnLayout {
         Quickshell.execDetached(["sh", "-c",
             'echo "$1" > "$HOME/.config/.current_theme" && "$HOME/.config/themes/apply-theme.sh" "$1"', "sh", name]);
         applyTimeout.restart();
+    }
+
+    // A random theme other than the current one, from what's shown
+    function applyRandom() {
+        const pool = shown.filter(t => t.name !== current);
+        if (pool.length > 0)
+            apply(pool[Math.floor(Math.random() * pool.length)].name);
     }
 
     function pretty(name) {
@@ -73,9 +81,19 @@ ColumnLayout {
         Layout.fillWidth: true
         icon: "palette"
         title: "Themes"
+        // "Current: Sumi · 42 themes" (or "3 of 42" while searching)
+        readonly property string count: root.filter.trim() !== ""
+            ? root.shown.length + " of " + root.themes.length
+            : root.themes.length + " themes"
         subtitle: root.applying !== "" ? "Applying " + root.pretty(root.applying) + "…"
-                : root.current !== "" ? "Current: " + root.pretty(root.current) : root.themes.length + " themes"
+                : root.current !== "" ? "Current: " + root.pretty(root.current) + " · " + count : count
         extras: [
+            IconButton {
+                theme: root.theme
+                icon: "shuffle"
+                size: 32
+                onClicked: root.applyRandom()
+            },
             // Search pill, as in the Island bar's switcher
             Rectangle {
                 width: 150

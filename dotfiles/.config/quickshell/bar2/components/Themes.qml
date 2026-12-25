@@ -254,7 +254,11 @@ Item {
                     color: theme.fg0
                 }
                 Text {
-                    text: root.selectedTheme !== "" ? "Current: " + root.selectedTheme : root.themeList.length + " available"
+                    // "Current: sumi · 42 themes" (or "3 of 42" while filtering)
+                    readonly property string count: root.filterText !== ""
+                        ? root.shownList.length + " of " + root.themeList.length
+                        : root.themeList.length + " themes"
+                    text: root.selectedTheme !== "" ? "Current: " + root.selectedTheme + " · " + count : count
                     font.family: theme.font
                     font.pixelSize: 13
                     color: theme.fg1
