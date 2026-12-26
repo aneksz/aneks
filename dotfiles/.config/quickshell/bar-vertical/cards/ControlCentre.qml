@@ -463,13 +463,17 @@ RowLayout {
                 }
             }
 
-            // Clock and weather
+            // Clock and weather. With nothing playing it stretches into the
+            // media tile's space, so the rest of today's forecast shows under
+            // the clock (next 24 h, every 3 h)
             Rectangle {
+                id: todayTile
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 implicitHeight: 70
                 radius: 14
                 color: root.theme.surfaceAlt
+                readonly property bool roomy: height >= 150 && root.weather.hours.length > 0
 
                 SystemClock {
                     id: clock
@@ -477,11 +481,15 @@ RowLayout {
                 }
 
                 RowLayout {
+                    id: todayRow
                     anchors {
-                        fill: parent
+                        left: parent.left
+                        right: parent.right
+                        top: parent.top
                         leftMargin: 16
                         rightMargin: 16
                     }
+                    height: todayTile.roomy ? 76 : todayTile.height
                     spacing: 14
                     Text {
                         text: Qt.formatTime(clock.date, "hh:mm")
@@ -527,6 +535,67 @@ RowLayout {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.tab = "weather"
+                        }
+                    }
+                }
+
+                // The rest of today: a divider, then one column per 3 hours
+                Item {
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        top: todayRow.bottom
+                        bottom: parent.bottom
+                        leftMargin: 16
+                        rightMargin: 16
+                        bottomMargin: 12
+                    }
+                    visible: opacity > 0
+                    opacity: todayTile.roomy ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 180 } }
+
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: Qt.rgba(root.theme.fg.r, root.theme.fg.g, root.theme.fg.b, 0.08)
+                    }
+                    RowLayout {
+                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: 1 }
+                        spacing: 0
+                        Repeater {
+                            model: root.weather.hours
+                            ColumnLayout {
+                                required property var modelData
+                                required property int index
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignVCenter
+                                spacing: 4
+                                Text {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    text: modelData.time
+                                    color: index === 0 ? root.theme.accent : root.theme.fg1
+                                    font { family: root.theme.font; pixelSize: 11; weight: index === 0 ? Font.DemiBold : Font.Normal }
+                                }
+                                Text {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    text: root.weather.iconFor(modelData.code, modelData.day)
+                                    color: index === 0 ? root.theme.accent : root.theme.fg1
+                                    font { family: "Material Symbols Outlined"; pixelSize: 22 }
+                                }
+                                Text {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    text: modelData.temp + "°"
+                                    color: root.theme.fg
+                                    font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold; features: { "tnum": 1 } }
+                                }
+                                // chance of rain, when it's worth mentioning
+                                Text {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    text: modelData.rain >= 20 ? modelData.rain + "%" : " "
+                                    color: root.theme.info !== undefined ? root.theme.info : root.theme.accent
+                                    font { family: root.theme.font; pixelSize: 10 }
+                                }
+                            }
                         }
                     }
                 }
