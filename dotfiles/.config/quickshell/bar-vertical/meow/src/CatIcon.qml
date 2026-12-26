@@ -24,11 +24,23 @@ Item {
   property int lookDirection: 0
   readonly property real pawStroke: 0.6
   readonly property var badge: Frames.badge(root.pose, root.frameIndex, root.mirrored)
-  // aneks: how far her drawn outline's centre is from the middle of the icon,
+  // aneks: how far her drawing's centre is from the middle of the icon,
   // in pixels (the sitting drawing uses only the left of its box, for one).
   // The side bar adds this to centre what's drawn rather than the box.
   readonly property real artOffsetX: {
-    const nums = String(Frames.body(root.pose, root.frameIndex)).match(/-?\d+(\.\d+)?/g) || []
+    // her outline plus anything she's holding (floating extras like hearts
+    // and notes don't count)
+    const f = root.frameIndex
+    const held = root.pose === "coding" ? Frames.laptopProp() + Frames.typingPaws(f)
+      : root.pose === "writing" ? Frames.clipboardProp() + Frames.writingArm(f) + Frames.pencilBody(f) + Frames.writingPaw(f)
+      : root.pose === "movie" ? Frames.popcornBucket() + Frames.popcornTop(f)
+      : root.pose === "gaming" ? Frames.gamepadProp(f)
+      : root.pose === "reading" ? Frames.bookProp()
+      : root.pose === "yarn" ? Frames.yarnBall(f)
+      : root.pose === "boxSit" ? Frames.boxProp()
+      : root.pose === "eat" ? Frames.fish(f)
+      : ""
+    const nums = (String(Frames.body(root.pose, f)) + " " + Frames.reactionPaw(root.pose, f) + " " + held).match(/-?\d+(\.\d+)?/g) || []
     let lo = Infinity, hi = -Infinity
     for (let i = 0; i + 1 < nums.length; i += 2) {
       const x = Number(nums[i])
