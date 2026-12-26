@@ -3,7 +3,7 @@
 // keyboard so the cat can be renamed. Clicking elsewhere closes it.
 import QtQuick
 import Quickshell
-import qs.Commons as Commons
+import "../Commons" as Commons
 
 PopupWindow {
     id: root

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
-import qs.Commons as Commons
+import "../../../Commons" as Commons
 import "../core/CatFrames.js" as Frames
 
 Item {

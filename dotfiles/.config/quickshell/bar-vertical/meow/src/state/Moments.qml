@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import qs.Commons as Commons
+import "../../../Commons" as Commons
 
 Singleton {
   id: root

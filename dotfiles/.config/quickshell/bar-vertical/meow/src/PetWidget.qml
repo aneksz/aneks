@@ -5,9 +5,9 @@ import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import qs.Commons
-import qs.Commons as Commons
-import qs.Ui
+import "../../Commons"
+import "../../Commons" as Commons
+import "../../Ui"
 import "components"
 import "core/Pet.js" as Pet
 import "core/Care.js" as Care

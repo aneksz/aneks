@@ -1,7 +1,7 @@
 // Stand-in for Omarchy's qs.Ui TextField (Meowarchy cat, meow/): the pet
 // card's rename box, styled like the bar's search fields.
 import QtQuick
-import qs.Commons as Commons
+import "../Commons" as Commons
 
 Rectangle {
     id: root

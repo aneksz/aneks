@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Commons
+import "../../../Commons"
 import "../core/Care.js" as Care
 
 Singleton {

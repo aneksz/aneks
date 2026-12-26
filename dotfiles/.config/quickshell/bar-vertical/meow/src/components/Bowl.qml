@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Shapes
-import qs.Commons
-import qs.Commons as Commons
-import qs.Ui
+import "../../../Commons"
+import "../../../Commons" as Commons
+import "../../../Ui"
 
 Item {
   id: root
