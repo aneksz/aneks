@@ -347,6 +347,24 @@ PanelWindow {
             onMiddleClicked: bar.media.toggle()
         }
 
+        // ── Cat (Meowarchy, meow/) ────────────────────────────────
+        // Top bar only for now: lives at the right end of the middle space,
+        // and steps out of the way when there's no room beside the media.
+        Loader {
+            id: catLoader
+            active: bar.horizontal
+            source: "meow/src/PetWidget.qml"
+            anchors.right: middle.right
+            anchors.verticalCenter: middle.verticalCenter
+            readonly property real room: (middle.width - (mediaCell.fits && mediaCell.visible ? mediaCell.implicitWidth : 0)) / 2 - 8
+            readonly property bool fits: !!item && room >= item.implicitWidth
+            visible: fits
+            onLoaded: {
+                item.vertical = false;
+                item.barSize = Qt.binding(() => bar.barWidth);
+            }
+        }
+
         // ── End (bottom of the side bar, right of the top bar) ──
         Line {
             id: bottomColumn
