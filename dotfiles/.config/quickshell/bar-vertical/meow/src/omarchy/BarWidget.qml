@@ -9,6 +9,7 @@ Item {
     property bool vertical: false
     property real barSize: 42           // bar thickness
     property bool underFullscreen: false
+    property var morph                  // the bar's CardMorph: the pet card grows out of it
     // what the cat reads off the bar: the colour she's drawn in by default
     property QtObject bar: QtObject {
         readonly property color barForeground: Commons.Color.foreground

@@ -26,6 +26,7 @@ Item {
     property var repo                    // services/Repo.qml (git + update counts)
     property var timer                   // services/TimerService.qml
     property var polkit: null            // Bar's PolkitAgent, while it asks for a password
+    property Item petPanel: null         // the cat's card content (meow/src/omarchy/KeyboardPanel.qml)
     property Item barRect                // the bar's background, for colour and bounds
     property string edge: "left"         // which edge the bar is on: "left" or "top"
     readonly property bool horizontal: edge === "top"
@@ -295,7 +296,8 @@ Item {
                     network: networkCard, bluetooth: bluetoothCard, volume: volumeCard,
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
                     battery: batteryPanel,
-                    launcher: launcherCard, osd: osdCard, nowplaying: nowPlayingCard, tray: trayCard, power: powerPanel, timer: timerPanel, auth: authPanel
+                    launcher: launcherCard, osd: osdCard, nowplaying: nowPlayingCard, tray: trayCard, power: powerPanel, timer: timerPanel, auth: authPanel,
+                    pet: petCard
                 })[root.shownKind] ?? null
             }
         }
@@ -382,6 +384,31 @@ Item {
         Item {
             implicitWidth: 540; implicitHeight: 370
             BatteryModule { anchors.fill: parent; theme: root.theme }
+        }
+    }
+    // The cat's pet card (Meowarchy, meow/): her own card content, borrowed
+    // from the cat while this is open and handed back when it closes
+    Component {
+        id: petCard
+        Item {
+            id: pet
+            readonly property Item panel: root.petPanel
+            implicitWidth: panel ? panel.contentWidth : 0
+            implicitHeight: panel ? panel.contentHeight : 0
+            property Item borrowed: null
+            function take() {
+                if (!panel || borrowed === panel.body)
+                    return;
+                borrowed = panel.body;
+                borrowed.parent = pet;
+                borrowed.x = 0;
+                borrowed.y = 0;
+                if (panel.focusTarget)
+                    Qt.callLater(() => { if (pet.panel && pet.panel.focusTarget) pet.panel.focusTarget.forceActiveFocus(); });
+            }
+            onPanelChanged: take()
+            Component.onCompleted: take()
+            Component.onDestruction: if (borrowed && panel) borrowed.parent = panel
         }
     }
     // bar2's timer panel: set, run, pause, snooze

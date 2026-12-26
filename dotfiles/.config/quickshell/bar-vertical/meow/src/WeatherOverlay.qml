@@ -271,8 +271,10 @@ Item {
   }
 
   // ---- Back layer: subtle sky tint, sun/moon/stars, lightning, wind streaks, mist wisps
+  // aneks: off; on this bar the tinted band behind her lane looked like a
+  // stray rectangle. Rain, snow, sun/moon and the rest still show.
   Rectangle {
-    visible: root.isBack && root.active
+    visible: false
     anchors.fill: parent
     gradient: Gradient {
       GradientStop { position: 0.0; color: Qt.alpha(root.tintColor, root.theme === "storm" ? 0.11 : 0.07) }

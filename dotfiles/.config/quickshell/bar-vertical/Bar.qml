@@ -362,6 +362,7 @@ PanelWindow {
             onLoaded: {
                 item.vertical = false;
                 item.barSize = Qt.binding(() => bar.barWidth);
+                item.morph = Qt.binding(() => bar.morph);
             }
         }
 
