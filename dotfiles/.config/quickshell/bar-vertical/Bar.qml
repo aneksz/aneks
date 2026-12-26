@@ -348,7 +348,7 @@ PanelWindow {
                     duration: 150
                 }
             }
-            titleLength: bar.horizontal ? Math.max(0, Math.min(300, middle.width - 90)) : Math.max(0, Math.min(170, mediaArea.height - 60))
+            titleLength: bar.horizontal ? Math.max(0, Math.min(300, middle.width - 90)) : Math.max(0, Math.min(170, mediaArea.height - mediaCell.chrome - 4))
             theme: bar.theme
             media: bar.media
             active: morph?.kind === "media"
@@ -371,9 +371,11 @@ PanelWindow {
             readonly property bool mediaShown: mediaCell.fits && mediaCell.visible
             // top bar: the gap beside the centred media; side bar: her
             // reserved spot (see mediaArea), as long as the media still fits
+            // (side bar: the media's title is kept short enough to leave
+            // her spot free, so only the bar's own height matters)
             readonly property real room: bar.horizontal
                 ? (middle.width - (mediaShown ? mediaCell.implicitWidth : 0)) / 2 - 8
-                : middle.height - (mediaShown ? mediaCell.implicitHeight + 8 : 0)
+                : middle.height - (mediaShown ? mediaCell.chrome + 8 : 0)
             readonly property bool fits: !!item && room >= (bar.horizontal ? item.implicitWidth : item.implicitHeight)
             visible: fits
             onLoaded: {

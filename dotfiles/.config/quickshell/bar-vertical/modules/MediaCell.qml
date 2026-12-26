@@ -34,6 +34,10 @@ Item {
 
     visible: media && media.player !== null
     property int titleLength: 170
+    // Side bar: the cell's height without the title (padding, icon, Cava),
+    // so the bar can work out how long the title may be
+    readonly property real chrome: 14 + icon.implicitHeight + column.spacing
+        + (wave.visible ? wave.implicitHeight + column.spacing : 0)
     implicitWidth: horizontal ? (visible ? column.implicitWidth + 20 : 0) : 38
     implicitHeight: horizontal ? 38 : (visible ? column.implicitHeight + 14 : 0)
     Behavior on implicitWidth {
