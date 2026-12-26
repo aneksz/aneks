@@ -1,0 +1,61 @@
+# ============================================================
+# Gruvbox Light
+# Warm cream paper, Gruvbox's dark-brown ink, teal-blue accent.
+# Palette from bjarneo/omarchy-gruvbox-light-v2-theme (the standard
+# Gruvbox light colours).
+# ============================================================
+
+accent     = "#076678"   # Gruvbox blue
+cursor     = "#3c3836"
+foreground = "#3c3836"
+background = "#fbf1c7"
+
+# terminal colours (darker shades, for a light background)
+color0  = "#ebdab2"
+color1  = "#9d0006"
+color2  = "#79740e"
+color3  = "#b57614"
+color4  = "#076678"
+color5  = "#8f3f71"
+color6  = "#427b58"
+color7  = "#5b564d"
+color8  = "#8c8673"
+color9  = "#8b0b0f"
+color10 = "#6d6916"
+color11 = "#9e6a1a"
+color12 = "#115d6b"
+color13 = "#7f3e66"
+color14 = "#416e52"
+color15 = "#2c2927"
+
+# surfaces: cream paper, a step darker for cards and tiles
+bg0 = "#fbf1c7"
+bg1 = "#ece3bb"
+bg2 = "#e2d8b0"
+bg3 = "#d5cba4"
+fg0 = "#3c3836"
+fg1 = "#5b564d"
+
+accent_alt = "#af3a03"   # Gruvbox orange
+error   = "#9d0006"
+warn    = "#b57614"
+info    = "#076678"
+success = "#79740e"
+
+border    = "#076678"
+accent_ws = "#af3a03"   # orange
+inactive  = "#b1a98e"
+
+# non-colour metadata
+color_scheme  = "prefer-light"
+gtk_theme     = "Adwaita"
+icon_theme    = "Yaru-prussiangreen"
+vscode_theme  = "Gruvbox Light Hard"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#fbf1c7"
+zen_accent    = "#076678"
+
+# put these in ~/Pictures/Wallpapers/themes/gruvbox-light/
+wallpaper_dp1 = "1-timberline.webp"
+wallpaper_dp3 = "1-timberline-portrait.jpg"
