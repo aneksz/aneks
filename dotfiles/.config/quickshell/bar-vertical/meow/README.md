@@ -1,5 +1,9 @@
 # Meowarchy (vendored)
 
+Top bar: she walks along the right end of the middle space. Side bar: she
+sits at the bottom of it with her bowl underneath (upstream's vertical
+layout: no walking or laser there). Her pet card is the bar's "pet" card.
+
 A tiny cat that lives in the bar, from
 [19Naveen/Meowarchy](https://github.com/19Naveen/Meowarchy) (MIT, see LICENSE),
 commit 4457e86 (21 Dec 2026). `src/`, `config/` and `i18n/` are upstream's,

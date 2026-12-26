@@ -899,7 +899,9 @@ BarWidget {
   Bowl {
     id: bowl
     x: root.vertical ? (root.width - width) / 2 : (root.bowlLeft ? 0 : root.width - width)
-    y: root.vertical ? root.height - height : (root.height - height) / 2
+    // aneks: lifted on the top bar; the dish is drawn a little below its
+    // centre, which left it sitting lower than the bar's other icons
+    y: root.vertical ? root.height - height : (root.height - height) / 2 - Style.space(3)
     width: Math.min(implicitWidth, root.width)
     height: implicitHeight
     bar: root.bar

@@ -348,19 +348,23 @@ PanelWindow {
         }
 
         // ── Cat (Meowarchy, meow/) ────────────────────────────────
-        // Top bar only for now: lives at the right end of the middle space,
-        // and steps out of the way when there's no room beside the media.
+        // Top bar: at the right end of the middle space, walking along it.
+        // Side bar: sitting at the bottom of the middle space, her bowl
+        // under her (the plugin's own upright layout). Either way she steps
+        // out of view when there's no room beside the media.
         Loader {
             id: catLoader
-            active: bar.horizontal
             source: "meow/src/PetWidget.qml"
-            anchors.right: middle.right
-            anchors.verticalCenter: middle.verticalCenter
-            readonly property real room: (middle.width - (mediaCell.fits && mediaCell.visible ? mediaCell.implicitWidth : 0)) / 2 - 8
-            readonly property bool fits: !!item && room >= item.implicitWidth
+            x: bar.horizontal ? middle.x + middle.width - width : (parent.width - width) / 2
+            y: bar.horizontal ? (parent.height - height) / 2 : middle.y + middle.height - height
+            readonly property bool mediaShown: mediaCell.fits && mediaCell.visible
+            readonly property real room: bar.horizontal
+                ? (middle.width - (mediaShown ? mediaCell.implicitWidth : 0)) / 2 - 8
+                : (middle.height - (mediaShown ? mediaCell.implicitHeight : 0)) / 2 - 8
+            readonly property bool fits: !!item && room >= (bar.horizontal ? item.implicitWidth : item.implicitHeight)
             visible: fits
             onLoaded: {
-                item.vertical = false;
+                item.vertical = Qt.binding(() => !bar.horizontal);
                 item.barSize = Qt.binding(() => bar.barWidth);
                 item.morph = Qt.binding(() => bar.morph);
             }
