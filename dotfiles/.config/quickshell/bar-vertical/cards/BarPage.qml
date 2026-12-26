@@ -88,7 +88,7 @@ ColumnLayout {
                     onMoved: v => root.settings.radius = v
                 }
                 SliderRow {
-                    label: "Background opacity"
+                    label: "Background opacity (bar and cards)"
                     from: 30; to: 100; step: 5
                     value: root.settings ? Math.round(root.settings.bgOpacity * 100) : 100
                     text: value + "%"

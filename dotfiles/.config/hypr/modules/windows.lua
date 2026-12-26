@@ -91,6 +91,18 @@ hl.layer_rule({
     ignore_alpha = 0.5,
 })
 
+-- The side/top bar and its cards (bar-vertical, bar-vertical-cards): frosted
+-- when the Bar tab's background opacity is turned down. ignore_alpha stays
+-- below that setting's 30% minimum, so the see-through bar still blurs.
+hl.layer_rule({
+    match = {
+        namespace = "^bar-vertical",
+    },
+
+    blur = true,
+    ignore_alpha = 0.2,
+})
+
 hl.window_rule({ 
     match = { class = "^libreoffice-.*" }, 
     no_blur = true,

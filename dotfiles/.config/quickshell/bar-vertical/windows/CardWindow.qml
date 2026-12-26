@@ -67,6 +67,7 @@ PanelWindow {
         theme: root.theme
         service: root.notifications
         morph: morph
+        barSettings: root.barSettings
         barRect: root.barRect
         edge: root.edge
     }

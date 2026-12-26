@@ -15,6 +15,8 @@ Item {
     property var service                 // services/Notifications.qml
     property var morph                   // CardMorph, to stay out of its way
     property Item barRect
+    property var barSettings             // the Bar tab: background opacity
+    readonly property real bgOpacity: barSettings ? barSettings.bgOpacity : 1
     property string edge: "left"         // "left" or "top"
     readonly property bool horizontal: edge === "top"
 
@@ -53,12 +55,6 @@ Item {
         Behavior on x { enabled: root.horizontal; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
         Behavior on y { enabled: !root.horizontal; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
 
-        Rectangle { anchors.fill: parent; radius: 18; color: root.theme.bg }
-        Rectangle {
-            width: root.horizontal ? parent.width : Math.min(parent.width, 20)
-            height: root.horizontal ? Math.min(parent.height, 20) : parent.height
-            color: root.theme.bg
-        }
 
         Column {
             id: stack
@@ -96,22 +92,68 @@ Item {
         }
     }
 
-    Fillet {
-        flip: root.horizontal
-        mirror: root.horizontal
-        r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
-        fill: root.theme.bg
+    // The card's shape: body plus the curves into the bar, drawn under the
+    // content. It follows the bar's background opacity (Bar tab), drawn as
+    // one layer so the overlapping pieces don't show as darker stripes, and
+    // while see-through it tucks just 1px under the bar instead of 4px.
+    Item {
+        id: shell
+        // just the card and its curves (a small layer, not the whole screen)
+        readonly property real pad: root.fillet + 2
+        x: blob.x - pad
+        y: blob.y - pad
+        width: blob.width + pad * 2
+        height: blob.height + pad * 2
+        z: -1
         visible: blob.visible
-        x: root.horizontal ? blob.x - r + 1 : blob.x + 3
-        y: root.horizontal ? blob.y + 3 : blob.y - r + 1
-    }
-    Fillet {
-        flip: true
-        r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
-        fill: root.theme.bg
-        visible: blob.visible
-        x: root.horizontal ? blob.x + blob.width - 1 : blob.x + 3
-        y: root.horizontal ? blob.y + 3 : blob.y + blob.height - 1
+        opacity: root.bgOpacity
+        layer.enabled: opacity < 1
+        readonly property real tuck: opacity < 1 ? 3 : 0
+        readonly property real bx: blob.x + (root.horizontal ? 0 : tuck)
+        readonly property real by: blob.y + (root.horizontal ? tuck : 0)
+        readonly property real bw: Math.max(0, blob.width - (root.horizontal ? 0 : tuck))
+        readonly property real bh: Math.max(0, blob.height - (root.horizontal ? tuck : 0))
+
+        Item {
+            x: -shell.x
+            y: -shell.y
+            // children placed in the morph's coordinates
+
+            // Body: rounded away from the bar, square where it joins the bar
+            Rectangle {
+                x: shell.bx
+                y: shell.by
+                width: shell.bw
+                height: shell.bh
+                radius: 18
+                color: root.theme.bg
+            }
+            Rectangle {
+                x: shell.bx
+                y: shell.by
+                width: root.horizontal ? shell.bw : Math.min(shell.bw, 20)
+                height: root.horizontal ? Math.min(shell.bh, 20) : shell.bh
+                color: root.theme.bg
+            }
+
+            Fillet {
+                flip: root.horizontal
+                mirror: root.horizontal
+                r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
+                fill: root.theme.bg
+                visible: blob.visible
+                x: root.horizontal ? blob.x - r + 1 : blob.x + 3
+                y: root.horizontal ? blob.y + 3 : blob.y - r + 1
+            }
+            Fillet {
+                flip: true
+                r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
+                fill: root.theme.bg
+                visible: blob.visible
+                x: root.horizontal ? blob.x + blob.width - 1 : blob.x + 3
+                y: root.horizontal ? blob.y + 3 : blob.y + blob.height - 1
+            }
+        }
     }
 
     // For the window's input mask
