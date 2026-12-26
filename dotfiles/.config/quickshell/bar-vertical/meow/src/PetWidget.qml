@@ -1432,7 +1432,8 @@ BarWidget {
       ? (root.bowlLeft ? -Style.space(5) : Style.space(5)) : 0
     x: root.laneX + (root.vertical ? (root.width - width) / 2 : (root.action === "careLeave" || root.action === "careReturn"
       ? Math.max(-width - root.laneX, Math.min(root.travel, root.catX)) : Math.max(0, Math.min(root.travel, root.catX))) + eatReach)
-    y: root.vertical ? Math.max(0, (root.height - bowl.height - height) / 2) : (root.height - height) / 2
+    // aneks: 1px up on the top bar, where her drawing sat a touch below centre
+    y: root.vertical ? Math.max(0, (root.height - bowl.height - height) / 2) : (root.height - height) / 2 - 1
     pose: root.displayPose
     frameIndex: root.eyesCovered ? 0
       : root.cameraPeeking ? 1
