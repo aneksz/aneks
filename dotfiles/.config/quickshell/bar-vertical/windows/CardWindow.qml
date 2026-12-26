@@ -19,6 +19,7 @@ PanelWindow {
     property var weather
     property var notifications
     property var toggles
+    property var barSettings
     property var repo
     property var timer                   // services/TimerService.qml
     property Item barRect                // the bar's background (in the bar's window)
@@ -80,6 +81,7 @@ PanelWindow {
         weather: root.weather
         notifications: root.notifications
         toggles: root.toggles
+        barSettings: root.barSettings
         repo: root.repo
         timer: root.timer
         barRect: root.barRect

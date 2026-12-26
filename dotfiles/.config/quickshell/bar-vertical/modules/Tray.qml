@@ -15,7 +15,8 @@ Item {
     property var morph                   // CardMorph: menus grow out of the bar
     property bool horizontal: false
 
-    visible: SystemTray.items.values.length > 0
+    property bool allowed: true          // the Bar tab can switch it off
+    visible: allowed && SystemTray.items.values.length > 0
     implicitWidth: horizontal ? (visible ? column.implicitWidth + 12 : 0) : 38
     implicitHeight: horizontal ? 38 : (visible ? column.implicitHeight + 12 : 0)
 

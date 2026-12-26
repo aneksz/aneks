@@ -36,8 +36,13 @@ PanelWindow {
     readonly property bool horizontal: edge === "top"
     readonly property Item background: bg
 
-    readonly property int gap: 10         // distance from the screen edges
-    readonly property int barWidth: 42   // thickness, whichever way the bar runs
+    // Size and shape come from the control centre's Bar tab (BarSettings)
+    property var settings: null
+    readonly property int gap: settings ? settings.gap : 10              // distance from the screen edges
+    readonly property int barWidth: settings ? settings.thickness : 42   // thickness, whichever way the bar runs
+    function shows(id) {
+        return !settings || settings.shows(id);
+    }
 
     WlrLayershell.namespace: "bar-vertical"
     anchors {
@@ -48,7 +53,8 @@ PanelWindow {
     }
     implicitWidth: horizontal ? 0 : barWidth + gap
     implicitHeight: horizontal ? barWidth + gap : 0
-    exclusiveZone: barWidth + gap / 2
+    // Bar tab "Reserve space" off: windows go right up to (under) the bar
+    exclusiveZone: !settings || settings.reserve ? barWidth + gap / 2 : 0
     color: "transparent"
 
     // ── Audio / Bluetooth state ─────────────────────────────────
@@ -233,8 +239,10 @@ PanelWindow {
         y: bar.gap
         width: bar.horizontal ? parent.width - bar.gap * 2 : bar.barWidth
         height: bar.horizontal ? bar.barWidth : parent.height - bar.gap * 2
-        radius: 16
-        color: bar.theme.bg
+        radius: bar.settings ? bar.settings.radius : 16
+        color: Qt.alpha(bar.theme.bg, bar.settings ? bar.settings.bgOpacity : 1)
+        border.width: bar.settings && bar.settings.outline ? 1 : 0
+        border.color: Qt.alpha(bar.theme.accent, 0.55)
 
         // ── Start (top of the side bar, left of the top bar) ───
         Line {
@@ -246,6 +254,7 @@ PanelWindow {
 
             BarCell {
                 id: logoCell
+                visible: bar.shows("logo")
                 theme: bar.theme
                 inline: bar.horizontal
                 icon: ""                       // NixOS logo (Nerd Font)
@@ -258,6 +267,7 @@ PanelWindow {
             }
 
             Workspaces {
+                visible: bar.shows("workspaces")
                 theme: bar.theme
                 horizontal: bar.horizontal
                 monitor: Hyprland.monitorFor(bar.screen)
@@ -265,6 +275,7 @@ PanelWindow {
 
             Clock {
                 id: clockCell
+                visible: bar.shows("clock")
                 theme: bar.theme
                 horizontal: bar.horizontal
                 active: morph?.kind === "calendar"
@@ -277,7 +288,7 @@ PanelWindow {
             // centre's Weather tab.
             BarCell {
                 id: weatherCell
-                visible: !!(bar.weather && bar.weather.ready)
+                visible: bar.shows("weather") && !!(bar.weather && bar.weather.ready)
                 theme: bar.theme
                 inline: bar.horizontal
                 icon: bar.weather ? bar.weather.icon : "cloud"
@@ -309,6 +320,7 @@ PanelWindow {
             }
 
             WindowTitle {
+                allowed: bar.shows("title")
                 theme: bar.theme
                 horizontal: bar.horizontal
                 maxLength: bar.horizontal ? 260 : 150
@@ -336,6 +348,8 @@ PanelWindow {
         }
         MediaCell {
             id: mediaCell
+            allowed: bar.shows("media")
+            waveAllowed: !bar.settings || bar.settings.visualiser
             anchors.centerIn: mediaArea
             horizontal: bar.horizontal
             // top bar: fade out rather than overlap when the space runs out
@@ -365,6 +379,7 @@ PanelWindow {
         // view only when there really is no room.
         Loader {
             id: catLoader
+            active: bar.shows("cat")
             source: "meow/src/PetWidget.qml"
             x: bar.horizontal ? middle.x + middle.width - width : (parent.width - width) / 2
             y: bar.horizontal ? (parent.height - height) / 2 : middle.y + middle.height - height
@@ -400,6 +415,7 @@ PanelWindow {
 
                 BarCell {
                     id: cpuCell
+                    visible: bar.shows("cpu")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: "memory"
@@ -411,6 +427,7 @@ PanelWindow {
                 }
                 BarCell {
                     id: gpuCell
+                    visible: bar.shows("gpu")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: "thermostat"
@@ -422,6 +439,7 @@ PanelWindow {
                 }
                 BarCell {
                     id: ramCell
+                    visible: bar.shows("ram")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: "memory_alt"
@@ -433,6 +451,7 @@ PanelWindow {
                 }
                 BarCell {
                     id: diskCell
+                    visible: bar.shows("disk")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: "hard_drive"
@@ -449,9 +468,12 @@ PanelWindow {
                 height: bar.horizontal ? 18 : 1
                 color: bar.theme.inactive
                 opacity: 0.4
+                // only after a group that has something in it
+                visible: bar.shows("cpu") || bar.shows("gpu") || bar.shows("ram") || bar.shows("disk")
             }
 
             Tray {
+                allowed: bar.shows("tray")
                 theme: bar.theme
                 window: bar
                 morph: bar.morph
@@ -465,6 +487,7 @@ PanelWindow {
 
                 BarCell {
                     id: updatesCell
+                    visible: bar.shows("updates")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: "autorenew"
@@ -475,6 +498,7 @@ PanelWindow {
                 }
                 BarCell {
                     id: gitCell
+                    visible: bar.shows("git")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: "commit"
@@ -485,6 +509,7 @@ PanelWindow {
                 }
                 BarCell {
                     id: batteryCell
+                    visible: bar.shows("battery")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: "mouse"
@@ -499,6 +524,8 @@ PanelWindow {
                 height: bar.horizontal ? 18 : 1
                 color: bar.theme.inactive
                 opacity: 0.4
+                // only after a group that has something in it
+                visible: bar.shows("tray") || bar.shows("updates") || bar.shows("git") || bar.shows("battery")
             }
 
             // Status
@@ -508,6 +535,7 @@ PanelWindow {
 
                 BarCell {
                     id: netCell
+                    visible: bar.shows("network")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: bar.network.icon
@@ -520,6 +548,7 @@ PanelWindow {
                 }
                 BarCell {
                     id: btCell
+                    visible: bar.shows("bluetooth")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: !bar.btOn ? "bluetooth_disabled" : bar.btConnected > 0 ? "bluetooth_connected" : "bluetooth"
@@ -533,6 +562,7 @@ PanelWindow {
                 }
                 BarCell {
                     id: volCell
+                    visible: bar.shows("volume")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: bar.muted ? "volume_off" : bar.volume > 50 ? "volume_up" : bar.volume > 0 ? "volume_down" : "volume_mute"
@@ -550,6 +580,7 @@ PanelWindow {
                 }
                 BarCell {
                     id: bellCell
+                    visible: bar.shows("notifications")
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: bar.notifications.dnd ? "notifications_off" : "notifications"

@@ -20,6 +20,7 @@ RowLayout {
     property var weather
     property var notifications
     property var toggles
+    property var barSettings             // the Bar tab (services/BarSettings.qml)
 
     property string tab: "home"
     property string edge: "left"         // which edge this bar is on, for the Bar layout switch
@@ -86,6 +87,11 @@ RowLayout {
             id: "notifications",
             icon: "notifications",
             label: "Notifications"
+        },
+        {
+            id: "bar",
+            icon: "dock_to_right",
+            label: "Bar"
         }
     ]
 
@@ -186,7 +192,8 @@ RowLayout {
                     themes: themesPage,
                     wallpapers: wallpapersPage,
                     clipboard: clipboardPage,
-                    notifications: notificationsPage
+                    notifications: notificationsPage,
+                    bar: barPage
                 })[root.tab]
 
             onLoaded: {
@@ -203,6 +210,16 @@ RowLayout {
         }
     }
 
+    Component {
+        id: barPage
+        // The bar's size, look and modules (services/BarSettings.qml)
+        BarPage {
+            theme: root.theme
+            settings: root.barSettings
+            width: root.pageWidth
+            pageHeight: root.pageHeight
+        }
+    }
     Component {
         id: mediaPage
         MediaPage {

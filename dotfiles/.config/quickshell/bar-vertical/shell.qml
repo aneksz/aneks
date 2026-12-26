@@ -24,6 +24,7 @@ ShellRoot {
     Services.Media { id: media }
     Services.Weather { id: weather }
     Services.Toggles { id: toggles }
+    Services.BarSettings { id: barSettings }      // control centre → Bar tab
     Services.Repo { id: repo }
     Services.TimerService { id: timerService }   // bar2's countdown (SUPER+T)
     Services.BluetoothAudio {}                   // audio for reconnecting headphones
@@ -40,6 +41,7 @@ ShellRoot {
         notifications: notifications
         toggles: toggles
         timer: timerService
+        settings: barSettings
         edge: root.edge
     }
 
@@ -53,6 +55,7 @@ ShellRoot {
         weather: weather
         notifications: notifications
         toggles: toggles
+        barSettings: barSettings
         repo: repo
         timer: timerService
         edge: root.edge

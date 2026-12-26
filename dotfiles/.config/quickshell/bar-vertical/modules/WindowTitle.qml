@@ -45,7 +45,8 @@ Item {
         return "web_asset";
     }
 
-    visible: win !== null && title !== ""
+    property bool allowed: true          // the Bar tab can switch it off
+    visible: allowed && win !== null && title !== ""
     implicitWidth: horizontal ? (visible ? column.implicitWidth + 16 : 0) : 38
     implicitHeight: horizontal ? 38 : (visible ? column.implicitHeight + 12 : 0)
 

@@ -23,6 +23,7 @@ Item {
     property var weather
     property var notifications
     property var toggles
+    property var barSettings             // the Bar tab's settings
     property var repo                    // services/Repo.qml (git + update counts)
     property var timer                   // services/TimerService.qml
     property var polkit: null            // Bar's PolkitAgent, while it asks for a password
@@ -480,6 +481,7 @@ Item {
             weather: root.weather
             notifications: root.notifications
             toggles: root.toggles
+            barSettings: root.barSettings
             tab: root.controlTab
             edge: root.edge
             onOpenCard: k => root.show(k, root.target, true)

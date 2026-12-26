@@ -16,7 +16,7 @@ Item {
     signal rightClicked
     signal middleClicked
 
-    readonly property bool showWave: media && media.audible && media.levels.length > 0
+    readonly property bool showWave: waveAllowed && media && media.audible && media.levels.length > 0
     readonly property int bars: 11       // odd, so the bass sits on one middle bar
 
     // Mirrored spectrum: the bass in the middle bar, higher bands spreading
@@ -32,7 +32,9 @@ Item {
         return Math.max(0, Math.min(1, v * (1 - 0.3 * d)));
     }
 
-    visible: media && media.player !== null
+    property bool allowed: true          // the Bar tab can switch it off
+    property bool waveAllowed: true      // …and the Cava bars
+    visible: allowed && media && media.player !== null
     property int titleLength: 170
     // Side bar: the cell's height without the title (padding, icon, Cava),
     // so the bar can work out how long the title may be
