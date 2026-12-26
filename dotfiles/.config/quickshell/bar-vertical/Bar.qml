@@ -324,9 +324,19 @@ PanelWindow {
             width: bar.horizontal ? bottomColumn.x - 8 - x : parent.width - 16
             height: bar.horizontal ? parent.height - 16 : bottomColumn.y - 8 - y
         }
+        // Where the media sits. Side bar: the middle space minus the cat's
+        // spot at its bottom, so she's not squeezed out by the media
+        Item {
+            id: mediaArea
+            readonly property real catSpace: !bar.horizontal && catLoader.item ? catLoader.item.implicitHeight + 8 : 0
+            x: middle.x
+            y: middle.y
+            width: middle.width
+            height: Math.max(0, middle.height - catSpace)
+        }
         MediaCell {
             id: mediaCell
-            anchors.centerIn: middle
+            anchors.centerIn: mediaArea
             horizontal: bar.horizontal
             // top bar: fade out rather than overlap when the space runs out
             // (narrow screen, long window title)
@@ -338,7 +348,7 @@ PanelWindow {
                     duration: 150
                 }
             }
-            titleLength: bar.horizontal ? Math.max(0, Math.min(300, middle.width - 90)) : Math.max(0, Math.min(170, middle.height - 60))
+            titleLength: bar.horizontal ? Math.max(0, Math.min(300, middle.width - 90)) : Math.max(0, Math.min(170, mediaArea.height - 60))
             theme: bar.theme
             media: bar.media
             active: morph?.kind === "media"
@@ -350,17 +360,20 @@ PanelWindow {
         // ── Cat (Meowarchy, meow/) ────────────────────────────────
         // Top bar: at the right end of the middle space, walking along it.
         // Side bar: sitting at the bottom of the middle space, her bowl
-        // under her (the plugin's own upright layout). Either way she steps
-        // out of view when there's no room beside the media.
+        // under her (the plugin's own upright layout); that spot is kept
+        // free for her, with the media centred above it. She steps out of
+        // view only when there really is no room.
         Loader {
             id: catLoader
             source: "meow/src/PetWidget.qml"
             x: bar.horizontal ? middle.x + middle.width - width : (parent.width - width) / 2
             y: bar.horizontal ? (parent.height - height) / 2 : middle.y + middle.height - height
             readonly property bool mediaShown: mediaCell.fits && mediaCell.visible
+            // top bar: the gap beside the centred media; side bar: her
+            // reserved spot (see mediaArea), as long as the media still fits
             readonly property real room: bar.horizontal
                 ? (middle.width - (mediaShown ? mediaCell.implicitWidth : 0)) / 2 - 8
-                : (middle.height - (mediaShown ? mediaCell.implicitHeight : 0)) / 2 - 8
+                : middle.height - (mediaShown ? mediaCell.implicitHeight + 8 : 0)
             readonly property bool fits: !!item && room >= (bar.horizontal ? item.implicitWidth : item.implicitHeight)
             visible: fits
             onLoaded: {
