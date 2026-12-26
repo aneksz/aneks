@@ -2,9 +2,11 @@
 // Ported from bar2/components/PowerModule.qml (Icon helper swapped for a plain
 // Material Symbols Text, keyboard grabbed as soon as the card opens).
 // Quick power menu, opened with SUPER+P (IPC: bar-call.sh power toggle)
-// Keys: Left/Right (Up/Down) or Tab to move, Enter to run, 1-5 to run directly, Escape to close.
+// Keys: Left/Right (Up/Down) or Tab to move, Enter to run, 1-4 to run directly, Escape to close.
 // vertical: true stacks the buttons in a narrow column without the label
 // (the bar card uses this, so it takes little room beside the bar).
+// Caelestia-style: rounded-square buttons with Tofu (the bar's cat) in the
+// middle, acting out whichever one you're on.
 import QtQuick
 import Quickshell
 
@@ -14,16 +16,19 @@ Item {
     required property var theme
     signal closeRequested()
 
-    property int selected: 0
     property bool vertical: false
 
+    // In menu order; Tofu sits between the second and third. `pose` is what
+    // she does while that button is selected.
     readonly property var actions: [
-        { label: "Lock",      icon: "lock",               cmd: ["quickshell", "-p", Quickshell.env("HOME") + "/.config/quickshell/lock/shell.qml"] },
-        { label: "Suspend",   icon: "bedtime",            cmd: ["systemctl", "suspend"] },
-        { label: "Log Out",   icon: "logout",             cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
-        { label: "Reboot",    icon: "restart_alt",        cmd: ["systemctl", "reboot"] },
-        { label: "Power Off", icon: "power_settings_new", cmd: ["systemctl", "poweroff"] }
+        { label: "Log Out",   icon: "logout",             pose: "petBow",  cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { label: "Power Off", icon: "power_settings_new", pose: "sleep",   cmd: ["systemctl", "poweroff"] },
+        { label: "Lock",      icon: "lock",               pose: "rest",    cmd: ["quickshell", "-p", Quickshell.env("HOME") + "/.config/quickshell/lock/shell.qml"] },
+        { label: "Reboot",    icon: "restart_alt",        pose: "stretch", cmd: ["systemctl", "reboot"] }
     ]
+    readonly property int lockIndex: 2
+    readonly property int catSlot: 2          // Tofu goes before actions[catSlot]
+    property int selected: lockIndex
 
     // size the host can use for the power panel
     implicitWidth: content.implicitWidth + (vertical ? 0 : 64)
@@ -39,7 +44,7 @@ Item {
     // Every time the menu opens: start on Lock (the harmless one) and grab the keyboard
     onVisibleChanged: {
         if (visible) {
-            selected = 0
+            selected = lockIndex
             Qt.callLater(() => root.forceActiveFocus())
         }
     }
@@ -71,48 +76,22 @@ Item {
         anchors.verticalCenterOffset: root.vertical ? 0 : 3   // nudge down: the label line has empty space below the letters
         spacing: 4
 
-        // round icon buttons: a row, or a column when vertical
+        // Rounded-square buttons, a row or (vertical) a column, Tofu in the middle
         Grid {
             anchors.horizontalCenter: parent.horizontalCenter
-            columns: root.vertical ? 1 : root.actions.length
-            spacing: root.vertical ? 10 : 18
+            columns: root.vertical ? 1 : root.actions.length + 1
+            spacing: root.vertical ? 10 : 14
+            horizontalItemAlignment: Grid.AlignHCenter
+            verticalItemAlignment: Grid.AlignVCenter
 
             Repeater {
-                model: root.actions
-
-                delegate: Rectangle {
-                    id: btn
-                    required property var modelData
+                model: root.actions.length + 1
+                delegate: Loader {
                     required property int index
-                    readonly property bool isSelected: root.selected === index
-
-                    width: 48
-                    height: 48
-                    radius: width / 2
-                    color: isSelected ? root.theme.accent : root.theme.bgAlt
-                    border.width: 1
-                    border.color: isSelected ? "transparent" : Qt.rgba(1, 1, 1, 0.06)
-                    scale: btnMouse.pressed ? 0.94 : 1.0
-
-                    Behavior on color { ColorAnimation { duration: 120 } }
-                    Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: btn.modelData.icon
-                        color: btn.isSelected ? root.theme.bg : root.theme.fg
-                        font { family: "Material Symbols Outlined"; pixelSize: 24 }
-                        Behavior on color { ColorAnimation { duration: 120 } }
-                    }
-
-                    MouseArea {
-                        id: btnMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onEntered: root.selected = btn.index
-                        onClicked: root.run(btn.index)
-                    }
+                    // the cat's slot, else action (index, minus one past her)
+                    readonly property int action: index < root.catSlot ? index : index - 1
+                    sourceComponent: index === root.catSlot ? catSlot : button
+                    onLoaded: if (index !== root.catSlot) item.index = action
                 }
             }
         }
@@ -152,6 +131,88 @@ Item {
                     NumberAnimation { target: labelText; property: "y"; to: 0; duration: 150; easing.type: Easing.OutCubic }
                     NumberAnimation { target: labelText; property: "opacity"; to: 1; duration: 150 }
                 }
+            }
+        }
+    }
+
+    Component {
+        id: button
+        Rectangle {
+            id: btn
+            property int index: 0
+            readonly property var modelData: root.actions[index]
+            readonly property bool isSelected: root.selected === index
+
+            width: 56
+            height: 56
+            radius: 18
+            color: isSelected ? root.theme.accent : root.theme.bgAlt
+            border.width: 1
+            border.color: isSelected ? "transparent" : Qt.rgba(1, 1, 1, 0.06)
+            scale: btnMouse.pressed ? 0.94 : 1.0
+
+            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
+
+            Text {
+                anchors.centerIn: parent
+                text: btn.modelData.icon
+                color: btn.isSelected ? root.theme.bg : root.theme.fg
+                font { family: "Material Symbols Outlined"; pixelSize: 26 }
+                Behavior on color { ColorAnimation { duration: 120 } }
+            }
+
+            MouseArea {
+                id: btnMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onEntered: root.selected = btn.index
+                onClicked: root.run(btn.index)
+            }
+        }
+    }
+
+    // Tofu, from the bar's cat drawings (meow/src/CatIcon.qml), in her
+    // coat of the theme's text colour. She acts out the selected button and
+    // hops a little when it changes.
+    Component {
+        id: catSlot
+        Item {
+            id: slot
+            width: 56
+            height: 64
+            property int frame: 0
+            Timer {
+                interval: 260
+                running: root.visible
+                repeat: true
+                onTriggered: slot.frame++
+            }
+            Loader {
+                id: cat
+                anchors.horizontalCenter: parent.horizontalCenter
+                // centre what's drawn, not her box (see CatIcon.artOffsetX)
+                anchors.horizontalCenterOffset: item ? item.artOffsetX : 0
+                anchors.bottom: parent.bottom
+                source: Qt.resolvedUrl("../../meow/src/CatIcon.qml")
+                onLoaded: {
+                    item.iconSize = 40;
+                    item.iconColor = Qt.binding(() => root.theme.fg);
+                    item.detailColor = Qt.binding(() => root.theme.bg);
+                    item.pose = Qt.binding(() => root.actions[root.selected].pose);
+                    item.frameIndex = Qt.binding(() => slot.frame);
+                }
+                transform: Translate { id: hop }
+            }
+            Connections {
+                target: root
+                function onSelectedChanged() { hopAnim.restart(); slot.frame = 0; }
+            }
+            SequentialAnimation {
+                id: hopAnim
+                NumberAnimation { target: hop; property: "y"; to: -6; duration: 110; easing.type: Easing.OutCubic }
+                NumberAnimation { target: hop; property: "y"; to: 0; duration: 180; easing.type: Easing.OutBounce }
             }
         }
     }
