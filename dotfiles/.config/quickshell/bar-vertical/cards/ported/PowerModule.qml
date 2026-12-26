@@ -198,6 +198,7 @@ Item {
                 source: Qt.resolvedUrl("../../meow/src/CatIcon.qml")
                 onLoaded: {
                     item.iconSize = 40;
+                    item.showBadges = false;        // her dream cloud would poke out of the card
                     item.iconColor = Qt.binding(() => root.theme.fg);
                     item.detailColor = Qt.binding(() => root.theme.bg);
                     item.pose = Qt.binding(() => root.actions[root.selected].pose);

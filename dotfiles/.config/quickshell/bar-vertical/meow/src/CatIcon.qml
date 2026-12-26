@@ -23,7 +23,10 @@ Item {
   property color screenColor: "#7df9aa"
   property int lookDirection: 0
   readonly property real pawStroke: 0.6
-  readonly property var badge: Frames.badge(root.pose, root.frameIndex, root.mirrored)
+  // aneks: false drops the floating badges beside her (dream clouds, hearts,
+  // sparkles...), for small spaces like the power menu
+  property bool showBadges: true
+  readonly property var badge: Frames.badge(root.showBadges ? root.pose : "", root.frameIndex, root.mirrored)
   // aneks: how far her drawing's centre is from the middle of the icon,
   // in pixels (the sitting drawing uses only the left of its box, for one).
   // The side bar adds this to centre what's drawn rather than the box.
