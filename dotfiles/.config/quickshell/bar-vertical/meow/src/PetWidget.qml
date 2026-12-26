@@ -419,6 +419,18 @@ BarWidget {
     if (!vertical && (action === "careTripFood" || action === "careEat")) walkToBowl()
   }
 
+  // aneks: the weather layers are Loaders (see weatherBack / weatherFront)
+  function bindWeather(o, plane) {
+    o.plane = plane
+    o.theme = Qt.binding(function() { return root.weatherTheme })
+    o.intensity = Qt.binding(function() { return root.weatherScene.intensity })
+    o.windLevel = Qt.binding(function() { return root.weatherScene.windLevel })
+    o.windDir = Qt.binding(function() { return root.weatherScene.windDir })
+    o.running = Qt.binding(function() { return root.animationRunning })
+    o.vertical = Qt.binding(function() { return root.vertical })
+    o.bowlLeft = Qt.binding(function() { return root.bowlLeft })
+    o.barForeground = Qt.binding(function() { return root.bar ? root.bar.barForeground : Commons.Color.foreground })
+  }
   function close() { detailsOpen = false; editingName = false }
   function toggleDetails() {
     detailsOpen = !detailsOpen
@@ -1402,20 +1414,16 @@ BarWidget {
     }
   }
 
-  WeatherOverlay {
+  // aneks: loaded separately, so a weather layer that fails to load can't
+  // stop the whole cat from appearing (its error is printed instead)
+  Loader {
     id: weatherBack
     anchors.fill: parent
-    plane: "back"
-    theme: root.weatherTheme
-    intensity: root.weatherScene.intensity
-    windLevel: root.weatherScene.windLevel
-    windDir: root.weatherScene.windDir
-    running: root.animationRunning
-    visible: root.animationRunning && root.weatherTheme !== "none"
-    vertical: root.vertical
-    bowlLeft: root.bowlLeft
-    barForeground: root.bar ? root.bar.barForeground : Commons.Color.foreground
     z: 0
+    visible: root.animationRunning && root.weatherTheme !== "none"
+    source: "components/WeatherOverlay.qml"
+    onLoaded: root.bindWeather(item, "back")
+    onStatusChanged: if (status === Loader.Error) console.warn("Meowarchy: weather layer failed to load")
   }
 
   CatIcon {
@@ -1496,20 +1504,16 @@ BarWidget {
     interval: 700
   }
 
-  WeatherOverlay {
+  // aneks: loaded separately, so a weather layer that fails to load can't
+  // stop the whole cat from appearing (its error is printed instead)
+  Loader {
     id: weatherFront
     anchors.fill: parent
-    plane: "front"
-    theme: root.weatherTheme
-    intensity: root.weatherScene.intensity
-    windLevel: root.weatherScene.windLevel
-    windDir: root.weatherScene.windDir
-    running: root.animationRunning
-    visible: root.animationRunning && root.weatherTheme !== "none"
-    vertical: root.vertical
-    bowlLeft: root.bowlLeft
-    barForeground: root.bar ? root.bar.barForeground : Commons.Color.foreground
     z: 3
+    visible: root.animationRunning && root.weatherTheme !== "none"
+    source: "components/WeatherOverlay.qml"
+    onLoaded: root.bindWeather(item, "front")
+    onStatusChanged: if (status === Loader.Error) console.warn("Meowarchy: weather layer failed to load")
   }
 
   // Observe the pet lane without grabbing presses from the bar.
