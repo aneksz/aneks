@@ -9,11 +9,7 @@ import "../../Commons"
 import "../../Commons" as Commons
 import "../../Ui"
 import "components"
-import "core/Pet.js" as Pet
-import "core/Care.js" as Care
-import "core/CatFrames.js" as Frames
-import "core/Appearance.js" as Appearance
-import "core/Weather.js" as Weather
+import "core"
 import "state" as Store
 
 BarWidget {

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import "../../../Commons" as Commons
-import "../core/Weather.js" as Weather
+import "../core"
 
 Item {
   id: root

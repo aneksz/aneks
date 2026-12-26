@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "../core/Weather.js" as Weather
+import "../core"
 
 // Matches Omarchy's Weather panel: reads ~/.local/state/omarchy/settings/weather.json,
 // resolves missing coordinates via Open-Meteo geocoding or geo.omarchy.org, fetches current

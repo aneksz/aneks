@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "../core/Pet.js" as Pet
+import "../core"
 
 // The user's own Meowarchy config, in ${XDG_CONFIG_HOME:-~/.config}/omarchy/meowarchy/:
 //   apps.json      which app means which activity, merged over the shipped config/apps.json

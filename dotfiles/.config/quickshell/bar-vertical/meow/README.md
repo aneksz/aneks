@@ -14,7 +14,9 @@ with these changes:
 Omarchy's shell modules it imports (`qs.Commons`, `qs.Ui`) are stand-ins in
 `../Commons` and `../Ui`, wired to this bar's theme. The plugin's files
 import them by relative path (`import "../../Commons"`), since this
-Quickshell doesn't provide `qs.*` imports.
+Quickshell doesn't provide `qs.*` imports. Likewise the JavaScript helpers in `src/core`
+are imported as a folder (`import "../core"`, via `core/qmldir`), since
+`import "../core/X.js"` file imports don't resolve here.
 
 Settings, as upstream: `~/.config/meowarchy/settings.json`, e.g.
 `{ "name": "Mochi", "catColor": "#e07a5f", "bowlLeft": true, "season": "auto" }`.

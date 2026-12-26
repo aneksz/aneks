@@ -1,0 +1,7 @@
+# The JavaScript helpers, imported as a folder (import "core" / "../core"):
+# this Quickshell cannot resolve "../core/X.js" file imports
+Appearance 1.0 Appearance.js
+Care 1.0 Care.js
+Frames 1.0 CatFrames.js
+Pet 1.0 Pet.js
+Weather 1.0 Weather.js

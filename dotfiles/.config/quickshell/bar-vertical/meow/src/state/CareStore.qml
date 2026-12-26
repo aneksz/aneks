@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../../../Commons"
-import "../core/Care.js" as Care
+import "../core"
 
 Singleton {
   id: store
