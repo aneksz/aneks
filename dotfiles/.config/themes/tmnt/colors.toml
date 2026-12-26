@@ -1,0 +1,61 @@
+# ============================================================
+# TMNT (Teenage Mutant Ninja Turtles)
+# Sewer-dark surfaces with a green cast, turtle-green accent, and
+# the four bandanas: Leo blue, Raph red, Donnie purple, Mikey orange.
+# Sampled from the user's 1990 manhole and dark-render wallpapers.
+# ============================================================
+
+accent     = "#86b83f"   # turtle green
+cursor     = "#86b83f"
+foreground = "#e4e0cc"
+background = "#0d100c"
+
+# terminal colours
+color0  = "#151a13"
+color1  = "#d1343a"   # Raph
+color2  = "#86b83f"
+color3  = "#d8b44a"   # sewer light
+color4  = "#5b7fe0"   # Leo
+color5  = "#b45fd0"   # Donnie
+color6  = "#4fb0b8"
+color7  = "#c9c6b3"
+color8  = "#4a5444"
+color9  = "#e2585c"
+color10 = "#a2cf63"
+color11 = "#e6c96f"
+color12 = "#829ff0"
+color13 = "#c985de"
+color14 = "#78c9cf"
+color15 = "#f1eedd"
+
+# surfaces: the sewer at night
+bg0 = "#0d100c"
+bg1 = "#151a13"
+bg2 = "#1e251b"
+bg3 = "#2b3427"
+fg0 = "#e4e0cc"
+fg1 = "#a0a58f"
+
+accent_alt = "#5b7fe0"   # Leo blue
+error   = "#d1343a"      # Raph red
+warn    = "#e0782a"      # Mikey orange
+info    = "#b45fd0"      # Donnie purple
+success = "#86b83f"
+
+border    = "#86b83f"
+accent_ws = "#e0782a"   # Mikey orange
+inactive  = "#4a5444"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Yaru-olive-dark"
+vscode_theme  = "TMNT"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#86b83f"
+zen_accent    = "#86b83f"
+
+# in ~/Pictures/Wallpapers/themes/tmnt/ (change to your file names)
+wallpaper_dp1 = "tmnt-1.jpg"
+wallpaper_dp3 = "tmnt-portrait.jpg"

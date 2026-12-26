@@ -3,7 +3,7 @@
   "displayName": "Aneks Themes",
   "description": "Hand-collected colour themes used by apply-theme.sh",
   "publisher": "aneks",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "engines": {
     "vscode": "^1.60.0"
   },
@@ -96,6 +96,11 @@
         "label": "ASCII",
         "uiTheme": "vs-dark",
         "path": "./themes/ascii-color-theme.json"
+      },
+      {
+        "label": "TMNT",
+        "uiTheme": "vs-dark",
+        "path": "./themes/tmnt-color-theme.json"
       }
     ]
   }
