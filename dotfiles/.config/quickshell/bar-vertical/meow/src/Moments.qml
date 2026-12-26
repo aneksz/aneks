@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import "../../../Commons" as Commons
+import "omarchy" as Commons
 
 Singleton {
   id: root

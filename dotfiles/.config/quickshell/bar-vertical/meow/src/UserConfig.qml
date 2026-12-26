@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "../core"
+import "core"
 
 // The user's own Meowarchy config, in ${XDG_CONFIG_HOME:-~/.config}/omarchy/meowarchy/:
 //   apps.json      which app means which activity, merged over the shipped config/apps.json
@@ -49,7 +49,7 @@ Singleton {
 
   JsonFile {
     id: defaultsFile
-    path: decodeURIComponent(Qt.resolvedUrl("../../config/apps.json").toString().replace(/^file:\/\//, ""))
+    path: decodeURIComponent(Qt.resolvedUrl("../config/apps.json").toString().replace(/^file:\/\//, ""))
     onMissingChanged: if (missing) console.warn("Meowarchy: the plugin's config/apps.json is missing")
   }
   JsonFile { id: appsFile; path: store.directory + "/apps.json" }

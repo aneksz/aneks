@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "../core"
+import "core"
 
 // Matches Omarchy's Weather panel: reads ~/.local/state/omarchy/settings/weather.json,
 // resolves missing coordinates via Open-Meteo geocoding or geo.omarchy.org, fetches current
@@ -13,7 +13,7 @@ Singleton {
 
   readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"
   // aneks: the bar's own weather location (config/weather.json), not Omarchy's settings
-  readonly property string locationPath: decodeURIComponent(Qt.resolvedUrl("../../config/weather.json").toString().replace(/^file:\/\//, ""))
+  readonly property string locationPath: decodeURIComponent(Qt.resolvedUrl("../config/weather.json").toString().replace(/^file:\/\//, ""))
   readonly property string geoUrl: "https://geo.omarchy.org/"
   readonly property string userAgent: "meowarchy (+https://github.com/19Naveen/Meowarchy)"
   readonly property string unitLocale: Quickshell.env("LC_ALL") || Quickshell.env("LC_MEASUREMENT") || Quickshell.env("LANG") || Qt.locale().name

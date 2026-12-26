@@ -2,8 +2,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "../../../Commons"
-import "../core"
+import "omarchy"
+import "core"
 
 Singleton {
   id: store

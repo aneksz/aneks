@@ -5,12 +5,9 @@ import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import "../../Commons"
-import "../../Commons" as Commons
-import "../../Ui"
-import "components"
+import "omarchy"
+import "omarchy" as Commons
 import "core"
-import "state" as Store
 
 BarWidget {
   id: root
@@ -26,7 +23,7 @@ BarWidget {
   property int gaitTick: 0
   property alias panicArmed: remembered.panicArmed
   property string timePeriod: ""
-  readonly property bool testDaytime: timePeriod === "night" && Store.Moments.wakeTestActive
+  readonly property bool testDaytime: timePeriod === "night" && Moments.wakeTestActive
   readonly property string playPeriod: testDaytime ? "day" : timePeriod
   property string pendingPeriodEvent: ""
   property bool pendingRecovery: false
@@ -48,14 +45,14 @@ BarWidget {
   property real idleSince: 0
   property real greetingTarget: -1
 
-  readonly property var careState: Store.CareStore.data
+  readonly property var careState: CareStore.data
   onCareStateChanged: if (careState.food > 40) hungryCueShown = false
   readonly property bool eyesCovered: visible && !underFullscreen
-    && (Store.Moments.privacy || Store.Moments.cameraToken !== 0)
-  readonly property bool cameraPeeking: animationRunning && Store.Moments.cameraPeek
+    && (Moments.privacy || Moments.cameraToken !== 0)
+  readonly property bool cameraPeeking: animationRunning && Moments.cameraPeek
   // ~/.config/omarchy/meowarchy/settings.json wins; the older bar setting is the fallback.
   function option(name, fallback) {
-    const mine = Store.UserConfig.settings
+    const mine = UserConfig.settings
     return mine && mine[name] !== undefined ? mine[name] : setting(name, fallback)
   }
   readonly property string catColor: Appearance.normalizeHex(option("catColor", ""))
@@ -67,20 +64,20 @@ BarWidget {
     || action === "careLeave" || action === "careReturn"
   readonly property bool animationRunning: visible && !underFullscreen && Style.duration(120) > 0
   readonly property string seasonOption: {
-    var override = Store.Moments.weatherOverride
+    var override = Moments.weatherOverride
     if (override !== "") return Weather.normalizeSeason(override) || "auto"
     var val = option("season", "auto")
     return val === false ? "off" : (Weather.normalizeSeason(String(val || "auto")) || "auto")
   }
-  readonly property var weatherScene: Weather.resolveTheme(Store.WeatherStore.data, seasonOption, new Date().getMonth())
+  readonly property var weatherScene: Weather.resolveTheme(WeatherStore.data, seasonOption, new Date().getMonth())
   readonly property string weatherTheme: weatherScene.theme
   property string lastWeatherTheme: "none"
-  onSeasonOptionChanged: Store.WeatherStore.setAuto(root, seasonOption === "auto")
+  onSeasonOptionChanged: WeatherStore.setAuto(root, seasonOption === "auto")
 
   onWeatherThemeChanged: {
     const prev = lastWeatherTheme
     lastWeatherTheme = weatherTheme
-    if (!hostReady || careBusy || careGone || laserActive || Store.CareStore.away) return
+    if (!hostReady || careBusy || careGone || laserActive || CareStore.away) return
     const reaction = Pet.weatherReaction(prev, weatherTheme, action, playPeriod,
       visible && !underFullscreen, Style.duration(120) > 0,
       pendingPanic || !!pendingPeriodEvent || pendingRecovery)
@@ -108,7 +105,7 @@ BarWidget {
   readonly property string focusedWindowClass: activeToplevel
     ? (activeToplevel.lastIpcObject && activeToplevel.lastIpcObject.class ? activeToplevel.lastIpcObject.class
       : activeToplevel.wayland && activeToplevel.wayland.appId ? activeToplevel.wayland.appId : "") : ""
-  readonly property string focusedActivity: Pet.windowActivity(focusedWindowClass, Store.UserConfig.rules)
+  readonly property string focusedActivity: Pet.windowActivity(focusedWindowClass, UserConfig.rules)
 
   property bool hostReady: false
   property string focusPending: ""
@@ -152,7 +149,7 @@ BarWidget {
   Timer { id: themeArm; interval: 5000; onTriggered: root.themeArmed = true }
   Timer { id: themeSettle; interval: 400; onTriggered: root.startleAtTheme() }
   function startleAtTheme() {
-    if (!animationRunning || careBusy || careGone || Store.CareStore.away || laserActive || eyesCovered
+    if (!animationRunning || careBusy || careGone || CareStore.away || laserActive || eyesCovered
         || action === "sleep" || timePeriod === "night" || !Pet.canStartEvent(action)) return
     saveRestPose()
     startEvent("themeShake")
@@ -167,7 +164,7 @@ BarWidget {
   function noteMoment(key) {
     if (notedMoments[key]) return
     notedMoments[key] = true
-    Store.CareStore.recordMoment(key)
+    CareStore.recordMoment(key)
   }
   function forgetMoments(keys) { for (var k of keys) delete notedMoments[k] }
   function trackMoments() {
@@ -192,7 +189,7 @@ BarWidget {
   property real laserAim: 0
   property bool laserCanCatch: true
   readonly property bool laserAllowed: laserEnabled && !detailsOpen && !eyesCovered && !cameraPeeking
-    && !vertical && !careBusy && !careGone && !Store.CareStore.away && action !== "sleep"
+    && !vertical && !careBusy && !careGone && !CareStore.away && action !== "sleep"
     && Pet.canLaser(action, playPeriod, visible && !underFullscreen, Style.duration(120) > 0,
       pendingPanic || !!pendingPeriodEvent || pendingRecovery)
   readonly property bool laserActive: laserHovered && laserHover.hovered && laserAllowed
@@ -215,7 +212,7 @@ BarWidget {
   }
   readonly property int workspaceId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : 0
   readonly property string desiredMediaPose: {
-    var rules = Store.UserConfig.rules
+    var rules = UserConfig.rules
     var players = Mpris.players ? Mpris.players.values : []
     var playing = false
     var videoPlayers = []
@@ -238,7 +235,7 @@ BarWidget {
   readonly property real laneWidth: vertical ? width : Math.max(0, width - bowl.width - Style.space(2) - (bowlLeft ? 0 : Style.space(13)))
   readonly property real catHeight: Math.max(0, Math.min(Style.space(16), (vertical ? height - bowl.height : height) - 2, width * 0.75))
   readonly property real travel: Math.max(0, laneWidth - cat.width)
-  readonly property string displayPose: eyesCovered ? (Store.Moments.privacy ? "privacy" : "cameraShy")
+  readonly property string displayPose: eyesCovered ? (Moments.privacy ? "privacy" : "cameraShy")
     : cameraPeeking ? "cameraShy"
     : laserActive ? laserPose
     : laserLostFrame >= 0 ? "laserLost"
@@ -272,7 +269,7 @@ BarWidget {
 
   function chooseActivity(now) {
     finishTurn()
-    if (Store.CareStore.away) { careGone = true; action = "sleep"; return }
+    if (CareStore.away) { careGone = true; action = "sleep"; return }
     if (testDaytime) {
       startEvent("rest")
       actionLength = 250
@@ -294,7 +291,7 @@ BarWidget {
   }
 
   onTestDaytimeChanged: {
-    if (!hostReady || careBusy || careGone || Store.CareStore.away) return
+    if (!hostReady || careBusy || careGone || CareStore.away) return
     if (testDaytime) {
       if (pendingPeriodEvent === "tuck") pendingPeriodEvent = ""
       if (["sleep", "tuck", "sleepPet", "sleepMeow", "yawn"].includes(action)) chooseActivity(new Date())
@@ -305,8 +302,8 @@ BarWidget {
   }
 
   function startCare(dinner) {
-    if (!animationRunning || !Store.CareStore.ready || Store.CareStore.away || careState.food <= 50
-        || !Store.CareStore.claim(root, "food")) return false
+    if (!animationRunning || !CareStore.ready || CareStore.away || careState.food <= 50
+        || !CareStore.claim(root, "food")) return false
     laserHovered = false
     careDinner = dinner
     walkToBowl()
@@ -319,13 +316,13 @@ BarWidget {
   }
 
   function mealDue(now) {
-    if (!Store.CareStore.ready || timePeriod === "night" || careState.food <= 50) return ""
+    if (!CareStore.ready || timePeriod === "night" || careState.food <= 50) return ""
     if (timePeriod === "evening" && remembered.mealDate !== Qt.formatDate(now, "yyyy-MM-dd")) return "dinner"
-    return Store.CareStore.due(now.getTime())
+    return CareStore.due(now.getTime())
   }
 
   function refillBowl() {
-    if (!Store.CareStore.refill("food")) return
+    if (!CareStore.refill("food")) return
     if (!animationRunning || eyesCovered || laserActive || careGone
         || !["rest", "boxSit", "walk", "movie", "music"].includes(action)) return
     startEvent("refillAlert")
@@ -333,14 +330,14 @@ BarWidget {
   }
 
   function syncCare() {
-    if (!Store.CareStore.ready) return
+    if (!CareStore.ready) return
     if (!careInitialized) {
       careInitialized = true
-      careGone = Store.CareStore.away
+      careGone = CareStore.away
       return
     }
-    if (Store.CareStore.away && !careGone && action !== "careLeave") {
-      Store.CareStore.release(root)
+    if (CareStore.away && !careGone && action !== "careLeave") {
+      CareStore.release(root)
       laserHovered = false
       facingLeft = true
       if (animationRunning) {
@@ -349,7 +346,7 @@ BarWidget {
       } else {
         careGone = true
       }
-    } else if (!Store.CareStore.away && (careGone || action === "careLeave")) {
+    } else if (!CareStore.away && (careGone || action === "careLeave")) {
       careGone = false
       if (animationRunning) {
         catX = -cat.width - laneX
@@ -366,15 +363,15 @@ BarWidget {
   }
 
   function syncConfigSettings() {
-    if (!Store.UserConfig.loaded) return
-    const rawName = Store.UserConfig.settings && Store.UserConfig.settings.name
+    if (!UserConfig.loaded) return
+    const rawName = UserConfig.settings && UserConfig.settings.name
     const cleanName = typeof rawName === "string" ? Care.cleanName(rawName) : ""
-    if (cleanName && cleanName !== remembered.configNameApplied && Store.CareStore.ready) {
-      if (Store.CareStore.rename(cleanName)) remembered.configNameApplied = cleanName
+    if (cleanName && cleanName !== remembered.configNameApplied && CareStore.ready) {
+      if (CareStore.rename(cleanName)) remembered.configNameApplied = cleanName
     } else if (!cleanName) {
       remembered.configNameApplied = ""
     }
-    const rawLaser = Store.UserConfig.settings ? Store.UserConfig.settings.laserEnabled : undefined
+    const rawLaser = UserConfig.settings ? UserConfig.settings.laserEnabled : undefined
     const laserKey = rawLaser === true || rawLaser === "true" ? "true"
       : rawLaser === false || rawLaser === "false" ? "false" : ""
     if (laserKey && laserKey !== remembered.configLaserApplied) {
@@ -386,12 +383,12 @@ BarWidget {
   }
 
   Connections {
-    target: Store.CareStore
+    target: CareStore
     function onReadyChanged() { root.syncCare(); root.syncConfigSettings() }
     function onAwayChanged() { root.syncCare() }
   }
   Connections {
-    target: Store.UserConfig
+    target: UserConfig
     function onLoadedChanged() { root.syncConfigSettings() }
     function onSettingsChanged() { root.syncConfigSettings() }
   }
@@ -402,8 +399,8 @@ BarWidget {
       groomPause.stop()
     }
     if (!animationRunning && careBusy) {
-      Store.CareStore.release(root)
-      careGone = Store.CareStore.away
+      CareStore.release(root)
+      careGone = CareStore.away
       careDinner = false
       action = "sleep"
       actionTick = 0
@@ -438,7 +435,7 @@ BarWidget {
 
   function laserHint() {
     if (!laserEnabled) return strings.t("care.laserDisabled")
-    if (careGone || Store.CareStore.away) return strings.t("care.laserAway")
+    if (careGone || CareStore.away) return strings.t("care.laserAway")
     if (vertical || Style.duration(120) <= 0) return strings.t("care.laserUnavailable")
     if (playPeriod === "night") return strings.t("care.laserNight")
     if (action === "sleep") return strings.t("care.laserSleep")
@@ -468,7 +465,7 @@ BarWidget {
   }
 
   function requestCrash() {
-    if (careBusy || careGone || Store.CareStore.away) return false
+    if (careBusy || careGone || CareStore.away) return false
     if (!Pet.canRatChase(action, visible && !underFullscreen, Style.duration(120) > 0)) return false
     startEvent("ratChase")
     return true
@@ -476,7 +473,7 @@ BarWidget {
 
   function requestAmbient(name, direction) {
     var now = Date.now()
-    if (careGone || Store.CareStore.away || laserActive || returningToBox || !Pet.canAmbient(action,
+    if (careGone || CareStore.away || laserActive || returningToBox || !Pet.canAmbient(action,
         visible && !underFullscreen, Style.duration(120) > 0,
         pendingPanic || !!pendingPeriodEvent || pendingRecovery, lastAmbientAt, now, playPeriod)) return false
     saveRestPose()
@@ -558,7 +555,7 @@ BarWidget {
       else if (root.idleSince) {
         const greeting = Pet.idleGreeting(Math.max(0, Date.now() - root.idleSince))
         root.idleSince = 0
-        if (!root.careBusy && !root.careGone && !Store.CareStore.away && Pet.canWakeFromIdle(root.action, root.playPeriod,
+        if (!root.careBusy && !root.careGone && !CareStore.away && Pet.canWakeFromIdle(root.action, root.playPeriod,
             root.visible && !root.underFullscreen, Style.duration(120) > 0,
             !!root.pendingPeriodEvent || root.pendingRecovery || root.pendingPanic)) {
           if (greeting === "idleBlink") root.saveRestPose()
@@ -569,7 +566,7 @@ BarWidget {
   }
 
   function petClicked() {
-    if (careBusy || careGone || eyesCovered || Store.CareStore.away) return
+    if (careBusy || careGone || eyesCovered || CareStore.away) return
     if (action === "groom") {
       if (animationRunning && !groomPause.running) groomPause.start()
       return
@@ -581,8 +578,8 @@ BarWidget {
     var reaction = Pet.clickReaction(petPose, animationRunning, clickCooldown)
     if (reaction) {
       if (reaction === "sleepPet") {
-        Store.CareStore.disturbSleep()
-        if (Store.CareStore.away) return
+        CareStore.disturbSleep()
+        if (CareStore.away) return
         resumeSleepTicks = Math.max(1, actionLength - actionTick)
       }
       clickCooldown = 34
@@ -592,13 +589,13 @@ BarWidget {
 
   function giveTreatNow() {
     if (careBusy || careGone || !Pet.canStartEvent(action)) return
-    if (Store.CareStore.giveTreat() && visible && !underFullscreen && Style.duration(120) > 0)
+    if (CareStore.giveTreat() && visible && !underFullscreen && Style.duration(120) > 0)
       startEvent("treat")
   }
 
   function requestMeow(dnd) {
     var now = Date.now()
-    if (careBusy || careGone || Store.CareStore.away || !Pet.canMeow(action, visible && !underFullscreen, Style.duration(120) > 0,
+    if (careBusy || careGone || CareStore.away || !Pet.canMeow(action, visible && !underFullscreen, Style.duration(120) > 0,
         dnd, !!pendingPeriodEvent || pendingRecovery, lastMeowAt, now)) return false
     if (action === "sleep") {
       resumeSleepTicks = Math.max(1, actionLength - actionTick)
@@ -669,7 +666,7 @@ BarWidget {
       const now = Date.now()
       if (!testDaytime && (lastLaserRewardAt < 0 || now - lastLaserRewardAt >= 60000)) {
         lastLaserRewardAt = now
-        Store.CareStore.reward(2, false)
+        CareStore.reward(2, false)
       }
     }
     return true
@@ -723,7 +720,7 @@ BarWidget {
       const meal = mealDue(now)
       if (meal) startCare(meal === "dinner")
       else if (!hungryCueShown && timePeriod !== "night" && !eyesCovered
-          && Store.CareStore.ready && careState.food <= 40 && ["rest", "boxSit"].includes(action)
+          && CareStore.ready && careState.food <= 40 && ["rest", "boxSit"].includes(action)
           && monitor === Hyprland.focusedMonitor) {
         hungryCueShown = true
         startEvent("hungryMeow")
@@ -819,7 +816,7 @@ BarWidget {
     actionTick += action === previous ? ticks : 1
     if (actionTick >= actionLength) {
       if (action === "careEat") {
-        var consumed = Store.CareStore.consume(root, "food")
+        var consumed = CareStore.consume(root, "food")
         if (consumed && careDinner) remembered.mealDate = Qt.formatDate(now, "yyyy-MM-dd")
         careDinner = false
         if (consumed) {
@@ -829,10 +826,10 @@ BarWidget {
         }
       }
       if (!testDaytime) {
-        if (["pet", "playPet"].indexOf(action) >= 0) Store.CareStore.reward(3, true)
-        else if (["play", "yarn", "butterfly", "zoomies"].indexOf(action) >= 0) Store.CareStore.reward(1, false)
+        if (["pet", "playPet"].indexOf(action) >= 0) CareStore.reward(3, true)
+        else if (["play", "yarn", "butterfly", "zoomies"].indexOf(action) >= 0) CareStore.reward(1, false)
       }
-      if (Store.CareStore.away) return
+      if (CareStore.away) return
       if (["glance", "coding", "writing", "gaming", "reading", "chat", "mediaOff", "idleBlink", "themeShake"].includes(action)) {
         restoreRestPose()
       } else if (action === "refillAlert") {
@@ -872,7 +869,7 @@ BarWidget {
     chooseActivity(now)
     syncCare()
     syncConfigSettings()
-    Store.WeatherStore.setAuto(root, seasonOption === "auto")
+    WeatherStore.setAuto(root, seasonOption === "auto")
     previousWorkspace = workspaceId
     lastWeatherTheme = weatherTheme
     hostReady = true
@@ -880,8 +877,8 @@ BarWidget {
     queueFocusedActivity()
   }
   Component.onDestruction: {
-    Store.WeatherStore.setAuto(root, false)
-    Store.CareStore.release(root)
+    WeatherStore.setAuto(root, false)
+    CareStore.release(root)
   }
 
   implicitWidth: vertical ? barSize : Style.space(138)
@@ -907,8 +904,8 @@ BarWidget {
     height: implicitHeight
     bar: root.bar
     care: root.careState
-    ready: Store.CareStore.ready
-    failed: Store.CareStore.failed
+    ready: CareStore.ready
+    failed: CareStore.failed
     z: 5
     onRefill: root.refillBowl()
     onOpenDetails: root.toggleDetails()
@@ -979,7 +976,7 @@ BarWidget {
               anchors.fill: parent
               cursorShape: Qt.PointingHandCursor
               onClicked: {
-                if (!Store.CareStore.ready) return
+                if (!CareStore.ready) return
                 root.nameError = false
                 nameInput.text = root.careState.name
                 root.editingName = true
@@ -995,11 +992,11 @@ BarWidget {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            enabled: Store.CareStore.ready
+            enabled: CareStore.ready
             maximumLength: 48
             placeholderText: strings.t("care.nameHint")
             onAccepted: {
-              root.nameError = !Store.CareStore.rename(text)
+              root.nameError = !CareStore.rename(text)
               if (!root.nameError) {
                 text = root.careState.name
                 root.editingName = false
@@ -1017,14 +1014,14 @@ BarWidget {
           width: moodText.implicitWidth + Style.space(12)
           height: moodText.implicitHeight + Style.space(4)
           radius: height / 2
-          color: Store.CareStore.away ? Commons.Color.urgent : Qt.rgba(0.85, 0.74, 0.55, 0.22)
+          color: CareStore.away ? Commons.Color.urgent : Qt.rgba(0.85, 0.74, 0.55, 0.22)
           anchors.verticalCenter: parent.verticalCenter
           Text {
             id: moodText
             anchors.centerIn: parent
             textFormat: Text.PlainText
             text: strings.t("mood." + Care.mood(root.careState))
-            color: Store.CareStore.away ? Commons.Color.background : Commons.Color.popups.text
+            color: CareStore.away ? Commons.Color.background : Commons.Color.popups.text
             font.family: Style.font.family
             font.pixelSize: Style.font.caption
             font.bold: true
@@ -1038,8 +1035,8 @@ BarWidget {
         textFormat: Text.PlainText
         text: {
           var label = strings.t("weather." + root.weatherTheme)
-          var temp = Store.Moments.weatherOverride === "" && Store.WeatherStore.data.tempText
-            ? " \u00b7 " + Store.WeatherStore.data.tempText : ""
+          var temp = Moments.weatherOverride === "" && WeatherStore.data.tempText
+            ? " \u00b7 " + WeatherStore.data.tempText : ""
           return label + temp
         }
         color: Qt.alpha(Commons.Color.popups.text, 0.72)
@@ -1095,11 +1092,11 @@ BarWidget {
 
       // Away / Unavailable banner (only shown when relevant)
       Text {
-        visible: !Store.CareStore.ready || Store.CareStore.away
+        visible: !CareStore.ready || CareStore.away
         width: parent.width
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
-        text: !Store.CareStore.ready ? strings.t(Store.CareStore.failed ? "care.unavailable" : "care.loading")
+        text: !CareStore.ready ? strings.t(CareStore.failed ? "care.unavailable" : "care.loading")
           : strings.t("care.away")
         color: Commons.Color.warning
         font.family: Style.font.family
@@ -1417,7 +1414,7 @@ BarWidget {
     anchors.fill: parent
     z: 0
     visible: root.animationRunning && root.weatherTheme !== "none"
-    source: "components/WeatherOverlay.qml"
+    source: "WeatherOverlay.qml"
     onLoaded: root.bindWeather(item, "back")
     onStatusChanged: if (status === Loader.Error) console.warn("Meowarchy: weather layer failed to load")
   }
@@ -1507,7 +1504,7 @@ BarWidget {
     anchors.fill: parent
     z: 3
     visible: root.animationRunning && root.weatherTheme !== "none"
-    source: "components/WeatherOverlay.qml"
+    source: "WeatherOverlay.qml"
     onLoaded: root.bindWeather(item, "front")
     onStatusChanged: if (status === Loader.Error) console.warn("Meowarchy: weather layer failed to load")
   }

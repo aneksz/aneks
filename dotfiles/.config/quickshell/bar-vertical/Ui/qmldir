@@ -1,6 +1,0 @@
-# Stand-ins for Omarchy's qs.Ui (Meowarchy cat, meow/)
-BarWidget 1.0 BarWidget.qml
-WidgetButton 1.0 WidgetButton.qml
-KeyboardPanel 1.0 KeyboardPanel.qml
-TextField 1.0 TextField.qml
-Button 1.0 Button.qml

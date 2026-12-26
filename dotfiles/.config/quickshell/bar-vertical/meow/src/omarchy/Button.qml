@@ -1,7 +1,7 @@
 // Stand-in for Omarchy's qs.Ui Button (Meowarchy cat, meow/): the pet card's
 // care buttons (Refill food, Pet, Treat, Laser).
 import QtQuick
-import "../Commons" as Commons
+import "." as Commons
 
 Rectangle {
     id: root

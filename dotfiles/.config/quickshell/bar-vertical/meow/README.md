@@ -11,12 +11,13 @@ with these changes:
   Omarchy's weather settings and IP lookup, and doesn't need
   Quickshell.Networking (it just retries when offline).
 
-Omarchy's shell modules it imports (`qs.Commons`, `qs.Ui`) are stand-ins in
-`../Commons` and `../Ui`, wired to this bar's theme. The plugin's files
-import them by relative path (`import "../../Commons"`), since this
-Quickshell doesn't provide `qs.*` imports. Likewise the JavaScript helpers in `src/core`
-are imported as a folder (`import "../core"`, via `core/qmldir`), since
-`import "../core/X.js"` file imports don't resolve here.
+Layout differs from upstream: every plugin file sits in `src/` (upstream
+splits them into `src/components` and `src/state`), and Omarchy's shell
+modules it imports (`qs.Commons`, `qs.Ui`) are stand-ins in `src/omarchy`,
+wired to this bar's theme. All imports point down into a subfolder
+(`import "omarchy"`, `import "core"`, the JS helpers named in
+`core/qmldir`): this Quickshell has no `qs.*` imports and wouldn't load
+types reached through `../` paths.
 
 Settings, as upstream: `~/.config/meowarchy/settings.json`, e.g.
 `{ "name": "Mochi", "catColor": "#e07a5f", "bowlLeft": true, "season": "auto" }`.

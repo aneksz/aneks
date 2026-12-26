@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
-import "../../../Commons"
-import "../../../Commons" as Commons
-import "../../../Ui"
+import "omarchy"
+import "omarchy" as Commons
 
 Item {
   id: root
@@ -22,7 +21,7 @@ Item {
     : !ready ? strings.t("care.loading")
     : strings.t("care.bowl").arg(Commons.I18n.formatNumber(Math.round(food)))
 
-  Commons.Translations { id: strings; directory: Qt.resolvedUrl("../../i18n") }
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("../i18n") }
 
   Shape {
     anchors.horizontalCenter: parent.horizontalCenter

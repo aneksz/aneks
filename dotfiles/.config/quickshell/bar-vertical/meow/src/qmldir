@@ -1,0 +1,9 @@
+# Meowarchy (vendored, see ../README.md): every file in one folder
+singleton CareStore 1.0 CareStore.qml
+singleton Moments 1.0 Moments.qml
+singleton UserConfig 1.0 UserConfig.qml
+singleton WeatherStore 1.0 WeatherStore.qml
+PetWidget 1.0 PetWidget.qml
+Bowl 1.0 Bowl.qml
+CatIcon 1.0 CatIcon.qml
+WeatherOverlay 1.0 WeatherOverlay.qml

@@ -1,7 +1,7 @@
 // Stand-in for Omarchy's qs.Ui BarWidget, the base of the Meowarchy cat
 // (meow/src/PetWidget.qml). The host bar sets `vertical` and `barSize`.
 import QtQuick
-import "../Commons" as Commons
+import "." as Commons
 
 Item {
     id: root
