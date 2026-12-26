@@ -24,6 +24,21 @@ Item {
   property int lookDirection: 0
   readonly property real pawStroke: 0.6
   readonly property var badge: Frames.badge(root.pose, root.frameIndex, root.mirrored)
+  // aneks: how far her drawn outline's centre is from the middle of the icon,
+  // in pixels (the sitting drawing uses only the left of its box, for one).
+  // The side bar adds this to centre what's drawn rather than the box.
+  readonly property real artOffsetX: {
+    const nums = String(Frames.body(root.pose, root.frameIndex)).match(/-?\d+(\.\d+)?/g) || []
+    let lo = Infinity, hi = -Infinity
+    for (let i = 0; i + 1 < nums.length; i += 2) {
+      const x = Number(nums[i])
+      if (x < lo) lo = x
+      if (x > hi) hi = x
+    }
+    if (!isFinite(lo)) return 0
+    const off = (Frames.VIEWBOX_WIDTH / 2 - (lo + hi) / 2) * root.width / Frames.VIEWBOX_WIDTH
+    return root.mirrored ? -off : off
+  }
   // Paint colour for the theme-switch splash (the new theme's accent).
   property color splashColor: Commons.Color.accent
   function badgeInk(c) { return c === "detail" ? root.detailColor : c === "splash" ? root.splashColor : c === "" ? "transparent" : c }
