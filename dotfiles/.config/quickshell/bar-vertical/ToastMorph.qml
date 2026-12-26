@@ -95,7 +95,7 @@ Item {
     // The card's shape: body plus the curves into the bar, drawn under the
     // content. It follows the bar's background opacity (Bar tab), drawn as
     // one layer so the overlapping pieces don't show as darker stripes, and
-    // while see-through it tucks just 1px under the bar instead of 4px.
+    // while see-through it meets the bar edge to edge instead of tucking under.
     Item {
         id: shell
         // just the card and its curves (a small layer, not the whole screen)
@@ -108,7 +108,9 @@ Item {
         visible: blob.visible
         opacity: root.bgOpacity
         layer.enabled: opacity < 1
-        readonly property real tuck: opacity < 1 ? 3 : 0
+        // see-through: start exactly at the bar's edge (any overlap doubles
+        // up as a darker line); solid: tuck 4px under it as before
+        readonly property real tuck: opacity < 1 ? 4 : 0
         readonly property real bx: blob.x + (root.horizontal ? 0 : tuck)
         readonly property real by: blob.y + (root.horizontal ? tuck : 0)
         readonly property real bw: Math.max(0, blob.width - (root.horizontal ? 0 : tuck))
@@ -142,16 +144,16 @@ Item {
                 r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
                 fill: root.theme.bg
                 visible: blob.visible
-                x: root.horizontal ? blob.x - r + 1 : blob.x + 3
-                y: root.horizontal ? blob.y + 3 : blob.y - r + 1
+                x: root.horizontal ? blob.x - r + 1 : blob.x + Math.max(3, shell.tuck)
+                y: root.horizontal ? blob.y + Math.max(3, shell.tuck) : blob.y - r + 1
             }
             Fillet {
                 flip: true
                 r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
                 fill: root.theme.bg
                 visible: blob.visible
-                x: root.horizontal ? blob.x + blob.width - 1 : blob.x + 3
-                y: root.horizontal ? blob.y + 3 : blob.y + blob.height - 1
+                x: root.horizontal ? blob.x + blob.width - 1 : blob.x + Math.max(3, shell.tuck)
+                y: root.horizontal ? blob.y + Math.max(3, shell.tuck) : blob.y + blob.height - 1
             }
         }
     }
