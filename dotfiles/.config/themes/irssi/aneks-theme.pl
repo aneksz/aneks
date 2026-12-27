@@ -40,6 +40,9 @@ sub check {
         Irssi::command('^set theme default');
         Irssi::command('^set theme aneks');
     }
+    # bars that rarely change (the topic bar) only repaint when something
+    # happens in them, so repaint the whole screen with the new colours
+    Irssi::command('^redraw') unless $first;
 }
 
 check();
