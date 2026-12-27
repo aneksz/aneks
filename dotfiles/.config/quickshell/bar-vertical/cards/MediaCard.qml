@@ -56,7 +56,7 @@ ColumnLayout {
     Component.onDestruction: if (media) { media.cardLyricsShown = false; media.queueWanted = false; }
 
     spacing: 14
-    width: 320
+    width: 380
 
     RowLayout {
         Layout.fillWidth: true
@@ -220,7 +220,7 @@ ColumnLayout {
     Row {
         id: controls
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 8
+        spacing: 12
         SmallToggle {
             anchors.verticalCenter: parent.verticalCenter
             icon: "shuffle"
