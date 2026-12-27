@@ -5,6 +5,7 @@
 // show, so a window that can't be captured still reads.
 // Click a window to go to it; click anywhere else to go to the workspace.
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -17,7 +18,7 @@ Item {
     signal done()
 
     // the longer side of the picture
-    property real span: 340
+    property real span: 440
 
     readonly property var ws: {
         for (const w of Hyprland.workspaces.values)
@@ -36,6 +37,9 @@ Item {
     readonly property real monW: mon ? (turn % 2 ? mon.height : mon.width) / (mon.scale || 1) : 1920
     readonly property real monH: mon ? (turn % 2 ? mon.width : mon.height) / (mon.scale || 1) : 1080
     readonly property real k: span / Math.max(monW, monH)
+    // the card's screen scale (1.5 on DP-1): textures are made in real
+    // pixels, or they'd be stretched up afterwards and look soft
+    readonly property real dpr: Screen.devicePixelRatio || 1
 
     implicitWidth: Math.max(220, monW * k)
     implicitHeight: header.height + 10 + monH * k
@@ -143,14 +147,37 @@ Item {
                     }
                 }
 
+                // Sharp rather than smeared: shrinking a whole window straight
+                // down to a tile (6× or more) skips most of its pixels, so text
+                // and thin lines broke up. Instead it's halved twice, each step
+                // averaging every 2×2 pixels, and the last small step is drawn
+                // smoothly into the tile.
                 ScreencopyView {
                     id: shot
+                    width: win.size[0]
+                    height: win.size[1]
+                    captureSource: win.modelData.wayland
+                    live: true
+                }
+                ShaderEffectSource {
+                    id: half
+                    width: shot.width / 2
+                    height: shot.height / 2
+                    sourceItem: shot
+                    hideSource: true
+                    smooth: true
+                    textureSize: Qt.size(Math.ceil(width * root.dpr), Math.ceil(height * root.dpr))
+                }
+                ShaderEffectSource {
                     anchors.fill: parent
                     anchors.margins: 1
-                    captureSource: win.modelData.wayland
-                    visible: hasContent
-                    live: true
-                    constraintSize: Qt.size(win.width * 2, win.height * 2)
+                    visible: shot.hasContent
+                    sourceItem: half
+                    hideSource: true
+                    smooth: true
+                    // the tile in real pixels, but never more than half the step before
+                    textureSize: Qt.size(Math.ceil(Math.min(width * root.dpr, half.width * root.dpr / 2)),
+                                         Math.ceil(Math.min(height * root.dpr, half.height * root.dpr / 2)))
                 }
 
                 MouseArea {
