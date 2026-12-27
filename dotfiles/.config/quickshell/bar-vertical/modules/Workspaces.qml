@@ -14,6 +14,9 @@ Item {
     property int padding: 12             // space before the first dot and after the last
     property bool horizontal: false      // top bar: dots in a row
 
+    // pointer on / off a workspace with windows (Bar shows its preview card)
+    signal peek(Item dot, int wsId, bool on)
+
     readonly property int activeId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
     readonly property var occupied: {
         const ids = {};
@@ -59,6 +62,7 @@ Item {
                 readonly property int wsId: index + 1
                 readonly property bool isActive: wsId === root.activeId
                 readonly property bool isOccupied: !!root.occupied[wsId]
+                readonly property bool hovered: wsMouse.containsMouse   // for the card's hover checks
 
                 // Dots 10 px across; the active one is a 28 px pill
                 width: root.horizontal && isActive ? 28 : 10
@@ -79,6 +83,7 @@ Item {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.goTo(String(parent.wsId))
+                    onContainsMouseChanged: root.peek(parent, parent.wsId, containsMouse && parent.isOccupied)
                 }
             }
         }

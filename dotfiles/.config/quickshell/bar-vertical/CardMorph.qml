@@ -52,6 +52,8 @@ Item {
     // `tray` (optional): the SystemTrayItem whose menu the "tray" card shows
     property var trayItem: null
     property var pendingTray: null
+    // "workspace" card: which workspace it shows (passed where tray goes)
+    property int previewWs: -1
 
     function hoverIn(k, item, tray) {
         closeTimer.stop();
@@ -111,7 +113,9 @@ Item {
         // could keep showing the previous app's items (or none).
         if (k === "tray" && shownKind === "tray" && tray !== undefined && tray !== trayItem)
             shownKind = "";
-        if (tray !== undefined)
+        if (k === "workspace")
+            previewWs = tray;
+        else if (tray !== undefined)
             trayItem = tray;
         target = item;
         measure();
@@ -289,7 +293,7 @@ Item {
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
                     battery: batteryPanel,
                     launcher: launcherCard, osd: osdCard, nowplaying: nowPlayingCard, tray: trayCard, power: powerPanel, timer: timerPanel, auth: authPanel,
-                    pet: petCard
+                    pet: petCard, workspace: workspaceCard
                 })[root.shownKind] ?? null
             }
         }
@@ -390,6 +394,10 @@ Item {
                 onCloseRequested: root.close()
             }
         }
+    }
+    Component {
+        id: workspaceCard
+        WorkspacePreview { theme: root.theme; wsId: root.previewWs; onDone: root.close() }
     }
     Component { id: launcherCard; LauncherCard { theme: root.theme; onDone: root.close() } }
 

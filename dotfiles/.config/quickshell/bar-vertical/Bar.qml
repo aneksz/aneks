@@ -296,6 +296,7 @@ PanelWindow {
                 theme: bar.theme
                 horizontal: bar.horizontal
                 monitor: Hyprland.monitorFor(bar.screen)
+                onPeek: (dot, id, on) => on ? bar.morph.hoverIn("workspace", dot, id) : bar.morph.hoverOut(dot)
             }
 
             Clock {
