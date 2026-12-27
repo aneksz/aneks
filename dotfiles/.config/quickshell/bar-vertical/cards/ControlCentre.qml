@@ -89,6 +89,11 @@ RowLayout {
             label: "Notifications"
         },
         {
+            id: "webapps",
+            icon: "language",
+            label: "Web apps"
+        },
+        {
             id: "bar",
             icon: "dock_to_right",
             label: "Bar"
@@ -193,7 +198,8 @@ RowLayout {
                     wallpapers: wallpapersPage,
                     clipboard: clipboardPage,
                     notifications: notificationsPage,
-                    bar: barPage
+                    bar: barPage,
+                    webapps: webAppsPage
                 })[root.tab]
 
             onLoaded: {
@@ -210,6 +216,15 @@ RowLayout {
         }
     }
 
+    Component {
+        id: webAppsPage
+        // Make, open and remove web apps (nixos/modules/webapps.nix)
+        WebAppsPage {
+            theme: root.theme
+            width: root.pageWidth
+            pageHeight: root.pageHeight
+        }
+    }
     Component {
         id: barPage
         // The bar's size, look and modules (services/BarSettings.qml)
