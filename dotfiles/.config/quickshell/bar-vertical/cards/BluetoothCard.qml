@@ -238,11 +238,27 @@ ColumnLayout {
                     font { family: root.theme.font; pixelSize: 11 }
                 }
             }
-            Text {
+            // Battery: a level glyph and the percentage, amber when low, red
+            // when it's nearly out
+            Row {
                 visible: row.device.connected && row.device.batteryAvailable
-                text: Math.round(row.device.battery * 100) + "%"
-                color: row.device.battery <= 0.2 ? root.theme.error : root.theme.fg1
-                font { family: root.theme.font; pixelSize: 12; features: { "tnum": 1 } }
+                spacing: 3
+                readonly property real level: row.device.battery
+                readonly property color tone: level <= 0.15 ? root.theme.error : level <= 0.3 ? root.theme.warning : root.theme.fg1
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    // battery_0_bar … battery_6_bar, battery_full
+                    text: parent.level >= 0.95 ? "battery_full" : "battery_" + Math.max(0, Math.min(6, Math.round(parent.level * 7 - 0.5))) + "_bar"
+                    rotation: 90
+                    color: parent.tone
+                    font { family: "Material Symbols Outlined"; pixelSize: 17 }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Math.round(parent.level * 100) + "%"
+                    color: parent.tone
+                    font { family: root.theme.font; pixelSize: 12; features: { "tnum": 1 } }
+                }
             }
             // Forget (paired devices, on hover)
             MouseArea {

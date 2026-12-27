@@ -143,6 +143,30 @@ PanelWindow {
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool btOn: adapter ? adapter.enabled : false
     readonly property int btConnected: Bluetooth.devices.values.filter(d => d.connected).length
+    // The connected device lowest on battery, if it's 20% or under (ring on
+    // the Bluetooth icon); null otherwise
+    readonly property var btLow: {
+        const low = Bluetooth.devices.values.filter(d => d.connected && d.batteryAvailable && d.battery <= 0.2)
+            .sort((a, b) => a.battery - b.battery);
+        return low.length > 0 ? low[0] : null;
+    }
+    // Tell once when a device goes low (again the next time, once it's been charged)
+    property var btWarned: ({})
+    onBtLowChanged: {
+        const w = Object.assign({}, btWarned);
+        for (const d of Bluetooth.devices.values) {
+            if (!d.connected || !d.batteryAvailable)
+                continue;
+            if (d.battery <= 0.2 && !w[d.address]) {
+                w[d.address] = true;
+                Quickshell.execDetached(["notify-send", "-a", "Bluetooth", "-i", "battery-low",
+                    (d.name || "Bluetooth device") + " is low", Math.round(d.battery * 100) + "% battery left"]);
+            } else if (d.battery > 0.2) {
+                delete w[d.address];
+            }
+        }
+        btWarned = w;
+    }
 
     function run(cmd) {
         Quickshell.execDetached(cmd);
@@ -556,6 +580,9 @@ PanelWindow {
                     icon: !bar.btOn ? "bluetooth_disabled" : bar.btConnected > 0 ? "bluetooth_connected" : "bluetooth"
                     value: bar.btOn && bar.btConnected > 0 ? String(bar.btConnected) : ""
                     dim: !bar.btOn
+                    // a device at 20% or under: a ring at its level
+                    ring: bar.btLow ? bar.btLow.battery : -1
+                    ringColor: bar.btLow && bar.btLow.battery <= 0.1 ? bar.theme.error : bar.theme.warning
                     active: morph?.kind === "bluetooth"
                     onHoveredChanged: bar.peek(btCell, "bluetooth")
                     onClicked: morph.toggle("bluetooth", btCell)

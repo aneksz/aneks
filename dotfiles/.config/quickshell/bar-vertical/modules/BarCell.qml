@@ -17,6 +17,8 @@ Item {
     property bool inline: false          // value beside the icon (top bar) instead of under it
     property bool badge: false           // small dot on the icon, e.g. "reboot needed"
     property color badgeColor: theme.warning
+    property real ring: -1               // 0–1: a level ring around the icon (e.g. low battery); < 0 hides it
+    property color ringColor: theme.error
     readonly property bool hovered: mouse.containsMouse
 
     signal clicked()
@@ -50,6 +52,34 @@ Item {
             scale: mouse.pressed ? 0.9 : 1.0
             Behavior on scale { NumberAnimation { duration: 90 } }
             Behavior on color { ColorAnimation { duration: 150 } }
+
+            // the ring: a faint track with the level drawn over it, from the top
+            Canvas {
+                id: ringCanvas
+                visible: root.ring >= 0
+                width: 28
+                height: 28
+                anchors.centerIn: parent
+                property real level: Math.max(0, Math.min(1, root.ring))
+                property color tone: root.ringColor
+                onLevelChanged: requestPaint()
+                onToneChanged: requestPaint()
+                onVisibleChanged: requestPaint()
+                onPaint: {
+                    const g = getContext("2d");
+                    g.reset();
+                    g.lineWidth = 2;
+                    g.lineCap = "round";
+                    g.strokeStyle = Qt.rgba(tone.r, tone.g, tone.b, 0.22);
+                    g.beginPath();
+                    g.arc(14, 14, 12, 0, Math.PI * 2);
+                    g.stroke();
+                    g.strokeStyle = tone;
+                    g.beginPath();
+                    g.arc(14, 14, 12, -Math.PI / 2, -Math.PI / 2 + Math.max(0.05, level) * Math.PI * 2);
+                    g.stroke();
+                }
+            }
 
             // the badge: top-right of the icon, ringed in the bar's colour so
             // it reads against the icon
