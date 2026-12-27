@@ -15,7 +15,7 @@ Item {
 
     property var theme
     property int wsId: -1
-    signal done()
+    signal done
 
     // the longer side of the picture
     property real span: 600
@@ -66,13 +66,20 @@ Item {
         Text {
             text: "Workspace " + root.wsId
             color: root.theme.fg
-            font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
+            font {
+                family: root.theme.font
+                pixelSize: 13
+                weight: Font.DemiBold
+            }
         }
         Text {
             anchors.baseline: parent.children[0].baseline
             text: root.windows.length === 1 ? "1 window" : root.windows.length + " windows"
             color: root.theme.fg1
-            font { family: root.theme.font; pixelSize: 11 }
+            font {
+                family: root.theme.font
+                pixelSize: 11
+            }
         }
     }
 
@@ -85,7 +92,10 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         radius: 10
         color: root.theme.surfaceAlt
-        border { width: 1; color: Qt.rgba(root.theme.fg1.r, root.theme.fg1.g, root.theme.fg1.b, 0.18) }
+        border {
+            width: 1
+            color: Qt.rgba(root.theme.fg1.r, root.theme.fg1.g, root.theme.fg1.b, 0.18)
+        }
         clip: true
 
         MouseArea {
@@ -96,8 +106,7 @@ Item {
 
         Repeater {
             // floating windows last, so they sit on top as they do on screen
-            model: root.windows.slice().sort((a, b) =>
-                (!!(a.lastIpcObject && a.lastIpcObject.floating)) - (!!(b.lastIpcObject && b.lastIpcObject.floating)))
+            model: root.windows.slice().sort((a, b) => (!!(a.lastIpcObject && a.lastIpcObject.floating)) - (!!(b.lastIpcObject && b.lastIpcObject.floating)))
 
             Rectangle {
                 id: win
@@ -116,9 +125,7 @@ Item {
                 color: root.theme.bg
                 border {
                     width: winMouse.containsMouse ? 2 : 1
-                    color: winMouse.containsMouse ? root.theme.accent
-                         : modelData.activated ? Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, 0.6)
-                         : Qt.rgba(root.theme.fg1.r, root.theme.fg1.g, root.theme.fg1.b, 0.3)
+                    color: winMouse.containsMouse ? root.theme.accent : modelData.activated ? Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, 0.6) : Qt.rgba(root.theme.fg1.r, root.theme.fg1.g, root.theme.fg1.b, 0.3)
                 }
                 clip: true
 
@@ -132,7 +139,10 @@ Item {
                         readonly property real side: Math.min(28, win.height * 0.45, win.width * 0.45)
                         width: side
                         height: side
-                        sourceSize { width: 56; height: 56 }
+                        sourceSize {
+                            width: 56
+                            height: 56
+                        }
                         source: win.entry && win.entry.icon ? Quickshell.iconPath(win.entry.icon, true) : ""
                         visible: source != ""
                     }
@@ -143,7 +153,10 @@ Item {
                         text: win.entry && win.entry.name ? win.entry.name : win.appId
                         color: root.theme.fg1
                         elide: Text.ElideRight
-                        font { family: root.theme.font; pixelSize: 10 }
+                        font {
+                            family: root.theme.font
+                            pixelSize: 10
+                        }
                     }
                 }
 
@@ -176,8 +189,7 @@ Item {
                     hideSource: true
                     smooth: true
                     // the tile in real pixels, but never more than half the step before
-                    textureSize: Qt.size(Math.ceil(Math.min(width * root.dpr, half.width * root.dpr / 2)),
-                                         Math.ceil(Math.min(height * root.dpr, half.height * root.dpr / 2)))
+                    textureSize: Qt.size(Math.ceil(Math.min(width * root.dpr, half.width * root.dpr / 2)), Math.ceil(Math.min(height * root.dpr, half.height * root.dpr / 2)))
                 }
 
                 MouseArea {
@@ -195,7 +207,10 @@ Item {
             visible: root.windows.length === 0
             text: "Empty"
             color: root.theme.fg1
-            font { family: root.theme.font; pixelSize: 12 }
+            font {
+                family: root.theme.font
+                pixelSize: 12
+            }
         }
     }
 }
