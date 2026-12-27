@@ -6,7 +6,7 @@
 # palette slots and could vanish in some themes (status bars on palette
 # blue, dark-grey brackets and separators) use the theme's own colours in
 # 24-bit instead (%Z = text, %z = background); everything else is as the
-# default. Needs /set colors_ansi_24bit on (the aneks-theme script sets it).
+# default. An irssi without 24-bit colour (NixOS's) shows the nearest of 256.
 
 # default foreground color (%N) - -1 is the "default terminal color"
 default_color = "-1";
