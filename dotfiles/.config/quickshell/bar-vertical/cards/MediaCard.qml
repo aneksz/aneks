@@ -6,6 +6,7 @@
 // next (Spotify's Web API; the first time, the card shows how to connect).
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Services.Mpris
 
 ColumnLayout {
     id: root
@@ -219,7 +220,14 @@ ColumnLayout {
     Row {
         id: controls
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 14
+        spacing: 8
+        SmallToggle {
+            anchors.verticalCenter: parent.verticalCenter
+            icon: "shuffle"
+            lit: !!(root.media && root.media.shuffle)
+            enabled: !!(root.player && root.player.shuffleSupported)
+            onClicked: root.media.toggleShuffle()
+        }
         IconButton {
             anchors.verticalCenter: parent.verticalCenter
             theme: root.theme
@@ -240,6 +248,15 @@ ColumnLayout {
             icon: "skip_next"
             size: 40
             onClicked: root.media.next()
+        }
+        // repeat: off → playlist → this song
+        SmallToggle {
+            anchors.verticalCenter: parent.verticalCenter
+            readonly property int loop: root.media ? root.media.loop : MprisLoopState.None
+            icon: loop === MprisLoopState.Track ? "repeat_one" : "repeat"
+            lit: loop !== MprisLoopState.None
+            enabled: !!(root.player && root.player.loopSupported)
+            onClicked: root.media.cycleLoop()
         }
     }
         IconButton {
@@ -449,6 +466,40 @@ ColumnLayout {
                 wrapMode: Text.WordWrap
                 font { family: root.theme.font; pixelSize: 11 }
             }
+        }
+    }
+
+    // Shuffle / repeat: a plain icon, accent with a dot under it while on
+    component SmallToggle: Rectangle {
+        id: st
+        property string icon
+        property bool lit: false
+        signal clicked()
+        implicitWidth: 32
+        implicitHeight: 32
+        radius: 16
+        opacity: enabled ? 1 : 0.35
+        color: stMouse.containsMouse ? root.theme.surfaceAlt : "transparent"
+        Behavior on color { ColorAnimation { duration: 120 } }
+        Text {
+            anchors.centerIn: parent
+            text: st.icon
+            color: st.lit ? root.theme.accent : root.theme.fg1
+            font { family: "Material Symbols Outlined"; pixelSize: 19 }
+        }
+        Rectangle {
+            width: 4; height: 4; radius: 2
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 1 }
+            color: root.theme.accent
+            opacity: st.lit ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 120 } }
+        }
+        MouseArea {
+            id: stMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: st.clicked()
         }
     }
 }

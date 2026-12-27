@@ -34,11 +34,6 @@ RowLayout {
             label: "Home"
         },
         {
-            id: "media",
-            icon: "music_note",
-            label: "Media"
-        },
-        {
             id: "audio",
             icon: "volume_up",
             label: "Audio"
@@ -187,7 +182,6 @@ RowLayout {
             width: root.pageWidth
             sourceComponent: ({
                     home: homePage,
-                    media: mediaPage,
                     audio: audioPage,
                     bluetooth: bluetoothPage,
                     system: systemPage,
@@ -231,15 +225,6 @@ RowLayout {
         BarPage {
             theme: root.theme
             settings: root.barSettings
-            width: root.pageWidth
-            pageHeight: root.pageHeight
-        }
-    }
-    Component {
-        id: mediaPage
-        MediaPage {
-            theme: root.theme
-            media: root.media
             width: root.pageWidth
             pageHeight: root.pageHeight
         }
@@ -625,11 +610,6 @@ RowLayout {
                 color: root.theme.surfaceAlt
                 visible: root.media.player !== null
 
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.tab = "media"
-                }
                 RowLayout {
                     anchors {
                         fill: parent
