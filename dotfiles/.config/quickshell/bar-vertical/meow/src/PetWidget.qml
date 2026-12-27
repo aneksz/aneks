@@ -593,6 +593,11 @@ BarWidget {
       startEvent("treat")
   }
 
+  // A notification came in (bar-vertical): she meows at it, or meows in her
+  // sleep if she's napping. At most every 30 s, and not while she's busy
+  // (eating, being looked after, chasing the laser...).
+  function notified() { return requestMeow(false) }
+
   function requestMeow(dnd) {
     var now = Date.now()
     if (careBusy || careGone || CareStore.away || !Pet.canMeow(action, visible && !underFullscreen, Style.duration(120) > 0,

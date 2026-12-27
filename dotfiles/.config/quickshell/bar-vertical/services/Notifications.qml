@@ -96,6 +96,7 @@ Item {
     // as a now-playing card (Bar.qml) instead of becoming a toast at the top
     property bool songsAtMedia: true
     signal songChanged()
+    signal arrived(var n)                // a new notification is shown (Tofu meows)
 
     // Spotify's "now playing" pop-ups: shown as a toast, never kept
     function isTransient(n) {
@@ -159,6 +160,7 @@ Item {
                 return;
             }
             root.popups = [n].concat(root.popups).slice(0, root.maxPopups);
+            root.arrived(n);
         }
     }
 

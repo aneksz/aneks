@@ -403,6 +403,11 @@ PanelWindow {
         // under her (the plugin's own upright layout); that spot is kept
         // free for her, with the media centred above it. She steps out of
         // view only when there really is no room.
+        // a notification pops up: she meows at it
+        Connections {
+            target: bar.notifications
+            function onArrived(n) { if (catLoader.item && catLoader.visible) catLoader.item.notified(); }
+        }
         Loader {
             id: catLoader
             active: bar.shows("cat")
