@@ -8,7 +8,7 @@ Item {
     property var theme
     property string text
     property color color: theme.fg1
-    property int pixelSize: 11
+    property int pixelSize: 14
     property int maxLength: 150
     property bool horizontal: false
 
@@ -31,6 +31,10 @@ Item {
         color: root.color
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
-        font { family: root.theme.font; pixelSize: root.pixelSize; weight: Font.DemiBold }
+        font {
+            family: root.theme.font
+            pixelSize: root.pixelSize
+            weight: Font.DemiBold
+        }
     }
 }
