@@ -93,7 +93,11 @@ Item {
     }
 
     // title, artist and length change separately on a song change; wait for all three
-    onTrackKeyChanged: lyricsFetchTimer.restart()
+    // new song: look up its lyrics, and (Spotify) its liked state and queue
+    onTrackKeyChanged: {
+        lyricsFetchTimer.restart();
+        if (isSpotify) spotifyTimer.restart();
+    }
     Timer { id: lyricsFetchTimer; interval: 600; onTriggered: root.fetchLyrics() }
     Component.onCompleted: lyricsFetchTimer.restart()
 
@@ -181,7 +185,6 @@ Item {
     }
 
     // the song changed: ask a moment later, once Spotify has moved on too
-    onTrackKeyChanged: if (isSpotify) spotifyTimer.restart()
     onIsSpotifyChanged: if (isSpotify) spotifyTimer.restart()
     Timer { id: spotifyTimer; interval: 1200; onTriggered: root.spotifyRefresh() }
     // the queue can change without the song changing; keep it fresh while shown
