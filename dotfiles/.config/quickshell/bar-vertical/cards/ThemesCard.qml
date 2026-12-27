@@ -2,7 +2,9 @@
 // Theme switcher: every theme in ~/.config/themes as a card with its
 // wallpaper and colours. Click one to apply it with apply-theme.sh.
 // Type to filter (the search box in the top right has the keyboard as soon
-// as the tab opens); Enter applies the first match, Esc clears the search.
+// as the tab opens). The arrow keys move a highlight between the cards and
+// Enter applies the highlighted one (the first match while searching);
+// Esc clears the search.
 // The shuffle button applies a random theme (from the matches, if searching).
 import QtQuick
 import QtQuick.Layouts
@@ -27,6 +29,25 @@ ColumnLayout {
             return themes;
         return themes.filter(t => t.name.toLowerCase().includes(f.replace(/ /g, "-"))
                                || pretty(t.name).toLowerCase().includes(f));
+    }
+
+    // Keyboard highlight: starts on the current theme, follows the arrows
+    // (and the mouse), goes to the first match when you type
+    property int kbIndex: 0
+    readonly property int columns: 2
+    function moveKb(step) {
+        if (shown.length === 0) return;
+        kbIndex = Math.max(0, Math.min(shown.length - 1, kbIndex + step));
+        grid.positionViewAtIndex(kbIndex, GridView.Contain);
+    }
+    function syncKbToCurrent() {
+        if (filter.trim() !== "") return;
+        const i = shown.findIndex(t => t.name === current);
+        kbIndex = i >= 0 ? i : 0;
+    }
+    onFilterChanged: kbIndex = 0
+    onShownChanged: {
+        if (kbIndex > shown.length - 1) kbIndex = Math.max(0, shown.length - 1);
     }
 
     function apply(name) {
@@ -119,7 +140,17 @@ ColumnLayout {
                     font { family: root.theme.font; pixelSize: 12 }
                     selectionColor: Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, 0.35)
                     onTextChanged: root.filter = text
-                    onAccepted: if (root.shown.length > 0) root.apply(root.shown[0].name)
+                    // arrows move the highlight; Enter applies it
+                    Keys.onPressed: event => {
+                        if (event.key === Qt.Key_Right) root.moveKb(1);
+                        else if (event.key === Qt.Key_Left) root.moveKb(-1);
+                        else if (event.key === Qt.Key_Down) root.moveKb(root.columns);
+                        else if (event.key === Qt.Key_Up) root.moveKb(-root.columns);
+                        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            if (root.shown.length > 0) root.apply(root.shown[root.kbIndex].name);
+                        } else return;        // typing goes to the search; Esc bubbles up
+                        event.accepted = true;
+                    }
                     Keys.onEscapePressed: event => {
                         if (text !== "") { text = ""; event.accepted = true; }
                         else event.accepted = false;      // empty: let Esc close the card
@@ -149,17 +180,16 @@ ColumnLayout {
         model: root.shown
         boundsBehavior: Flickable.StopAtBounds
 
-        // Start scrolled to the current theme
+        // Start on (and scrolled to) the current theme
         onCountChanged: {
-            if (root.filter !== "")
-                return;
-            const i = root.themes.findIndex(t => t.name === root.current);
-            if (i >= 0)
-                positionViewAtIndex(i, GridView.Contain);
+            root.syncKbToCurrent();
+            positionViewAtIndex(root.kbIndex, GridView.Contain);
         }
 
         delegate: Item {
             required property var modelData
+            required property int index
+            readonly property bool isKb: index === root.kbIndex
             readonly property bool isCurrent: modelData.name === root.current
             readonly property bool isApplying: modelData.name === root.applying
             width: grid.cellWidth
@@ -169,9 +199,22 @@ ColumnLayout {
                 anchors { fill: parent; margins: 5 }
                 radius: 14
                 color: modelData.bg || root.theme.surfaceAlt
-                border.width: isCurrent ? 2 : 1
-                border.color: isCurrent ? root.theme.accent : Qt.rgba(root.theme.fg.r, root.theme.fg.g, root.theme.fg.b, cellMouse.containsMouse ? 0.25 : 0.08)
+                border.width: isCurrent || isKb ? 2 : 1
+                border.color: isCurrent ? root.theme.accent
+                            : isKb ? Qt.rgba(root.theme.fg.r, root.theme.fg.g, root.theme.fg.b, 0.7)
+                            : Qt.rgba(root.theme.fg.r, root.theme.fg.g, root.theme.fg.b, 0.08)
                 scale: cellMouse.pressed ? 0.97 : 1.0
+
+                // the keyboard highlight on the current theme: a second ring inside
+                Rectangle {
+                    visible: isKb && isCurrent
+                    anchors { fill: parent; margins: 3 }
+                    radius: parent.radius - 3
+                    color: "transparent"
+                    border.width: 1.5
+                    border.color: Qt.rgba(root.theme.fg.r, root.theme.fg.g, root.theme.fg.b, 0.7)
+                    z: 5
+                }
                 Behavior on scale { NumberAnimation { duration: 90 } }
 
                 ClippingRectangle {
@@ -228,6 +271,7 @@ ColumnLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onContainsMouseChanged: if (containsMouse) root.kbIndex = index
                     onClicked: root.apply(modelData.name)
                 }
             }
