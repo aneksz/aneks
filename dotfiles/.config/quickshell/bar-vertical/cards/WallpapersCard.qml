@@ -26,7 +26,27 @@ ColumnLayout {
     property string folder: ""           // "" = all
     property string applied: ""          // last one set from here
 
-    readonly property var shown: folder === "" ? wallpapers : wallpapers.filter(p => p.includes("/" + folder + "/"))
+    // Search: every word typed must appear in the file's name or its theme
+    // folder ("tmnt leo" finds tmnt/leonardo-rooftop.png); - _ . count as spaces
+    property string query: ""
+    function matches(path, q) {
+        const words = q.toLowerCase().split(/\s+/).filter(w => w !== "");
+        if (words.length === 0) return true;
+        const i = path.lastIndexOf("/themes/");
+        const hay = (i < 0 ? path.slice(path.lastIndexOf("/") + 1) : path.slice(i + 8))
+            .replace(/\.[a-z0-9]+$/i, "").replace(/[\/_.\-]+/g, " ").toLowerCase();
+        return words.every(w => hay.includes(w));
+    }
+    readonly property var shown: wallpapers.filter(p => (folder === "" || p.includes("/" + folder + "/")) && matches(p, query))
+
+    // Typing anywhere on the page goes into the search box
+    Keys.onPressed: e => {
+        if (e.text !== "" && e.text.trim() !== "" && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            search.focusInput();
+            search.input.insert(search.input.cursorPosition, e.text);
+            e.accepted = true;
+        }
+    }
 
     // The command is set here rather than bound: when the screen changes,
     // this handler can run before a binding has caught up, which listed the
@@ -37,6 +57,7 @@ ColumnLayout {
         listProc.running = true;
     }
     onScreenIndexChanged: { folder = ""; pickingFolder = false; load(); }
+    focus: true
     Component.onCompleted: load()
 
     // Thumbnails made by scripts/wallpapers.sh: ~/.cache/wallpaper-thumbs/<theme>/<file>.jpg
@@ -76,7 +97,71 @@ ColumnLayout {
         Layout.fillWidth: true
         icon: "wallpaper"
         title: "Wallpapers"
-        subtitle: root.shown.length + " images · " + root.screen.label + " (" + root.screen.output + ")"
+        subtitle: root.shown.length + (root.shown.length === 1 ? " image · " : " images · ") + root.screen.label + " (" + root.screen.output + ")"
+    }
+
+    // Search box
+    Rectangle {
+        id: search
+        Layout.fillWidth: true
+        implicitHeight: 34
+        radius: 17
+        color: root.theme.surfaceAlt
+        border.width: input.activeFocus ? 1 : 0
+        border.color: Qt.alpha(root.theme.accent, 0.7)
+        readonly property alias input: input
+        function focusInput() { input.forceActiveFocus(); }
+
+        Text {
+            id: searchIcon
+            anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+            text: "search"
+            color: root.theme.fg1
+            font { family: "Material Symbols Outlined"; pixelSize: 17 }
+        }
+        TextInput {
+            id: input
+            anchors { left: searchIcon.right; leftMargin: 8; right: clearBtn.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+            color: root.theme.fg
+            selectionColor: root.theme.accent
+            selectedTextColor: root.theme.bg
+            clip: true
+            font { family: root.theme.font; pixelSize: 13 }
+            onTextChanged: root.query = text
+            // Escape: clear the search first; with nothing typed it closes as usual
+            Keys.onEscapePressed: e => { if (text !== "") { text = ""; e.accepted = true; } else e.accepted = false; }
+            // Enter: apply the first match
+            Keys.onReturnPressed: if (root.shown.length > 0) root.apply(root.shown[0])
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: input.text === ""
+                text: "Search wallpapers"
+                color: root.theme.fg1
+                opacity: 0.7
+                font: input.font
+            }
+        }
+        Text {
+            id: clearBtn
+            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            visible: input.text !== ""
+            text: "close"
+            color: clearMouse.containsMouse ? root.theme.fg : root.theme.fg1
+            font { family: "Material Symbols Outlined"; pixelSize: 16 }
+            MouseArea {
+                id: clearMouse
+                anchors { fill: parent; margins: -6 }
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: input.text = ""
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            z: -1
+            cursorShape: Qt.IBeamCursor
+            onClicked: input.forceActiveFocus()
+        }
     }
 
     component Chip: Rectangle {
@@ -239,7 +324,8 @@ ColumnLayout {
 
     Text {
         visible: root.shown.length === 0 && !root.pickingFolder
-        text: "No " + root.screen.shape + " wallpapers in ~/Pictures/Wallpapers/themes" + (root.folder !== "" ? "/" + root.folder : "")
+        text: root.query.trim() !== "" ? "Nothing matches \u201c" + root.query.trim() + "\u201d"
+            : "No " + root.screen.shape + " wallpapers in ~/Pictures/Wallpapers/themes" + (root.folder !== "" ? "/" + root.folder : "")
         color: root.theme.fg1
         font { family: root.theme.font; pixelSize: 12 }
     }

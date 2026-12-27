@@ -28,12 +28,30 @@ Item {
     signal folderChanged(string folder)
     signal resolutionChanged(string folder)
 
+    // Search: every word typed must appear in the file's name or its theme
+    // folder ("tmnt leo" finds tmnt/leonardo-rooftop.png); - _ . count as spaces
+    property string query: ""
+    function matches(path, q) {
+        const words = q.toLowerCase().split(/\s+/).filter(w => w !== "");
+        if (words.length === 0) return true;
+        const i = path.lastIndexOf("/themes/");
+        const hay = (i < 0 ? path.slice(path.lastIndexOf("/") + 1) : path.slice(i + 8))
+            .replace(/\.[a-z0-9]+$/i, "").replace(/[\/_.\-]+/g, " ").toLowerCase();
+        return words.every(w => hay.includes(w));
+    }
     readonly property var filteredWallpapers: {
         const all = root.wallpapers || []
-        if (root.currentThemeFolder === "")
-            return all
         const needle = "/" + root.currentThemeFolder + "/"
-        return all.filter(p => p.includes(needle))
+        return all.filter(p => (root.currentThemeFolder === "" || p.includes(needle)) && root.matches(p, root.query))
+    }
+
+    // Typing anywhere in the panel goes into the search box
+    Keys.onPressed: e => {
+        if (e.text !== "" && e.text.trim() !== "" && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            searchInput.forceActiveFocus()
+            searchInput.insert(searchInput.cursorPosition, e.text)
+            e.accepted = true
+        }
     }
 
     implicitWidth: 920
@@ -85,7 +103,7 @@ Item {
                         color: theme.fg0
                     }
                     Text {
-                        text: root.filteredWallpapers.length + " images · click one to apply it to " + root.currentMonitor
+                        text: root.filteredWallpapers.length + (root.filteredWallpapers.length === 1 ? " image" : " images") + " · click one to apply it to " + root.currentMonitor
                         font.family: theme.font
                         font.pixelSize: 13
                         color: theme.fg1
@@ -93,6 +111,49 @@ Item {
                 }
 
                 Item { Layout.fillWidth: true }
+
+                // Search
+                Rectangle {
+                    Layout.preferredHeight: 32
+                    Layout.preferredWidth: 240
+                    radius: 16
+                    color: theme.surface
+                    border.width: 1
+                    border.color: searchInput.activeFocus ? theme.accent : theme.border
+                    Text {
+                        id: searchIcon
+                        anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                        text: "search"
+                        color: theme.fg1
+                        font { family: "Material Symbols Outlined"; pixelSize: 16 }
+                    }
+                    TextInput {
+                        id: searchInput
+                        anchors { left: searchIcon.right; leftMargin: 8; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        color: theme.fg
+                        selectionColor: theme.accent
+                        selectedTextColor: theme.bg
+                        clip: true
+                        font { family: theme.font; pixelSize: 13 }
+                        onTextChanged: root.query = text
+                        // Escape: clear the search first, then close
+                        Keys.onEscapePressed: e => { if (text !== "") { text = ""; e.accepted = true } else root.closeRequested() }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: searchInput.text === ""
+                            text: "Search"
+                            color: theme.fg1
+                            opacity: 0.7
+                            font: searchInput.font
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        z: -1
+                        cursorShape: Qt.IBeamCursor
+                        onClicked: searchInput.forceActiveFocus()
+                    }
+                }
 
                 // Resolution / monitor toggle
                 Rectangle {
@@ -294,7 +355,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     visible: root.filteredWallpapers.length === 0
-                    text: "No wallpapers found"
+                    text: root.query.trim() !== "" ? "Nothing matches \u201c" + root.query.trim() + "\u201d" : "No wallpapers found"
                     font.family: theme.font
                     font.pixelSize: 14
                     color: theme.textMuted
