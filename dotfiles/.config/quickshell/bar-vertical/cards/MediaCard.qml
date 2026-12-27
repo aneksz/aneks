@@ -2,6 +2,8 @@
 // Album art, track, progress and controls for the current player.
 // The lyrics button grows the card with the song's synced lyrics (from
 // services/Media.qml, the same as the control centre's Media page).
+// For Spotify: a heart to like the song, and a queue button for what's up
+// next (Spotify's Web API; the first time, the card shows how to connect).
 import QtQuick
 import QtQuick.Layouts
 
@@ -29,8 +31,28 @@ ColumnLayout {
     }
 
     readonly property bool lyricsOn: !!(media && media.cardLyrics)
-    Component.onCompleted: if (media) media.cardLyricsShown = Qt.binding(() => root.visible && root.lyricsOn)
-    Component.onDestruction: if (media) media.cardLyricsShown = false
+    readonly property bool spotify: !!(media && media.isSpotify)
+    readonly property bool queueOn: spotify && !!media.cardQueue
+    // the queue button or heart pressed before Spotify is connected
+    property bool connectOpen: false
+    readonly property bool needsLogin: spotify && media.spotifyState === "login"
+    onNeedsLoginChanged: if (!needsLogin) connectOpen = false
+
+    function openQueue() {
+        if (needsLogin) { connectOpen = !connectOpen; return; }
+        media.cardQueue = !media.cardQueue;
+        if (media.cardQueue) media.cardLyrics = false;
+    }
+    function like() {
+        if (needsLogin) { connectOpen = true; return; }
+        media.toggleLike();
+    }
+    Component.onCompleted: if (media) {
+        media.cardLyricsShown = Qt.binding(() => root.visible && root.lyricsOn);
+        media.queueWanted = Qt.binding(() => root.visible && root.queueOn);
+        media.spotifyRefresh();
+    }
+    Component.onDestruction: if (media) { media.cardLyricsShown = false; media.queueWanted = false; }
 
     spacing: 14
     width: 320
@@ -97,6 +119,32 @@ ColumnLayout {
                     family: root.theme.font
                     pixelSize: 11
                 }
+            }
+        }
+
+        // Like (Spotify)
+        MouseArea {
+            id: heart
+            Layout.alignment: Qt.AlignTop
+            visible: root.spotify
+            implicitWidth: 30
+            implicitHeight: 30
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.like()
+            Text {
+                anchors.centerIn: parent
+                text: "favorite"
+                color: root.media && root.media.liked ? root.theme.accent
+                     : heart.containsMouse ? root.theme.fg : root.theme.fg1
+                font {
+                    family: "Material Symbols Outlined"
+                    pixelSize: 22
+                    variableAxes: { "FILL": root.media && root.media.liked ? 1 : 0 }
+                }
+                scale: heart.pressed ? 0.85 : 1
+                Behavior on scale { NumberAnimation { duration: 90 } }
+                Behavior on color { ColorAnimation { duration: 160 } }
             }
         }
     }
@@ -195,6 +243,15 @@ ColumnLayout {
         }
     }
         IconButton {
+            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+            visible: root.spotify
+            theme: root.theme
+            icon: "queue_music"
+            size: 34
+            filled: root.queueOn || root.connectOpen
+            onClicked: root.openQueue()
+        }
+        IconButton {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             theme: root.theme
             icon: "lyrics"
@@ -202,7 +259,7 @@ ColumnLayout {
             filled: root.lyricsOn
             onClicked: {
                 root.media.cardLyrics = !root.media.cardLyrics;
-                if (root.media.cardLyrics) root.media.updateLyricIndex();
+                if (root.media.cardLyrics) { root.media.cardQueue = false; root.connectOpen = false; root.media.updateLyricIndex(); }
             }
         }
     }
@@ -211,7 +268,7 @@ ColumnLayout {
     Item {
         id: lyricsBox
         Layout.fillWidth: true
-        visible: root.lyricsOn
+        visible: root.lyricsOn && !root.queueOn && !root.connectOpen
         implicitHeight: 170
         clip: true
 
@@ -263,6 +320,135 @@ ColumnLayout {
                 : root.media.lyricsLoading ? "Finding lyrics…" : "No synced lyrics for this song"
             color: root.theme.fg1
             font { family: root.theme.font; pixelSize: 12 }
+        }
+    }
+
+    // Up next (Spotify)
+    Item {
+        Layout.fillWidth: true
+        visible: root.queueOn && !root.connectOpen
+        implicitHeight: 226
+        clip: true
+
+        Text {
+            id: upNext
+            text: "Up next"
+            color: root.theme.fg1
+            font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold; capitalization: Font.AllUppercase; letterSpacing: 0.6 }
+        }
+        ListView {
+            anchors { fill: parent; topMargin: upNext.height + 8 }
+            model: root.media ? root.media.queue : []
+            spacing: 4
+            boundsBehavior: Flickable.StopAtBounds
+            delegate: Row {
+                required property var modelData
+                required property int index
+                width: ListView.view.width
+                spacing: 10
+                Rectangle {
+                    width: 36
+                    height: 36
+                    radius: 6
+                    color: root.theme.surfaceAlt
+                    clip: true
+                    Image {
+                        anchors.fill: parent
+                        source: modelData.art || ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        sourceSize { width: 72; height: 72 }
+                    }
+                }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 46
+                    Text {
+                        width: parent.width
+                        text: modelData.name
+                        color: index === 0 ? root.theme.fg : Qt.alpha(root.theme.fg, 0.85)
+                        elide: Text.ElideRight
+                        font { family: root.theme.font; pixelSize: 13; weight: index === 0 ? Font.DemiBold : Font.Normal }
+                    }
+                    Text {
+                        width: parent.width
+                        text: modelData.artist
+                        color: root.theme.fg1
+                        elide: Text.ElideRight
+                        font { family: root.theme.font; pixelSize: 11 }
+                    }
+                }
+            }
+        }
+        Text {
+            anchors.centerIn: parent
+            visible: !root.media || root.media.queue.length === 0
+            text: root.media && root.media.spotifyState === "offline" ? "Can't reach Spotify right now"
+                : root.media && root.media.spotifyState === "ok" ? "Nothing queued" : "Loading…"
+            color: root.theme.fg1
+            font { family: root.theme.font; pixelSize: 12 }
+        }
+    }
+
+    // Connect Spotify (first time): steps, then one button
+    ColumnLayout {
+        Layout.fillWidth: true
+        visible: root.connectOpen
+        spacing: 8
+
+        Text {
+            Layout.fillWidth: true
+            text: "Connect Spotify"
+            color: root.theme.fg
+            font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
+        }
+        Text {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            textFormat: Text.StyledText
+            linkColor: root.theme.accent
+            onLinkActivated: l => Qt.openUrlExternally(l)
+            text: "1. Create an app at <a href='https://developer.spotify.com/dashboard'>developer.spotify.com/dashboard</a> and tick <b>Web API</b>.<br>"
+                + "2. Set its redirect URI to <b>http://127.0.0.1:8898/callback</b><br>"
+                + "3. Copy the app's <b>Client ID</b>, then press Connect and allow it in the browser."
+            color: root.theme.fg1
+            lineHeight: 1.15
+            font { family: root.theme.font; pixelSize: 12 }
+            HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: 4
+            spacing: 10
+            Rectangle {
+                implicitWidth: connectLabel.implicitWidth + 28
+                implicitHeight: 32
+                radius: 16
+                color: connectMouse.containsMouse ? Qt.lighter(root.theme.accent, 1.1) : root.theme.accent
+                opacity: root.media && root.media.spotifyBusy ? 0.6 : 1
+                Text {
+                    id: connectLabel
+                    anchors.centerIn: parent
+                    text: root.media && root.media.spotifyBusy ? "Waiting for the browser…" : "Connect"
+                    color: root.theme.bg
+                    font { family: root.theme.font; pixelSize: 12; weight: Font.DemiBold }
+                }
+                MouseArea {
+                    id: connectMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.media.spotifyLogin()
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: root.media ? root.media.spotifyError : ""
+                color: root.theme.error
+                wrapMode: Text.WordWrap
+                font { family: root.theme.font; pixelSize: 11 }
+            }
         }
     }
 }

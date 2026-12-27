@@ -128,6 +128,106 @@ Item {
         onTriggered: root.updateLyricIndex()
     }
 
+    // ── Spotify: like button and queue (Web API, scripts/spotify-api.py) ──
+    // Only for the Spotify app. "login" until you've connected it once (the
+    // media card shows how), then the current song's liked state and what's
+    // up next, checked when the song changes and while a card shows them.
+    readonly property bool isSpotify: identity.toLowerCase().includes("spotify")
+    property string spotifyState: "unknown"   // "unknown", "login", "ok", "offline", "error"
+    property string spotifyError: ""
+    property bool liked: false
+    property string likedUri: ""
+    property var queue: []                    // [{ uri, name, artist, art }]
+    property bool spotifyBusy: false
+    property bool queueWanted: false          // a card is showing the queue
+    property bool cardQueue: false            // the media card's queue button is on
+    readonly property string spotifyScript: Quickshell.env("HOME") + "/.config/quickshell/scripts/spotify-api.py"
+
+    function spotifyRefresh() {
+        if (!isSpotify || spotifyNow.running) return;
+        spotifyNow.running = true;
+    }
+    function toggleLike() {
+        if (spotifyState !== "ok" || likedUri === "" || spotifyLike.running) return;
+        const on = !liked;
+        liked = on;                           // show it straight away
+        spotifyLike.command = ["python3", spotifyScript, on ? "like" : "unlike", likedUri];
+        spotifyLike.running = true;
+    }
+    // Connect: takes the Client ID from the clipboard (or the one saved
+    // before), then opens Spotify's sign-in page in the browser
+    function spotifyLogin() {
+        if (spotifyLoginProc.running) return;
+        spotifyError = "";
+        spotifyBusy = true;
+        spotifyLoginProc.command = ["sh", "-c", 'python3 "$1" login "$(wl-paste -n 2>/dev/null | head -c 200 | tr -d "[:space:]")"',
+                                    "sh", spotifyScript];
+        spotifyLoginProc.running = true;
+    }
+    function spotifyLogout() {
+        Quickshell.execDetached(["python3", spotifyScript, "logout"]);
+        spotifyState = "login";
+        liked = false;
+        queue = [];
+    }
+    function readSpotify(text) {
+        let d;
+        try { d = JSON.parse(String(text).trim().split("\n").pop()); } catch (e) { return null; }
+        if (!d.ok) {
+            spotifyState = d.error === "login" ? "login" : d.error === "offline" ? "offline" : "error";
+            spotifyError = d.error === "login" || d.error === "offline" ? "" : (d.error || "");
+        }
+        return d;
+    }
+
+    // the song changed: ask a moment later, once Spotify has moved on too
+    onTrackKeyChanged: if (isSpotify) spotifyTimer.restart()
+    onIsSpotifyChanged: if (isSpotify) spotifyTimer.restart()
+    Timer { id: spotifyTimer; interval: 1200; onTriggered: root.spotifyRefresh() }
+    // the queue can change without the song changing; keep it fresh while shown
+    Timer {
+        interval: 15000
+        repeat: true
+        running: root.queueWanted && root.isSpotify && root.spotifyState === "ok"
+        onTriggered: root.spotifyRefresh()
+    }
+    onQueueWantedChanged: if (queueWanted) spotifyRefresh()
+
+    Process {
+        id: spotifyNow
+        command: ["python3", root.spotifyScript, "now"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const d = root.readSpotify(text);
+                if (!d || !d.ok) return;
+                root.spotifyState = "ok";
+                root.liked = !!d.liked;
+                root.likedUri = d.current ? d.current.uri : "";
+                root.queue = d.queue || [];
+            }
+        }
+    }
+    Process {
+        id: spotifyLike
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const d = root.readSpotify(text);
+                if (!d || !d.ok) root.spotifyRefresh();   // didn't take: show the real state
+            }
+        }
+    }
+    Process {
+        id: spotifyLoginProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.spotifyBusy = false;
+                const d = root.readSpotify(text);
+                if (d && d.ok) { root.spotifyState = "ok"; root.spotifyRefresh(); }
+                else if (d && d.error && d.error !== "login") { root.spotifyState = "login"; root.spotifyError = d.error; }
+            }
+        }
+    }
+
     // ── Cava ────────────────────────────────────────────────────
     // cava.sh prints one JSON object per frame: {"values":[0-100, ...], "playing": bool}
     // ("playing" turns false only after a stretch of real silence, so it doesn't flicker)
