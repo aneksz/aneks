@@ -1,5 +1,7 @@
 // cards/MediaCard.qml
 // Album art, track, progress and controls for the current player.
+// The lyrics button grows the card with the song's synced lyrics (from
+// services/Media.qml, the same as the control centre's Media page).
 import QtQuick
 import QtQuick.Layouts
 
@@ -25,6 +27,10 @@ ColumnLayout {
         triggeredOnStart: true
         onTriggered: root.position = root.player && root.player.positionSupported ? root.player.position : 0
     }
+
+    readonly property bool lyricsOn: !!(media && media.cardLyrics)
+    Component.onCompleted: if (media) media.cardLyricsShown = Qt.binding(() => root.visible && root.lyricsOn)
+    Component.onDestruction: if (media) media.cardLyricsShown = false
 
     spacing: 14
     width: 320
@@ -158,8 +164,13 @@ ColumnLayout {
         }
     }
 
+    // Controls, with the lyrics button at the right
+    Item {
+        Layout.fillWidth: true
+        implicitHeight: controls.height
     Row {
-        Layout.alignment: Qt.AlignHCenter
+        id: controls
+        anchors.horizontalCenter: parent.horizontalCenter
         spacing: 14
         IconButton {
             anchors.verticalCenter: parent.verticalCenter
@@ -181,6 +192,77 @@ ColumnLayout {
             icon: "skip_next"
             size: 40
             onClicked: root.media.next()
+        }
+    }
+        IconButton {
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            theme: root.theme
+            icon: "lyrics"
+            size: 34
+            filled: root.lyricsOn
+            onClicked: {
+                root.media.cardLyrics = !root.media.cardLyrics;
+                if (root.media.cardLyrics) root.media.updateLyricIndex();
+            }
+        }
+    }
+
+    // Lyrics: five lines, the one being sung in the middle
+    Item {
+        id: lyricsBox
+        Layout.fillWidth: true
+        visible: root.lyricsOn
+        implicitHeight: 170
+        clip: true
+
+        ListView {
+            id: lyricsList
+            anchors.fill: parent
+            visible: root.media.hasLyrics
+            model: root.media ? root.media.lyricLines : []
+            interactive: false
+            spacing: 8
+            currentIndex: Math.max(0, root.media ? root.media.lyricIndex : 0)
+            highlight: Item {}
+            highlightRangeMode: ListView.StrictlyEnforceRange
+            preferredHighlightBegin: height / 2 - 12
+            preferredHighlightEnd: height / 2 + 12
+            highlightMoveDuration: 380
+            highlightMoveVelocity: -1
+
+            delegate: Text {
+                required property var modelData
+                required property int index
+                readonly property int cur: root.media ? root.media.lyricIndex : -1
+                readonly property bool isCurrent: index === cur
+
+                width: ListView.view.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: modelData.text !== "" ? modelData.text : "♪"
+                color: isCurrent ? root.theme.accent : root.theme.fg
+                opacity: isCurrent ? 1 : Math.max(0.15, 0.55 - Math.abs(index - cur) * 0.15)
+                font { family: root.theme.font; pixelSize: 13; bold: isCurrent }
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+                Behavior on color { ColorAnimation { duration: 220 } }
+
+                // click a line to jump the song there
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: { root.media.seek(modelData.t); root.position = modelData.t; root.media.updateLyricIndex(); }
+                }
+            }
+        }
+
+        // No lyrics / still looking
+        Text {
+            anchors.centerIn: parent
+            visible: !root.media.hasLyrics
+            text: !root.player ? "Nothing playing"
+                : root.media.lyricsLoading ? "Finding lyrics…" : "No synced lyrics for this song"
+            color: root.theme.fg1
+            font { family: root.theme.font; pixelSize: 12 }
         }
     }
 }

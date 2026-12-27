@@ -44,6 +44,8 @@ Item {
     // ── Synced lyrics (lrclib.net, same as bar2) ────────────────
     property bool lyricsOpen: true          // the Media page remembers whether they're showing
     property bool lyricsWanted: false       // set by the Media page while it's on screen
+    property bool cardLyrics: false         // the bar's media card: lyrics button on (kept while it's closed)
+    property bool cardLyricsShown: false    // …and the card is on screen
     property var lyricLines: []             // [{ t: seconds, text }]
     readonly property bool hasLyrics: lyricLines.length > 0
     property bool lyricsLoading: false
@@ -122,7 +124,7 @@ Item {
     Timer {
         interval: 100
         repeat: true
-        running: root.lyricsWanted && root.lyricsOpen && root.hasLyrics
+        running: root.hasLyrics && ((root.lyricsWanted && root.lyricsOpen) || root.cardLyricsShown)
         onTriggered: root.updateLyricIndex()
     }
 
