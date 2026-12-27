@@ -18,7 +18,7 @@ Item {
     signal done()
 
     // the longer side of the picture
-    property real span: 440
+    property real span: 600
 
     readonly property var ws: {
         for (const w of Hyprland.workspaces.values)
