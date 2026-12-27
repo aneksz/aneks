@@ -169,6 +169,18 @@ Item {
             anchors.centerIn: parent
             spacing: 30
 
+            Text {
+                id: dateText
+                Layout.alignment: Qt.AlignHCenter
+                text: root.dateString(new Date())
+                color: root.fg1
+                font {
+                    family: "SF Compact Rounded"
+                    pixelSize: 36
+                    bold: true
+                }
+            }
+
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 6
@@ -180,7 +192,7 @@ Item {
                     renderType: Text.CurveRendering
                     font {
                         family: "SF Compact Rounded"
-                        pixelSize: 240
+                        pixelSize: 300
                         bold: true
                     }
                 }
@@ -193,7 +205,7 @@ Item {
                     Layout.topMargin: -40 // colon sits low next to the digits
                     font {
                         family: "SF Compact Rounded"
-                        pixelSize: 240
+                        pixelSize: 300
                         bold: true
                     }
                 }
@@ -205,21 +217,9 @@ Item {
                     renderType: Text.CurveRendering
                     font {
                         family: "SF Compact Rounded"
-                        pixelSize: 240
+                        pixelSize: 300
                         bold: true
                     }
-                }
-            }
-
-            Text {
-                id: dateText
-                Layout.alignment: Qt.AlignHCenter
-                text: root.dateString(new Date())
-                color: root.fg1
-                font {
-                    family: "SF Compact Rounded"
-                    pixelSize: 18
-                    bold: true
                 }
             }
 
