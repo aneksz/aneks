@@ -226,10 +226,14 @@ abstracts = {
 
   # text at the beginning of statusbars. "sb" already puts a space there,
   # so we don't use anything by default.
-  sbstart = "";
+  #
+  # Rounded ends: a Nerd Font half circle in the bar's colour on the
+  # terminal's own background (%N) at each end. The end piece is aligned
+  # right in irssi's default bar layout, so the bars stay full width.
+  sbstart = "%N%Z{{ bg2_strip }}%z{{ bg2_strip }}%Z{{ fg0_strip }}";
   # text at the end of statusbars. Use space so that it's never
   # used for anything.
-  sbend = " ";
+  sbend = "%N%Z{{ bg2_strip }}";
 
   topicsbstart = "{sbstart $*}";
   topicsbend = "{sbend $*}";
