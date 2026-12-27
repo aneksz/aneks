@@ -200,4 +200,13 @@ if [[ -f $VBASE ]]; then
   { cat "$VBASE"; echo; render vesktop.css.tpl; } > "$VOUT.tmp" && mv "$VOUT.tmp" "$VOUT"
 fi
 
+# ---------- irssi (status bars etc. in the theme's colours) ----------
+# Writes ~/.irssi/aneks.theme; themes/irssi/aneks-theme.pl (linked into
+# irssi's autorun) switches irssi to it and reloads it when it changes.
+if [[ -d $HOME/.irssi ]]; then
+  render irssi.theme.tpl > "$HOME/.irssi/.aneks.theme.tmp" && mv -f "$HOME/.irssi/.aneks.theme.tmp" "$HOME/.irssi/aneks.theme"
+  mkdir -p "$HOME/.irssi/scripts/autorun"
+  ln -sfn "$CFG/themes/irssi/aneks-theme.pl" "$HOME/.irssi/scripts/autorun/aneks-theme.pl"
+fi
+
 echo "$THEME" > "$CFG/.current_theme"
