@@ -235,8 +235,10 @@ abstracts = {
   # used for anything.
   sbend = "%N%Z{{ bg2_strip }}";
 
-  topicsbstart = "{sbstart $*}";
-  topicsbend = "{sbend $*}";
+  # (no $* here: irssi drops a template whose arguments are empty, which
+  # left the topic bar without its ends)
+  topicsbstart = "{sbstart}";
+  topicsbend = "{sbend}";
 
   prompt = "[$*] ";
 
