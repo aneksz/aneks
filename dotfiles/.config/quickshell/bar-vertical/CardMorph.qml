@@ -501,7 +501,7 @@ Item {
         id: batteryPanel
         Item {
             implicitWidth: 540; implicitHeight: 370
-            BatteryModule { anchors.fill: parent; theme: root.theme }
+            BatteryModule { anchors.fill: parent; theme: root.theme; notify: false }
         }
     }
     // The cat's pet card (Meowarchy, meow/): her own card content, borrowed

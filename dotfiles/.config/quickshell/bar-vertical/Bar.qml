@@ -32,6 +32,7 @@ PanelWindow {
     property var morph                   // CardMorph inside windows/CardWindow.qml
     property var timer                   // services/TimerService.qml (bar2's countdown)
     property var repo                    // services/Repo.qml
+    property var peripherals             // services/Peripherals.qml (mouse + keyboard battery)
     property string edge: "left"         // "left" or "top"
     readonly property bool horizontal: edge === "top"
     readonly property Item background: bg
@@ -538,7 +539,15 @@ PanelWindow {
                     visible: bar.shows("battery")
                     theme: bar.theme
                     inline: bar.horizontal
-                    icon: "mouse"
+                    // the device lowest on battery: its icon and level; a ring
+                    // at that level once it's down to 20%
+                    readonly property var dev: bar.peripherals ? bar.peripherals.lowest : null
+                    icon: dev && dev.kind === "keyboard" ? "keyboard" : "mouse"
+                    value: dev ? String(Math.round(dev.percent * 100)) : ""
+                    dim: !dev
+                    tone: bar.peripherals && bar.peripherals.low ? (dev.percent <= 0.1 ? bar.theme.error : bar.theme.warning) : bar.theme.fg1
+                    ring: bar.peripherals && bar.peripherals.low ? dev.percent : -1
+                    ringColor: dev && dev.percent <= 0.1 ? bar.theme.error : bar.theme.warning
                     active: morph?.kind === "battery"
                     onHoveredChanged: bar.peek(batteryCell, "battery")
                     onClicked: morph.toggle("battery", batteryCell)

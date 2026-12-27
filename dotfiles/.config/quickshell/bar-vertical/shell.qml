@@ -28,6 +28,7 @@ ShellRoot {
     Services.Repo { id: repo }
     Services.TimerService { id: timerService }   // bar2's countdown (SUPER+T)
     Services.BluetoothAudio {}                   // audio for reconnecting headphones
+    Services.Peripherals { id: peripherals }     // mouse + keyboard battery (Solaar)
 
     Bar {
         id: bar
@@ -42,6 +43,7 @@ ShellRoot {
         toggles: toggles
         timer: timerService
         settings: barSettings
+        peripherals: peripherals
         edge: root.edge
     }
 

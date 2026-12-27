@@ -30,6 +30,8 @@ Item {
     // LOW BATTERY NOTIFICATIONS
     // ============================================================
     readonly property real lowBatteryThreshold: 0.20  // 20%
+    // bar-vertical: services/Peripherals.qml sends these, so the card doesn't
+    property bool notify: true
 
     // Tracks if we already sent a low battery warning (prevents spamming)
     property bool mouseWarned: false
@@ -60,6 +62,7 @@ Item {
     onMousePercentChanged: {
         // mousePercent starts at 0.0 before the first poll resolves,
         // so require > 0 to skip that uninitialized boot value
+        if (!notify) return
         if (mousePercent > 0 && mousePercent <= lowBatteryThreshold) {
             if (!mouseWarned) {
                 notificationProcess.command = ["notify-send", "-u", "critical", "-i", "input-mouse",
@@ -73,6 +76,7 @@ Item {
     }
 
     onKeyboardPercentChanged: {
+        if (!notify) return
         if (keyboardPercent > 0 && keyboardPercent <= lowBatteryThreshold) {
             if (!keyboardWarned) {
                 notificationProcess.command = ["notify-send", "-u", "critical", "-i", "input-keyboard",
