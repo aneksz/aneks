@@ -10,6 +10,7 @@
 //                    again, click anywhere else, or press Esc.
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
 import "cards"
 import "cards/ported"
 
@@ -408,9 +409,87 @@ Item {
     Component {
         id: updatesPanel
         Item {
-            implicitWidth: 450; implicitHeight: 380
+            id: upd
+            readonly property bool reboot: root.repo.rebootNeeded
+            // "kernel 7.3.8 → 7.3.9 · NVIDIA 615.10 → 615.20"
+            readonly property string why: root.repo.rebootReasons.map(r =>
+                r.what === "kernel" ? "kernel " + r.from + " → " + r.to
+                : r.what === "nvidia" ? "NVIDIA " + r.from + " → " + r.to
+                : "new kernel modules").join(" · ")
+            property bool asking: false
+            implicitWidth: 450; implicitHeight: 380 + (reboot ? 70 : 0)
+
+            // A rebuild changed the kernel or the NVIDIA driver: reboot to finish
+            Rectangle {
+                id: rebootBanner
+                visible: upd.reboot
+                width: parent.width
+                height: 58
+                radius: 14
+                color: Qt.rgba(root.theme.warning.r, root.theme.warning.g, root.theme.warning.b, 0.14)
+                border.width: 1
+                border.color: Qt.rgba(root.theme.warning.r, root.theme.warning.g, root.theme.warning.b, 0.35)
+                Row {
+                    anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                    spacing: 12
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "restart_alt"
+                        color: root.theme.warning
+                        font { family: "Material Symbols Outlined"; pixelSize: 22 }
+                    }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Text {
+                            text: "Restart to finish updating"
+                            color: root.theme.fg
+                            font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
+                        }
+                        Text {
+                            width: rebootBanner.width - 200
+                            text: upd.why
+                            color: root.theme.fg1
+                            elide: Text.ElideRight
+                            font { family: root.theme.font; pixelSize: 11 }
+                        }
+                    }
+                }
+                // first click asks, second restarts
+                Rectangle {
+                    anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                    implicitWidth: restartText.implicitWidth + 28
+                    implicitHeight: 32
+                    radius: 16
+                    color: upd.asking ? root.theme.error : root.theme.warning
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Text {
+                        id: restartText
+                        anchors.centerIn: parent
+                        text: upd.asking ? "Restart now?" : "Restart"
+                        color: root.theme.bg
+                        font { family: root.theme.font; pixelSize: 12; weight: Font.DemiBold }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (!upd.asking) { upd.asking = true; askReset.restart(); return; }
+                            Quickshell.execDetached(["systemctl", "reboot"]);
+                        }
+                    }
+                    Timer { id: askReset; interval: 4000; onTriggered: upd.asking = false }
+                }
+            }
+
             UpdatesModule {
-                anchors.fill: parent
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                    top: upd.reboot ? rebootBanner.bottom : parent.top
+                    topMargin: upd.reboot ? 12 : 0
+                }
                 theme: root.theme
                 checkAll: root.repo.checkUpdates
                 onClosePanel: root.close()

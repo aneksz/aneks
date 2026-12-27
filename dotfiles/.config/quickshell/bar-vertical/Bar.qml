@@ -491,6 +491,8 @@ PanelWindow {
                     theme: bar.theme
                     inline: bar.horizontal
                     icon: "autorenew"
+                    // dot: a rebuild changed the kernel or NVIDIA driver, reboot to finish
+                    badge: bar.repo.rebootNeeded
                     value: bar.repo.updates > 0 ? String(bar.repo.updates) : ""
                     tone: bar.repo.updates > 0 ? bar.theme.accent : bar.theme.fg1
                     active: morph?.kind === "updates"

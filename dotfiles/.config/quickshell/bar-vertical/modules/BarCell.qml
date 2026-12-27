@@ -15,6 +15,8 @@ Item {
     property bool active: false          // tinted background, e.g. while its popup is open
     property bool dim: false             // muted look, e.g. Bluetooth off
     property bool inline: false          // value beside the icon (top bar) instead of under it
+    property bool badge: false           // small dot on the icon, e.g. "reboot needed"
+    property color badgeColor: theme.warning
     readonly property bool hovered: mouse.containsMouse
 
     signal clicked()
@@ -41,12 +43,27 @@ Item {
         spacing: root.inline ? 5 : 1
 
         Text {
+            id: iconText
             text: root.icon
             color: root.active ? root.theme.accent : root.dim ? root.theme.inactive : root.tone
             font { family: root.iconFont; pixelSize: root.iconSize }
             scale: mouse.pressed ? 0.9 : 1.0
             Behavior on scale { NumberAnimation { duration: 90 } }
             Behavior on color { ColorAnimation { duration: 150 } }
+
+            // the badge: top-right of the icon, ringed in the bar's colour so
+            // it reads against the icon
+            Rectangle {
+                visible: root.badge
+                width: 8
+                height: 8
+                radius: 4
+                x: parent.width - width / 2 - 1
+                y: -1
+                color: root.badgeColor
+                border.width: 1.5
+                border.color: root.theme.bg
+            }
         }
 
         Text {
