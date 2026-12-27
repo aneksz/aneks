@@ -1,0 +1,62 @@
+# ============================================================
+# Ayu Mirage
+# Ayu's soft mid-dark blue-grey, with its warm yellow-orange
+# accent, sky blue and coral.
+# Ported from fdidron/omarchy-ayu-mirage-theme (the mirage
+# variant of dempfi/ayu).
+# ============================================================
+
+accent     = "#ffcc66"   # ayu accent (yellow-orange)
+cursor     = "#ffcc66"
+foreground = "#cccac2"
+background = "#1f2430"
+
+# terminal colours (as the original)
+color0  = "#171b24"
+color1  = "#ed8274"
+color2  = "#87d96c"
+color3  = "#facc6e"
+color4  = "#6dcbfa"
+color5  = "#dabafa"
+color6  = "#90e1c6"
+color7  = "#c7c7c7"
+color8  = "#686868"
+color9  = "#f28779"
+color10 = "#d5ff80"
+color11 = "#ffd173"
+color12 = "#73d0ff"
+color13 = "#dfbfff"
+color14 = "#95e6cb"
+color15 = "#ffffff"
+
+# surfaces: ayu mirage blue-grey
+bg0 = "#1f2430"
+bg1 = "#262c39"
+bg2 = "#2f3646"
+bg3 = "#3d4558"
+fg0 = "#cccac2"
+fg1 = "#9ba2ac"
+
+accent_alt = "#73d0ff"   # sky blue
+error   = "#f28779"
+warn    = "#ffad66"
+info    = "#73d0ff"
+success = "#87d96c"
+
+border    = "#f28779"   # coral window rim, as the original
+accent_ws = "#73d0ff"   # sky blue workspaces
+inactive  = "#4b5366"
+
+# non-colour metadata
+color_scheme  = "prefer-dark"
+gtk_theme     = "Adwaita-dark"
+icon_theme    = "Yaru-dark"
+vscode_theme  = "Ayu Mirage"
+spicetify_theme        = "aneks"
+spicetify_color_scheme = ""
+brave_accent  = "#ffcc66"
+zen_accent    = "#ffcc66"
+
+# put these in ~/Pictures/Wallpapers/themes/ayu-mirage/ (rename to match, or change here)
+wallpaper_dp1 = "2-Orange-desert.jpg"
+wallpaper_dp3 = "2-Orange-desert-portrait.jpg"
