@@ -51,6 +51,17 @@ PanelWindow {
     // follows the pointer (dockHover), and letting go or clicking near an
     // edge moves the bar (dockDrop); anywhere else cancels (dockCancel).
     function dockHover(sx, sy) { if (docking) dockTarget = dockTargetAt(sx, sy); }
+    // Once the bar's lost the pointer, letting go can't be heard (Qt only
+    // tells the window that saw the press), so resting on a lit ghost for a
+    // moment drops it there instead; passing over one on the way doesn't
+    property bool dockHandedOver: false
+    Timer {
+        id: dwellTimer
+        interval: 450
+        onTriggered: if (bar.docking && bar.dockHandedOver && bar.dockTarget !== "") bar.dockDrop()
+    }
+    onDockTargetChanged: if (dockHandedOver && dockTarget !== "") dwellTimer.restart(); else dwellTimer.stop()
+    onDockingChanged: if (!docking) { dockHandedOver = false; dwellTimer.stop(); }
     function dockDrop() { finishDock(docking ? dockTarget : ""); }
     function dockCancel() { finishDock(""); }
     function finishDock(t) {
@@ -395,8 +406,10 @@ PanelWindow {
                 // (now taking the whole screen) finishes it: let go or click
                 // near an edge to move the bar, anywhere else to cancel.
                 const onBar = e.x >= -2 && e.y >= -2 && e.x <= width + 2 && e.y <= height + 2;
-                if (onBar && bar.dockTarget === "")
+                if (onBar && bar.dockTarget === "") {
+                    bar.dockHandedOver = true;      // from here: rest on a ghost to drop
                     return;
+                }
                 bar.finishDock(bar.dockTarget);
             }
             // the pointer was taken away mid-drag: CardWindow carries on
