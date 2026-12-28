@@ -1,8 +1,14 @@
 export PATH=$PATH:/usr/bin:/usr/local/bin
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 
-FIFO="/tmp/cava_fifo"
-CONFIG="/tmp/cava_config"
+# Each copy gets its own pipe and config (named after its process id) and
+# stops only its own cava: copies left over from a bar that was killed used
+# to share /tmp/cava_fifo, and their cleanup deleted the new bar's pipe and
+# killed every cava, so the visualiser stopped after a restart.
+RUN="${XDG_RUNTIME_DIR:-/tmp}"
+FIFO="$RUN/cava-$$.fifo"
+CONFIG="$RUN/cava-$$.conf"
+cava_pid=""
 
 # Consecutive genuinely-silent readings before reporting "not playing".
 # A corked/paused sink-input can stay registered indefinitely with no
@@ -14,10 +20,13 @@ CONFIG="/tmp/cava_config"
 SILENCE_THRESHOLD=60
 
 cleanup() {
-    pkill -f "cava -p $CONFIG" 2>/dev/null
+    [ -n "$cava_pid" ] && kill "$cava_pid" 2>/dev/null
     rm -f "$FIFO" "$CONFIG"
 }
 trap cleanup EXIT
+# the bar going away closes our output: stop then (and clean up) rather
+# than keep a cava running for nobody
+trap 'exit 0' PIPE HUP TERM INT
 
 rm -f "$FIFO" "$CONFIG"
 mkfifo "$FIFO"
@@ -41,6 +50,7 @@ EOF
 
 # Run once, continuously - no more start/stop cycling based on pactl
 cava -p "$CONFIG" >/dev/null 2>&1 &
+cava_pid=$!
 
 silence_count=0
 
