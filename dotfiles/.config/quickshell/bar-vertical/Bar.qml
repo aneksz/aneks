@@ -68,6 +68,28 @@ PanelWindow {
     property var settings: null
     readonly property int gap: settings ? settings.gap : 10              // distance from the screen edges
     readonly property int barWidth: settings ? settings.thickness : 42   // thickness, whichever way the bar runs
+
+    // A top or bottom bar's ends line up with the windows: Hyprland's outer
+    // gap (general:gaps_out, left and right), read at start; the bar's own
+    // gap until then, or if Hyprland can't be asked
+    property int windowGapLeft: gap
+    property int windowGapRight: gap
+    Process {
+        running: true
+        command: ["hyprctl", "getoption", "general:gaps_out", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const o = JSON.parse(text);
+                    // "custom": "top right bottom left" (or one number for all)
+                    const n = String(o.custom ?? o.int ?? "").trim().split(/\s+/).map(Number).filter(v => !isNaN(v));
+                    if (n.length === 0) return;
+                    bar.windowGapRight = n.length > 1 ? n[1] : n[0];
+                    bar.windowGapLeft = n.length > 3 ? n[3] : n.length > 1 ? n[1] : n[0];
+                } catch (e) {}
+            }
+        }
+    }
     function shows(id) {
         return !settings || settings.shows(id);
     }
@@ -289,9 +311,10 @@ PanelWindow {
         id: bg
         // the gap is on the screen-edge side, so on the right / bottom the
         // bar starts at its window's left / top
-        x: bar.edge === "right" ? 0 : bar.gap
+        // (top / bottom bar: the ends sit where the windows' sides do)
+        x: bar.edge === "right" ? 0 : bar.horizontal ? bar.windowGapLeft : bar.gap
         y: bar.edge === "bottom" ? 0 : bar.gap
-        width: bar.horizontal ? parent.width - bar.gap * 2 : bar.barWidth
+        width: bar.horizontal ? parent.width - bar.windowGapLeft - bar.windowGapRight : bar.barWidth
         height: bar.horizontal ? bar.barWidth : parent.height - bar.gap * 2
         radius: bar.settings ? bar.settings.radius : 16
         color: Qt.alpha(bar.theme.bg, bar.settings ? bar.settings.bgOpacity : 1)
