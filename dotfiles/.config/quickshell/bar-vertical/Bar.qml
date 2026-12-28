@@ -81,8 +81,10 @@ PanelWindow {
             onStreamFinished: {
                 try {
                     const o = JSON.parse(text);
-                    // "custom": "top right bottom left" (or one number for all)
-                    const n = String(o.custom ?? o.int ?? "").trim().split(/\s+/).map(Number).filter(v => !isNaN(v));
+                    // "css": "top right bottom left" (or "custom", or one "int" for all,
+                    // depending on the Hyprland version); anything else: keep the bar's gap
+                    const raw = String(o.css ?? o.custom ?? o.int ?? "").trim();
+                    const n = raw === "" ? [] : raw.split(/\s+/).filter(v => /^\d+(\.\d+)?$/.test(v)).map(Number);
                     if (n.length === 0) return;
                     bar.windowGapRight = n.length > 1 ? n[1] : n[0];
                     bar.windowGapLeft = n.length > 3 ? n[3] : n.length > 1 ? n[1] : n[0];
