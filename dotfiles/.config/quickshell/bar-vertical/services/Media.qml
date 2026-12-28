@@ -23,6 +23,29 @@ Item {
     readonly property string artUrl: player ? (player.trackArtUrl || "") : ""
     readonly property string album: player ? (player.trackAlbum || "") : ""
 
+    // The cover as a file on disk, for things that can only read local files
+    // (Quickshell's ColorQuantizer, which colours the media card's progress
+    // bar). Local covers are used as they are; web ones (Spotify's) are
+    // saved once to ~/.cache/quickshell/covers and reused.
+    property string artFile: ""
+    onArtUrlChanged: {
+        if (artUrl === "" ) { artFile = ""; return; }
+        if (artUrl.startsWith("file://")) { artFile = artUrl; return; }
+        if (!/^https?:\/\//.test(artUrl)) { artFile = ""; return; }
+        const path = Quickshell.env("HOME") + "/.cache/quickshell/covers/" + Qt.md5(artUrl) + ".img";
+        coverFetch.target = path;
+        coverFetch.command = ["sh", "-c",
+            '[ -s "$2" ] || { mkdir -p "$(dirname "$2")" && curl -sfL --max-time 15 -o "$2.part" "$1" && mv "$2.part" "$2"; }',
+            "sh", artUrl, path];
+        coverFetch.running = false;
+        coverFetch.running = true;
+    }
+    Process {
+        id: coverFetch
+        property string target: ""
+        onExited: code => root.artFile = code === 0 ? "file://" + target : ""
+    }
+
     readonly property real length: player && player.lengthSupported ? player.length : 0
     readonly property string identity: player ? (player.identity || "") : ""
 

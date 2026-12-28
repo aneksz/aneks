@@ -65,7 +65,8 @@ ColumnLayout {
     // cover's been read, or when it has nothing vivid (black and white).
     ColorQuantizer {
         id: coverColours
-        source: root.media && root.media.artUrl !== "" ? root.media.artUrl : ""
+        // a file on disk: it can't read web addresses (services/Media.qml saves them)
+        source: root.media ? root.media.artFile : ""
         depth: 3                        // up to 8 colours
         rescaleSize: 64                 // read a small copy; plenty for colour
     }
