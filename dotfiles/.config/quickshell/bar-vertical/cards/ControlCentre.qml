@@ -727,28 +727,11 @@ RowLayout {
                 RowLayout {
                     anchors {
                         fill: parent
-                        leftMargin: 14
-                        rightMargin: 5
+                        margins: 5
                     }
-                    spacing: 8
-                    Text {
-                        text: ({ left: "dock_to_right", right: "dock_to_left", top: "toolbar", bottom: "dock_to_bottom" })[root.edge] ?? "dock_to_right"
-                        color: root.theme.fg1
-                        font {
-                            family: "Material Symbols Outlined"
-                            pixelSize: 18
-                        }
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: "Bar layout"
-                        color: root.theme.fg
-                        font {
-                            family: root.theme.font
-                            pixelSize: 12
-                            weight: Font.DemiBold
-                        }
-                    }
+                    spacing: 4
+                    // (no label: with five choices there's no room, and they
+                    // say what they are)
                     Repeater {
                         model: [
                             {
@@ -780,6 +763,8 @@ RowLayout {
                         Rectangle {
                             required property var modelData
                             readonly property bool current: modelData.id === ({ left: "bar-vertical", right: "bar-right", top: "bar-top", bottom: "bar-bottom" })[root.edge]
+                            Layout.fillWidth: true          // five equal parts across the row
+                            Layout.preferredWidth: 1
                             implicitWidth: segRow.implicitWidth + 16
                             implicitHeight: 30
                             radius: 11
