@@ -23,10 +23,10 @@ PanelWindow {
     property var repo
     property var timer                   // services/TimerService.qml
     property Item barRect                // the bar's background (in the bar's window)
-    property string edge: "left"         // which edge the bar is on: "left" or "top"
+    property string edge: "left"         // which edge the bar is on: "left", "right", "top" or "bottom"
+    property string dockTarget: ""       // while dragging: the edge it'd go to if let go now
     // dragging the bar to the other edge (Bar.qml): show where it'd go
     property bool docking: false
-    property bool dockHot: false         // over the drop zone: let go to move
     property int barGap: 10
     property int barThickness: 42
     readonly property alias morph: morph
@@ -49,28 +49,47 @@ PanelWindow {
         Region { item: toasts.region }
     }
 
-    // The ghost bar at the other edge while the bar's being dragged: faint
-    // while you're on the way, solid once letting go would move it there
-    Rectangle {
-        id: dockGhost
-        readonly property bool toTop: root.edge === "left"
-        visible: opacity > 0
-        opacity: !root.docking ? 0 : root.dockHot ? 1 : 0.45
-        Behavior on opacity { NumberAnimation { duration: 160 } }
-        x: root.barGap
-        y: root.barGap
-        width: toTop ? root.width - root.barGap * 2 : root.barThickness
-        height: toTop ? root.barThickness : root.height - root.barGap * 2
-        radius: root.barSettings ? root.barSettings.radius : 16
-        color: Qt.alpha(root.theme.accent, root.dockHot ? 0.28 : 0.12)
-        border.width: 2
-        border.color: Qt.alpha(root.theme.accent, root.dockHot ? 0.9 : 0.5)
-        Text {
-            anchors.centerIn: parent
-            rotation: dockGhost.toTop ? 0 : -90
-            text: root.dockHot ? "Let go to move the bar here" : "Drag here to move the bar"
-            color: root.theme.fg
-            font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
+    // The bar in this window's (the screen's) coordinates. The bar's own
+    // window starts at the screen's top-left, except on the right or bottom
+    // edge, so shift it there; cards, toasts and the click hole use this.
+    readonly property real barOriginX: edge === "right" && barRect && barRect.parent ? width - barRect.parent.width : 0
+    readonly property real barOriginY: edge === "bottom" && barRect && barRect.parent ? height - barRect.parent.height : 0
+    Item {
+        id: barArea
+        readonly property real radius: root.barRect ? root.barRect.radius : 16
+        x: root.barOriginX + (root.barRect ? root.barRect.x : 0)
+        y: root.barOriginY + (root.barRect ? root.barRect.y : 0)
+        width: root.barRect ? root.barRect.width : 0
+        height: root.barRect ? root.barRect.height : 0
+    }
+
+    // While the bar's being dragged: a ghost bar at each edge it can go to,
+    // faint on the way, solid on the one it'd go to if let go now
+    Repeater {
+        model: ["left", "right", "top", "bottom"]
+        Rectangle {
+            required property string modelData
+            readonly property bool flat: modelData === "top" || modelData === "bottom"
+            readonly property bool hot: root.dockTarget === modelData
+            visible: opacity > 0
+            opacity: !root.docking || modelData === root.edge ? 0 : hot ? 1 : 0.4
+            Behavior on opacity { NumberAnimation { duration: 160 } }
+            x: modelData === "right" ? root.width - root.barGap - width : root.barGap
+            y: modelData === "bottom" ? root.height - root.barGap - height : root.barGap
+            width: flat ? root.width - root.barGap * 2 : root.barThickness
+            height: flat ? root.barThickness : root.height - root.barGap * 2
+            radius: root.barSettings ? root.barSettings.radius : 16
+            color: Qt.alpha(root.theme.accent, hot ? 0.28 : 0.1)
+            border.width: 2
+            border.color: Qt.alpha(root.theme.accent, hot ? 0.9 : 0.45)
+            Text {
+                anchors.centerIn: parent
+                rotation: parent.flat ? 0 : -90
+                visible: parent.hot
+                text: "Let go to move the bar here"
+                color: root.theme.fg
+                font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
+            }
         }
     }
 
@@ -84,10 +103,10 @@ PanelWindow {
     // Where the bar is, so clicks there still reach it while a card is pinned
     Item {
         id: barHole
-        x: root.barRect ? root.barRect.x : 0
-        y: root.barRect ? root.barRect.y : 0
-        width: root.barRect ? root.barRect.width : 0
-        height: root.barRect ? root.barRect.height : 0
+        x: barArea.x
+        y: barArea.y
+        width: barArea.width
+        height: barArea.height
     }
 
     // Toasts grow out of the bar too (drawn under the cards)
@@ -98,7 +117,7 @@ PanelWindow {
         service: root.notifications
         morph: morph
         barSettings: root.barSettings
-        barRect: root.barRect
+        barRect: barArea
         edge: root.edge
     }
 
@@ -115,7 +134,9 @@ PanelWindow {
         barSettings: root.barSettings
         repo: root.repo
         timer: root.timer
-        barRect: root.barRect
+        barRect: barArea
+        barOriginX: root.barOriginX
+        barOriginY: root.barOriginY
         edge: root.edge
     }
 }

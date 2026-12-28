@@ -17,8 +17,9 @@ Item {
     property Item barRect
     property var barSettings             // the Bar tab: background opacity
     readonly property real bgOpacity: barSettings ? barSettings.bgOpacity : 1
-    property string edge: "left"         // "left" or "top"
-    readonly property bool horizontal: edge === "top"
+    property string edge: "left"         // "left", "right", "top" or "bottom"
+    readonly property bool horizontal: edge === "top" || edge === "bottom"
+    readonly property bool farSide: edge === "right" || edge === "bottom"   // grows left / up out of the bar
 
     readonly property bool active: service && service.popups.length > 0
     readonly property real fillet: 16
@@ -40,8 +41,8 @@ Item {
         id: blob
         // Side bar: grows sideways. Top bar: grows downwards.
         x: root.horizontal ? (root.atBottom ? root.leftX : root.rightX - width)
-                           : (root.barRect ? root.barRect.x + root.barRect.width - 4 : 0)
-        y: root.horizontal ? (root.barRect ? root.barRect.y + root.barRect.height - 4 : 0)
+                           : (!root.barRect ? 0 : root.farSide ? root.barRect.x - width + 4 : root.barRect.x + root.barRect.width - 4)
+        y: root.horizontal ? (!root.barRect ? 0 : root.farSide ? root.barRect.y - height + 4 : root.barRect.y + root.barRect.height - 4)
                            : (root.atBottom ? root.bottomY - height : root.topY)
         width: root.active || root.horizontal ? root.fullW : 0
         height: root.active ? root.fullH : root.horizontal ? 0 : 60
@@ -58,8 +59,8 @@ Item {
 
         Column {
             id: stack
-            x: 12
-            y: 8
+            x: root.edge === "right" ? parent.width - width - 4 : 12
+            y: root.edge === "bottom" ? parent.height - height - 8 : 8
             width: 360
             spacing: 0
             opacity: (root.horizontal ? blob.height > root.fullH * 0.7 : blob.width > root.fullW * 0.7) ? 1 : 0
@@ -111,8 +112,8 @@ Item {
         // see-through: start exactly at the bar's edge (any overlap doubles
         // up as a darker line); solid: tuck 4px under it as before
         readonly property real tuck: opacity < 1 ? 4 : 0
-        readonly property real bx: blob.x + (root.horizontal ? 0 : tuck)
-        readonly property real by: blob.y + (root.horizontal ? tuck : 0)
+        readonly property real bx: blob.x + (root.edge === "left" ? tuck : 0)
+        readonly property real by: blob.y + (root.edge === "top" ? tuck : 0)
         readonly property real bw: Math.max(0, blob.width - (root.horizontal ? 0 : tuck))
         readonly property real bh: Math.max(0, blob.height - (root.horizontal ? tuck : 0))
 
@@ -130,30 +131,37 @@ Item {
                 radius: 18
                 color: root.theme.bg
             }
+            // square on the bar's side
             Rectangle {
-                x: shell.bx
-                y: shell.by
                 width: root.horizontal ? shell.bw : Math.min(shell.bw, 20)
                 height: root.horizontal ? Math.min(shell.bh, 20) : shell.bh
+                x: root.edge === "right" ? shell.bx + shell.bw - width : shell.bx
+                y: root.edge === "bottom" ? shell.by + shell.bh - height : shell.by
                 color: root.theme.bg
             }
 
+            // (on the right / bottom bar the same curves, turned to face it)
             Fillet {
-                flip: root.horizontal
-                mirror: root.horizontal
+                flip: root.horizontal && !root.farSide
+                mirror: root.horizontal || root.farSide
                 r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
                 fill: root.theme.bg
                 visible: blob.visible
-                x: root.horizontal ? blob.x - r + 1 : blob.x + Math.max(3, shell.tuck)
-                y: root.horizontal ? blob.y + Math.max(3, shell.tuck) : blob.y - r + 1
+                x: root.horizontal ? blob.x - r + 1
+                 : root.farSide ? blob.x + blob.width - r - Math.max(3, shell.tuck) : blob.x + Math.max(3, shell.tuck)
+                y: !root.horizontal ? blob.y - r + 1
+                 : root.farSide ? blob.y + blob.height - r - Math.max(3, shell.tuck) : blob.y + Math.max(3, shell.tuck)
             }
             Fillet {
-                flip: true
+                flip: !root.horizontal || !root.farSide
+                mirror: !root.horizontal && root.farSide
                 r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
                 fill: root.theme.bg
                 visible: blob.visible
-                x: root.horizontal ? blob.x + blob.width - 1 : blob.x + Math.max(3, shell.tuck)
-                y: root.horizontal ? blob.y + Math.max(3, shell.tuck) : blob.y + blob.height - 1
+                x: root.horizontal ? blob.x + blob.width - 1
+                 : root.farSide ? blob.x + blob.width - r - Math.max(3, shell.tuck) : blob.x + Math.max(3, shell.tuck)
+                y: !root.horizontal ? blob.y + blob.height - 1
+                 : root.farSide ? blob.y + blob.height - r - Math.max(3, shell.tuck) : blob.y + Math.max(3, shell.tuck)
             }
         }
     }

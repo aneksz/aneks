@@ -716,7 +716,7 @@ RowLayout {
                 }
             }
 
-            // Bar layout: Island (bar2), this bar down the side, or this bar along the top.
+            // Bar layout: Island (bar2), or this bar on any edge (left, right, top, bottom).
             // bar-switch.sh remembers the choice for next login.
             Rectangle {
                 Layout.fillWidth: true
@@ -732,7 +732,7 @@ RowLayout {
                     }
                     spacing: 8
                     Text {
-                        text: root.edge === "top" ? "toolbar" : "dock_to_right"
+                        text: ({ left: "dock_to_right", right: "dock_to_left", top: "toolbar", bottom: "dock_to_bottom" })[root.edge] ?? "dock_to_right"
                         color: root.theme.fg1
                         font {
                             family: "Material Symbols Outlined"
@@ -759,18 +759,28 @@ RowLayout {
                             {
                                 id: "bar-vertical",
                                 icon: "dock_to_right",
-                                label: "Vertical"
+                                label: "Left"
+                            },
+                            {
+                                id: "bar-right",
+                                icon: "dock_to_left",
+                                label: "Right"
                             },
                             {
                                 id: "bar-top",
                                 icon: "toolbar",
                                 label: "Top"
+                            },
+                            {
+                                id: "bar-bottom",
+                                icon: "dock_to_bottom",
+                                label: "Bottom"
                             }
                         ]
                         Rectangle {
                             required property var modelData
-                            readonly property bool current: modelData.id === (root.edge === "top" ? "bar-top" : "bar-vertical")
-                            implicitWidth: segRow.implicitWidth + 20
+                            readonly property bool current: modelData.id === ({ left: "bar-vertical", right: "bar-right", top: "bar-top", bottom: "bar-bottom" })[root.edge]
+                            implicitWidth: segRow.implicitWidth + 16
                             implicitHeight: 30
                             radius: 11
                             color: current ? root.theme.accent : segMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.3) : "transparent"

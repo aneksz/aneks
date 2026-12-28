@@ -1,6 +1,7 @@
 // Bar.qml
-// The floating bar, down the left edge or along the top (edge: "left" | "top",
-// set by bar-switch.sh through BAR_EDGE). Start: launcher, workspaces, clock.
+// The floating bar, down the left or right edge, or along the top or bottom
+// (edge: "left" | "right" | "top" | "bottom", set by bar-switch.sh through
+// BAR_EDGE). The modules keep the same order on every edge. Start: launcher, workspaces, clock.
 // Middle: media. End: system stats, tray, status icons.
 // Hovering or clicking an icon grows its card out of the bar. The cards live
 // in their own window (windows/CardWindow.qml) so this one never changes size:
@@ -33,22 +34,34 @@ PanelWindow {
     property var timer                   // services/TimerService.qml (bar2's countdown)
     property var repo                    // services/Repo.qml
     property var peripherals             // services/Peripherals.qml (mouse + keyboard battery)
-    property string edge: "left"         // "left" or "top"
-    readonly property bool horizontal: edge === "top"
+    property string edge: "left"         // "left", "right", "top" or "bottom"
+    readonly property bool horizontal: edge === "top" || edge === "bottom"
+    readonly property bool farSide: edge === "right" || edge === "bottom"   // away from the screen's top-left
     readonly property Item background: bg
 
     // ── Drag to move ────────────────────────────────────────────
-    // Hold on an empty part of the bar and drag towards the other edge: the
-    // side bar to the top, or the top bar to the left. A ghost bar (drawn by
-    // CardWindow) shows where it'll go; let go over it to move the bar there
-    // (bar-switch.sh, which remembers it), anywhere else to leave it.
+    // Hold on an empty part of the bar and drag it towards another edge of
+    // the screen. Ghost bars (drawn by CardWindow) show the edges it can go
+    // to; let go near one to move the bar there (bar-switch.sh, which
+    // remembers it), anywhere else to leave it where it is.
     property bool docking: false
-    property string dockTarget: ""        // "top" or "left" while over the drop zone
-    function dockTargetAt(wx, wy) {
+    property string dockTarget: ""        // the edge it'd go to if let go now, or ""
+    // the pointer in screen coordinates: the bar's window starts at the
+    // screen's top-left, except on the right (or bottom) edge
+    function screenPoint(wx, wy) {
         const w = screen ? screen.width : 1920, h = screen ? screen.height : 1080;
-        if (!horizontal)                   // side bar: drop near the top, away from the left edge
-            return wy < Math.min(220, h * 0.22) && wx > barWidth + gap + 60 ? "top" : "";
-        return wx < Math.min(220, w * 0.15) && wy > barWidth + gap + 60 ? "left" : "";
+        return Qt.point(edge === "right" ? w - width + wx : wx, edge === "bottom" ? h - height + wy : wy);
+    }
+    function dockTargetAt(sx, sy) {
+        const w = screen ? screen.width : 1920, h = screen ? screen.height : 1080;
+        const zone = Math.min(220, Math.min(w, h) * 0.2);
+        // how close to each edge; the closest one in reach wins
+        const near = { left: sx, right: w - sx, top: sy, bottom: h - sy };
+        let best = "", bestD = zone;
+        for (const e of ["left", "right", "top", "bottom"]) {
+            if (e !== edge && near[e] < bestD) { bestD = near[e]; best = e; }
+        }
+        return best;
     }
 
     // Size and shape come from the control centre's Bar tab (BarSettings)
@@ -61,10 +74,10 @@ PanelWindow {
 
     WlrLayershell.namespace: "bar-vertical"
     anchors {
-        top: true
-        left: true
-        bottom: !horizontal
-        right: horizontal
+        top: edge !== "bottom"
+        bottom: edge !== "top"
+        left: edge !== "right"
+        right: edge !== "left"
     }
     implicitWidth: horizontal ? 0 : barWidth + gap
     implicitHeight: horizontal ? barWidth + gap : 0
@@ -274,8 +287,10 @@ PanelWindow {
     // ── Background ──────────────────────────────────────────────
     Rectangle {
         id: bg
-        x: bar.gap
-        y: bar.gap
+        // the gap is on the screen-edge side, so on the right / bottom the
+        // bar starts at its window's left / top
+        x: bar.edge === "right" ? 0 : bar.gap
+        y: bar.edge === "bottom" ? 0 : bar.gap
         width: bar.horizontal ? parent.width - bar.gap * 2 : bar.barWidth
         height: bar.horizontal ? bar.barWidth : parent.height - bar.gap * 2
         radius: bar.settings ? bar.settings.radius : 16
@@ -297,7 +312,8 @@ PanelWindow {
             onPositionChanged: e => {
                 // the press keeps the pointer even outside the bar, so this
                 // follows it across the screen (window coordinates)
-                const p = mapToItem(null, e.x, e.y);
+                const w = mapToItem(null, e.x, e.y);
+                const p = bar.screenPoint(w.x, w.y);
                 if (!bar.docking && Math.hypot(e.x - sx, e.y - sy) > 28)
                     bar.docking = true;
                 if (bar.docking)
@@ -309,7 +325,7 @@ PanelWindow {
                 bar.dockTarget = "";
                 if (t !== "")
                     Quickshell.execDetached(["setsid", "-f", "bash", Quickshell.env("HOME") + "/.config/quickshell/bar-switch.sh",
-                                             t === "top" ? "bar-top" : "bar-vertical"]);
+                                             ({ left: "bar-vertical", right: "bar-right", top: "bar-top", bottom: "bar-bottom" })[t]]);
             }
             onCanceled: { bar.docking = false; bar.dockTarget = ""; }
         }

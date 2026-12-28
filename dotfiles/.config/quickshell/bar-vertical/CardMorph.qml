@@ -31,8 +31,13 @@ Item {
     property var polkit: null            // Bar's PolkitAgent, while it asks for a password
     property Item petPanel: null         // the cat's card content (meow/src/omarchy/KeyboardPanel.qml)
     property Item barRect                // the bar's background, for colour and bounds
-    property string edge: "left"         // which edge the bar is on: "left" or "top"
-    readonly property bool horizontal: edge === "top"
+    property string edge: "left"         // which edge the bar is on: "left", "right", "top" or "bottom"
+    readonly property bool horizontal: edge === "top" || edge === "bottom"
+    readonly property bool farSide: edge === "right" || edge === "bottom"   // cards grow left / up out of the bar
+    // where the bar's window starts on screen (CardWindow): not the top-left
+    // on the right or bottom edge, so icon positions are shifted by it
+    property real barOriginX: 0
+    property real barOriginY: 0
 
     // ── State ───────────────────────────────────────────────────
     property string kind: ""             // "calendar", "weather", "system", "media", "network", "bluetooth", "volume", "control"
@@ -223,7 +228,8 @@ Item {
             return;
         // The icon sits in the bar's window and this in CardWindow; both
         // start at the screen's top-left, so window coordinates line up
-        const p = target.mapToItem(null, 0, 0);
+        const w = target.mapToItem(null, 0, 0);
+        const p = Qt.point(w.x + barOriginX, w.y + barOriginY);
         targetTop = p.y;
         targetBottom = targetTop + target.height;
         targetLeft = p.x;
@@ -242,11 +248,11 @@ Item {
         // Top bar: grows downwards, keeps to the icon's width.
         // Long cells (media, window title) get their card centred on them
         // rather than lined up with one end
-        x: !root.horizontal ? (root.barRect ? root.barRect.x + root.barRect.width - 4 : 0)
+        x: !root.horizontal ? (!root.barRect ? 0 : root.farSide ? root.barRect.x - width + 4 : root.barRect.x + root.barRect.width - 4)
          : root.centred ? Math.min(Math.max(root.minX, (root.targetLeft + root.targetRight - width) / 2), root.maxX - width)
          : root.growLeft ? Math.max(root.minX, Math.min(root.maxX, root.targetRight) - width)
                          : Math.min(Math.max(root.minX, root.targetLeft), root.maxX - width)
-        y: root.horizontal ? (root.barRect ? root.barRect.y + root.barRect.height - 4 : 0)
+        y: root.horizontal ? (!root.barRect ? 0 : root.farSide ? root.barRect.y - height + 4 : root.barRect.y + root.barRect.height - 4)
          : root.centred ? Math.min(Math.max(root.minY, (root.targetTop + root.targetBottom - height) / 2), root.maxY - height)
          : root.growUp ? Math.max(root.minY, Math.min(root.maxY, root.targetBottom) - height)
                        : Math.min(Math.max(root.minY, root.targetTop), root.maxY - height)
@@ -280,8 +286,10 @@ Item {
             Loader {
                 id: loader
                 focus: true                  // pass keyboard focus to the card (launcher, git, clipboard)
-                x: 22
-                y: 18
+                // on the right / bottom bar, pinned to the card's far side so the
+                // content stays put while the card grows out towards it
+                x: root.edge === "right" ? parent.width - width - 18 : 22
+                y: root.edge === "bottom" ? parent.height - height - 18 : 18
                 // Fade the content in once the card has mostly grown
                 // Fade in once the card has mostly grown; when switching from
                 // one card to another it's already open, so show it right away
@@ -319,8 +327,10 @@ Item {
         // see-through: start exactly at the bar's edge (any overlap doubles
         // up as a darker line); solid: tuck 4px under it as before
         readonly property real tuck: opacity < 1 ? 4 : 0
-        readonly property real bx: blob.x + (root.horizontal ? 0 : tuck)
-        readonly property real by: blob.y + (root.horizontal ? tuck : 0)
+        // (the bar's side: the card's left on the left bar, its right on the
+        // right bar, its top on the top bar, its bottom on the bottom bar)
+        readonly property real bx: blob.x + (root.edge === "left" ? tuck : 0)
+        readonly property real by: blob.y + (root.edge === "top" ? tuck : 0)
         readonly property real bw: Math.max(0, blob.width - (root.horizontal ? 0 : tuck))
         readonly property real bh: Math.max(0, blob.height - (root.horizontal ? tuck : 0))
 
@@ -338,33 +348,40 @@ Item {
                 radius: 18
                 color: root.theme.bg
             }
+            // square on the bar's side
             Rectangle {
-                x: shell.bx
-                y: shell.by
                 width: root.horizontal ? shell.bw : Math.min(shell.bw, 20)
                 height: root.horizontal ? Math.min(shell.bh, 20) : shell.bh
+                x: root.edge === "right" ? shell.bx + shell.bw - width : shell.bx
+                y: root.edge === "bottom" ? shell.by + shell.bh - height : shell.by
                 color: root.theme.bg
             }
 
             // Concave curves either side of the join, so the card flows out of the bar
             // (above and below it on the side bar, left and right of it on the top bar)
+            // (on the right / bottom bar the same curves, turned to face it)
             Fillet {
-                flip: root.horizontal
-                mirror: root.horizontal
+                flip: root.horizontal && !root.farSide
+                mirror: root.horizontal || root.farSide
                 r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
                 fill: root.theme.bg
                 visible: blob.visible
                 // start at the bar's edge (1px overlap), so the curve meets it smoothly
-                x: root.horizontal ? blob.x - r + 1 : blob.x + Math.max(3, shell.tuck)
-                y: root.horizontal ? blob.y + Math.max(3, shell.tuck) : blob.y - r + 1
+                x: root.horizontal ? blob.x - r + 1
+                 : root.farSide ? blob.x + blob.width - r - Math.max(3, shell.tuck) : blob.x + Math.max(3, shell.tuck)
+                y: !root.horizontal ? blob.y - r + 1
+                 : root.farSide ? blob.y + blob.height - r - Math.max(3, shell.tuck) : blob.y + Math.max(3, shell.tuck)
             }
             Fillet {
-                flip: true
+                flip: !root.horizontal || !root.farSide
+                mirror: !root.horizontal && root.farSide
                 r: Math.min(root.fillet, root.horizontal ? blob.height : blob.width)
                 fill: root.theme.bg
                 visible: blob.visible
-                x: root.horizontal ? blob.x + blob.width - 1 : blob.x + Math.max(3, shell.tuck)
-                y: root.horizontal ? blob.y + Math.max(3, shell.tuck) : blob.y + blob.height - 1
+                x: root.horizontal ? blob.x + blob.width - 1
+                 : root.farSide ? blob.x + blob.width - r - Math.max(3, shell.tuck) : blob.x + Math.max(3, shell.tuck)
+                y: !root.horizontal ? blob.y + blob.height - 1
+                 : root.farSide ? blob.y + blob.height - r - Math.max(3, shell.tuck) : blob.y + Math.max(3, shell.tuck)
             }
         }
     }

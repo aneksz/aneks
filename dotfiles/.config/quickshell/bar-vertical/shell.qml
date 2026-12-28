@@ -17,7 +17,7 @@ ShellRoot {
 
     Services.ThemeEngine { id: themeEngine }
     readonly property var theme: themeEngine.theme
-    readonly property string edge: Quickshell.env("BAR_EDGE") === "top" ? "top" : "left"
+    readonly property string edge: ["top", "right", "bottom"].includes(Quickshell.env("BAR_EDGE")) ? Quickshell.env("BAR_EDGE") : "left"
 
     Services.Stats { id: stats }
     Services.Network { id: network }
@@ -63,7 +63,7 @@ ShellRoot {
         edge: root.edge
         barRect: bar.background
         docking: bar.docking
-        dockHot: bar.dockTarget !== ""
+        dockTarget: bar.dockTarget
         barGap: bar.gap
         barThickness: bar.barWidth
     }
