@@ -21,9 +21,9 @@ Item {
     property color ringColor: theme.error
     readonly property bool hovered: mouse.containsMouse
 
-    signal clicked()
-    signal rightClicked()
-    signal middleClicked()
+    signal clicked
+    signal rightClicked
+    signal middleClicked
     signal scrolled(int delta)           // +1 up, -1 down
 
     implicitWidth: inline ? Math.max(34, content.implicitWidth + 16) : Math.max(38, valueText.implicitWidth + 10)
@@ -33,9 +33,12 @@ Item {
         anchors.fill: parent
         anchors.margins: 2
         radius: 10
-        color: root.active ? Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, 0.18)
-             : mouse.containsMouse ? root.theme.surfaceAlt : "transparent"
-        Behavior on color { ColorAnimation { duration: 120 } }
+        color: root.active ? Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, 0.18) : mouse.containsMouse ? root.theme.surfaceAlt : "transparent"
+        Behavior on color {
+            ColorAnimation {
+                duration: 120
+            }
+        }
     }
 
     Line {
@@ -48,10 +51,21 @@ Item {
             id: iconText
             text: root.icon
             color: root.active ? root.theme.accent : root.dim ? root.theme.inactive : root.tone
-            font { family: root.iconFont; pixelSize: root.iconSize }
+            font {
+                family: root.iconFont
+                pixelSize: root.iconSize
+            }
             scale: mouse.pressed ? 0.9 : 1.0
-            Behavior on scale { NumberAnimation { duration: 90 } }
-            Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on scale {
+                NumberAnimation {
+                    duration: 90
+                }
+            }
+            Behavior on color {
+                ColorAnimation {
+                    duration: 150
+                }
+            }
 
             // the ring: a faint track with the level drawn over it, from the top
             Canvas {
@@ -101,7 +115,14 @@ Item {
             visible: root.value !== ""
             text: root.value
             color: root.dim ? root.theme.inactive : root.theme.fg
-            font { family: root.theme.font; pixelSize: root.inline ? 11 : 10; weight: Font.DemiBold; features: { "tnum": 1 } }
+            font {
+                family: root.theme.font
+                pixelSize: root.inline ? 15 : 13
+                weight: Font.DemiBold
+                features: {
+                    "tnum": 1
+                }
+            }
         }
     }
 
@@ -111,8 +132,7 @@ Item {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
-        onClicked: e => e.button === Qt.RightButton ? root.rightClicked()
-                       : e.button === Qt.MiddleButton ? root.middleClicked() : root.clicked()
+        onClicked: e => e.button === Qt.RightButton ? root.rightClicked() : e.button === Qt.MiddleButton ? root.middleClicked() : root.clicked()
         onWheel: e => root.scrolled(e.angleDelta.y > 0 ? 1 : -1)
     }
 }
