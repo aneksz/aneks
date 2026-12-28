@@ -58,18 +58,19 @@ ColumnLayout {
     Component.onDestruction: if (media) { media.cardLyricsShown = false; media.queueWanted = false; }
 
     spacing: 14
-    width: 500
+    width: 420
 
-    // Cover on the left; beside it the title (with the heart), artist and
-    // album, queue + lyrics top right, the playback controls, and progress
+    // Cover on the left, as tall as everything beside it: the title (with
+    // the heart), artist and album, queue + lyrics top right, then the
+    // playback controls centred, and the progress bar under them
     RowLayout {
         Layout.fillWidth: true
         spacing: 16
 
         Rectangle {
             Layout.alignment: Qt.AlignTop
-            implicitWidth: 112
-            implicitHeight: 112
+            implicitWidth: 140
+            implicitHeight: 140
             radius: 14
             color: root.theme.surfaceAlt
             clip: true
@@ -79,7 +80,7 @@ ColumnLayout {
                 source: root.media ? root.media.artUrl : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                sourceSize { width: 224; height: 224 }
+                sourceSize { width: 280; height: 280 }
                 visible: status === Image.Ready
             }
             Text {
@@ -93,7 +94,7 @@ ColumnLayout {
 
         ColumnLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 112
+            Layout.preferredHeight: 140
             spacing: 0
 
             // Title + heart, artist, album; queue and lyrics top right
@@ -198,8 +199,8 @@ ColumnLayout {
 
             // Playback: shuffle, back, play, next, repeat
             Row {
-                Layout.alignment: Qt.AlignRight
-                spacing: 10
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 6
                 SmallToggle {
                     anchors.verticalCenter: parent.verticalCenter
                     icon: "shuffle"
@@ -238,49 +239,51 @@ ColumnLayout {
                     onClicked: root.media.cycleLoop()
                 }
             }
-        }
-    }
 
-    // Progress: time played, the bar (click to seek), time left
-    RowLayout {
-        Layout.fillWidth: true
-        visible: root.length > 0
-        spacing: 10
+            // Progress: time played, the bar (click to seek), time left
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+                visible: root.length > 0
+                spacing: 8
 
-        Text {
-            text: root.time(root.position)
-            color: root.theme.fg1
-            font { family: root.theme.font; pixelSize: 12; features: { "tnum": 1 } }
-        }
-        Rectangle {
-            Layout.fillWidth: true
-            height: 5
-            radius: 2.5
-            color: root.theme.surfaceAlt
-            Rectangle {
-                width: parent.width * Math.min(1, root.position / root.length)
-                height: parent.height
-                radius: 2.5
-                color: root.theme.accent
-                Behavior on width { NumberAnimation { duration: 900 } }
-            }
-            MouseArea {
-                anchors.fill: parent
-                anchors.margins: -8
-                cursorShape: Qt.PointingHandCursor
-                enabled: !!(root.player && root.player.canSeek)
-                onClicked: e => {
-                    root.player.position = root.length * Math.max(0, Math.min(1, (e.x - 8) / (width - 16)));
-                    root.position = root.player.position;
+                Text {
+                    text: root.time(root.position)
+                    color: root.theme.fg1
+                    font { family: root.theme.font; pixelSize: 11; features: { "tnum": 1 } }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 5
+                    radius: 2.5
+                    color: root.theme.surfaceAlt
+                    Rectangle {
+                        width: parent.width * Math.min(1, root.position / root.length)
+                        height: parent.height
+                        radius: 2.5
+                        color: root.theme.accent
+                        Behavior on width { NumberAnimation { duration: 900 } }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -8
+                        cursorShape: Qt.PointingHandCursor
+                        enabled: !!(root.player && root.player.canSeek)
+                        onClicked: e => {
+                            root.player.position = root.length * Math.max(0, Math.min(1, (e.x - 8) / (width - 16)));
+                            root.position = root.player.position;
+                        }
+                    }
+                }
+                Text {
+                    text: "-" + root.time(root.length - root.position)
+                    color: root.theme.fg1
+                    font { family: root.theme.font; pixelSize: 11; features: { "tnum": 1 } }
                 }
             }
         }
-        Text {
-            text: "-" + root.time(root.length - root.position)
-            color: root.theme.fg1
-            font { family: root.theme.font; pixelSize: 12; features: { "tnum": 1 } }
-        }
     }
+
 
     // Lyrics: five lines, the one being sung in the middle
     Item {
