@@ -62,6 +62,10 @@ ShellRoot {
         timer: timerService
         edge: root.edge
         barRect: bar.background
+        docking: bar.docking
+        dockHot: bar.dockTarget !== ""
+        barGap: bar.gap
+        barThickness: bar.barWidth
     }
 
     // ── Notifications → toasts ──────────────────────────────────

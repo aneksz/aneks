@@ -24,6 +24,11 @@ PanelWindow {
     property var timer                   // services/TimerService.qml
     property Item barRect                // the bar's background (in the bar's window)
     property string edge: "left"         // which edge the bar is on: "left" or "top"
+    // dragging the bar to the other edge (Bar.qml): show where it'd go
+    property bool docking: false
+    property bool dockHot: false         // over the drop zone: let go to move
+    property int barGap: 10
+    property int barThickness: 42
     readonly property alias morph: morph
 
     WlrLayershell.namespace: "bar-vertical-cards"
@@ -42,6 +47,31 @@ PanelWindow {
         }
         Region { item: morph.pinned ? morph.region : null }
         Region { item: toasts.region }
+    }
+
+    // The ghost bar at the other edge while the bar's being dragged: faint
+    // while you're on the way, solid once letting go would move it there
+    Rectangle {
+        id: dockGhost
+        readonly property bool toTop: root.edge === "left"
+        visible: opacity > 0
+        opacity: !root.docking ? 0 : root.dockHot ? 1 : 0.45
+        Behavior on opacity { NumberAnimation { duration: 160 } }
+        x: root.barGap
+        y: root.barGap
+        width: toTop ? root.width - root.barGap * 2 : root.barThickness
+        height: toTop ? root.barThickness : root.height - root.barGap * 2
+        radius: root.barSettings ? root.barSettings.radius : 16
+        color: Qt.alpha(root.theme.accent, root.dockHot ? 0.28 : 0.12)
+        border.width: 2
+        border.color: Qt.alpha(root.theme.accent, root.dockHot ? 0.9 : 0.5)
+        Text {
+            anchors.centerIn: parent
+            rotation: dockGhost.toTop ? 0 : -90
+            text: root.dockHot ? "Let go to move the bar here" : "Drag here to move the bar"
+            color: root.theme.fg
+            font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
+        }
     }
 
     MouseArea {

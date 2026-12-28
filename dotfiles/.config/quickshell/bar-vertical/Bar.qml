@@ -37,6 +37,20 @@ PanelWindow {
     readonly property bool horizontal: edge === "top"
     readonly property Item background: bg
 
+    // ── Drag to move ────────────────────────────────────────────
+    // Hold on an empty part of the bar and drag towards the other edge: the
+    // side bar to the top, or the top bar to the left. A ghost bar (drawn by
+    // CardWindow) shows where it'll go; let go over it to move the bar there
+    // (bar-switch.sh, which remembers it), anywhere else to leave it.
+    property bool docking: false
+    property string dockTarget: ""        // "top" or "left" while over the drop zone
+    function dockTargetAt(wx, wy) {
+        const w = screen ? screen.width : 1920, h = screen ? screen.height : 1080;
+        if (!horizontal)                   // side bar: drop near the top, away from the left edge
+            return wy < Math.min(220, h * 0.22) && wx > barWidth + gap + 60 ? "top" : "";
+        return wx < Math.min(220, w * 0.15) && wy > barWidth + gap + 60 ? "left" : "";
+    }
+
     // Size and shape come from the control centre's Bar tab (BarSettings)
     property var settings: null
     readonly property int gap: settings ? settings.gap : 10              // distance from the screen edges
@@ -268,6 +282,37 @@ PanelWindow {
         color: Qt.alpha(bar.theme.bg, bar.settings ? bar.settings.bgOpacity : 1)
         border.width: bar.settings && bar.settings.outline ? 1 : 0
         border.color: Qt.alpha(bar.theme.accent, 0.55)
+
+        // first child, so the modules on top keep their own clicks: this
+        // only gets presses on the bar's empty space
+        MouseArea {
+            id: dockDrag
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton
+            preventStealing: true
+            cursorShape: bar.docking ? Qt.ClosedHandCursor : Qt.ArrowCursor
+            property real sx: 0
+            property real sy: 0
+            onPressed: e => { sx = e.x; sy = e.y; }
+            onPositionChanged: e => {
+                // the press keeps the pointer even outside the bar, so this
+                // follows it across the screen (window coordinates)
+                const p = mapToItem(null, e.x, e.y);
+                if (!bar.docking && Math.hypot(e.x - sx, e.y - sy) > 28)
+                    bar.docking = true;
+                if (bar.docking)
+                    bar.dockTarget = bar.dockTargetAt(p.x, p.y);
+            }
+            onReleased: {
+                const t = bar.docking ? bar.dockTarget : "";
+                bar.docking = false;
+                bar.dockTarget = "";
+                if (t !== "")
+                    Quickshell.execDetached(["setsid", "-f", "bash", Quickshell.env("HOME") + "/.config/quickshell/bar-switch.sh",
+                                             t === "top" ? "bar-top" : "bar-vertical"]);
+            }
+            onCanceled: { bar.docking = false; bar.dockTarget = ""; }
+        }
 
         // ── Start (top of the side bar, left of the top bar) ───
         Line {
