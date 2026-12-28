@@ -61,14 +61,18 @@ Item {
             width: Math.max(dayText.implicitWidth, dateText.implicitWidth)
             height: timeRow.height
 
-            FontMetrics { id: timeMetrics; font: hh.font }
-            FontMetrics { id: smallMetrics; font: dayText.font }
+            // Where the ink actually is, from the text itself: the font's
+            // reported cap height didn't match how it draws them, which left
+            // the day ~3 px above the digits
+            TextMetrics { id: timeInk; font: hh.font; text: hh.text }
+            TextMetrics { id: dayInk; font: dayText.font; text: dayText.text }
             // top of the time's digits, in this item's coordinates (same height and y as the time)
-            readonly property real digitsTop: hh.baselineOffset - timeMetrics.capHeight
+            readonly property real digitsTop: hh.baselineOffset + timeInk.tightBoundingRect.y
 
             Text {
                 id: dayText
-                y: dateBlock.digitsTop - (baselineOffset - smallMetrics.capHeight)
+                // the day's letters start level with the top of the digits
+                y: dateBlock.digitsTop - (baselineOffset + dayInk.tightBoundingRect.y)
                 text: Qt.formatDate(clock.date, "ddd")
                 color: root.theme.fg
                 font { family: root.theme.font; pixelSize: 9; weight: Font.Bold; capitalization: Font.AllUppercase; letterSpacing: 0.4 }
