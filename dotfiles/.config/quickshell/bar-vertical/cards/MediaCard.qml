@@ -64,6 +64,7 @@ ColumnLayout {
 
     spacing: 14
     width: 420
+    implicitWidth: 420              // long titles never widen the card
 
     // Cover on the left, as tall as everything beside it: the title (with
     // the heart), artist and album, queue + lyrics top right, then the
@@ -100,6 +101,7 @@ ColumnLayout {
 
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.preferredWidth: 1         // take the space that's left, never ask for more
             Layout.preferredHeight: root.coverSize
             spacing: 0
 
@@ -109,16 +111,21 @@ ColumnLayout {
                 spacing: 8
 
                 ColumnLayout {
+                    id: textCol
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignTop
                     spacing: 1
 
                     RowLayout {
                         id: titleRow
                         Layout.fillWidth: true
+                        Layout.preferredWidth: 1
                         spacing: 4
                         Text {
-                            Layout.maximumWidth: titleRow.width - (heart.visible ? heart.width + 4 : 0)
+                            // as wide as it needs, up to the column minus the heart
+                            // (from the column, not this row, which it would widen)
+                            Layout.preferredWidth: Math.min(implicitWidth, textCol.width - (heart.visible ? heart.width + 4 : 0))
                             text: root.media && root.media.title !== "" ? root.media.title : "Nothing playing"
                             color: root.theme.fg
                             elide: Text.ElideRight
