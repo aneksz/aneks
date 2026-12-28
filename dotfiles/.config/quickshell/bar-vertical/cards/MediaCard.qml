@@ -1,5 +1,7 @@
 // cards/MediaCard.qml
-// Album art, track, progress and controls for the current player.
+// The current player, laid out side by side: cover on the left; title (with
+// the heart), artist and album beside it, queue + lyrics top right, playback
+// controls under them, and progress along the bottom.
 // The lyrics button grows the card with the song's synced lyrics (from
 // services/Media.qml, the same as the control centre's Media page).
 // For Spotify: a heart to like the song, and a queue button for what's up
@@ -56,16 +58,19 @@ ColumnLayout {
     Component.onDestruction: if (media) { media.cardLyricsShown = false; media.queueWanted = false; }
 
     spacing: 14
-    width: 380
+    width: 500
 
+    // Cover on the left; beside it the title (with the heart), artist and
+    // album, queue + lyrics top right, the playback controls, and progress
     RowLayout {
         Layout.fillWidth: true
-        spacing: 14
+        spacing: 16
 
         Rectangle {
-            implicitWidth: 72
-            implicitHeight: 72
-            radius: 12
+            Layout.alignment: Qt.AlignTop
+            implicitWidth: 112
+            implicitHeight: 112
+            radius: 14
             color: root.theme.surfaceAlt
             clip: true
 
@@ -74,6 +79,7 @@ ColumnLayout {
                 source: root.media ? root.media.artUrl : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
+                sourceSize { width: 224; height: 224 }
                 visible: status === Image.Ready
             }
             Text {
@@ -81,203 +87,198 @@ ColumnLayout {
                 visible: !root.media || root.media.artUrl === ""
                 text: "music_note"
                 color: root.theme.inactive
-                font {
-                    family: "Material Symbols Outlined"
-                    pixelSize: 30
-                }
+                font { family: "Material Symbols Outlined"; pixelSize: 40 }
             }
         }
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
-            Text {
-                Layout.fillWidth: true
-                text: root.media && root.media.title !== "" ? root.media.title : "Nothing playing"
-                color: root.theme.fg
-                elide: Text.ElideRight
-                font {
-                    family: root.theme.font
-                    pixelSize: 15
-                    bold: true
-                }
-            }
-            Text {
-                Layout.fillWidth: true
-                text: root.media ? root.media.artist : ""
-                color: root.theme.fg1
-                elide: Text.ElideRight
-                font {
-                    family: root.theme.font
-                    pixelSize: 12
-                }
-            }
-            Text {
-                Layout.fillWidth: true
-                text: root.player ? (root.player.identity || "") : ""
-                color: root.theme.inactive
-                font {
-                    family: root.theme.font
-                    pixelSize: 11
-                }
-            }
-        }
+            Layout.preferredHeight: 112
+            spacing: 0
 
-        // Like (Spotify)
-        MouseArea {
-            id: heart
-            Layout.alignment: Qt.AlignTop
-            visible: root.spotify
-            implicitWidth: 30
-            implicitHeight: 30
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.like()
-            Text {
-                anchors.centerIn: parent
-                text: "favorite"
-                color: root.media && root.media.liked ? root.theme.accent
-                     : heart.containsMouse ? root.theme.fg : root.theme.fg1
-                font {
-                    family: "Material Symbols Outlined"
-                    pixelSize: 22
-                    variableAxes: { "FILL": root.media && root.media.liked ? 1 : 0 }
+            // Title + heart, artist, album; queue and lyrics top right
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignTop
+                    spacing: 1
+
+                    RowLayout {
+                        id: titleRow
+                        Layout.fillWidth: true
+                        spacing: 4
+                        Text {
+                            Layout.maximumWidth: titleRow.width - (heart.visible ? heart.width + 4 : 0)
+                            text: root.media && root.media.title !== "" ? root.media.title : "Nothing playing"
+                            color: root.theme.fg
+                            elide: Text.ElideRight
+                            font { family: root.theme.font; pixelSize: 17; weight: Font.Bold }
+                        }
+                        // Like (Spotify)
+                        MouseArea {
+                            id: heart
+                            visible: root.spotify
+                            implicitWidth: 24
+                            implicitHeight: 24
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.like()
+                            Text {
+                                anchors.centerIn: parent
+                                text: "favorite"
+                                color: root.media && root.media.liked ? root.theme.accent
+                                     : heart.containsMouse ? root.theme.fg : root.theme.fg1
+                                font {
+                                    family: "Material Symbols Outlined"
+                                    pixelSize: 19
+                                    variableAxes: { "FILL": root.media && root.media.liked ? 1 : 0 }
+                                }
+                                scale: heart.pressed ? 0.85 : 1
+                                Behavior on scale { NumberAnimation { duration: 90 } }
+                                Behavior on color { ColorAnimation { duration: 160 } }
+                            }
+                        }
+                        Item { Layout.fillWidth: true }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.media ? root.media.artist : ""
+                        color: root.theme.fg1
+                        elide: Text.ElideRight
+                        font { family: root.theme.font; pixelSize: 13 }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: text !== ""
+                        // the album (Spotify gives it); otherwise the player's name
+                        text: root.media && root.media.album !== "" ? root.media.album
+                            : root.player ? (root.player.identity || "") : ""
+                        color: root.theme.accent
+                        elide: Text.ElideRight
+                        font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
+                    }
                 }
-                scale: heart.pressed ? 0.85 : 1
-                Behavior on scale { NumberAnimation { duration: 90 } }
-                Behavior on color { ColorAnimation { duration: 160 } }
+
+                // Queue + lyrics: they change what the card shows, so they
+                // sit apart from the playback buttons
+                Rectangle {
+                    Layout.alignment: Qt.AlignTop
+                    implicitWidth: sideRow.implicitWidth + 8
+                    implicitHeight: 34
+                    radius: 17
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Qt.rgba(root.theme.fg1.r, root.theme.fg1.g, root.theme.fg1.b, 0.3)
+                    Row {
+                        id: sideRow
+                        anchors.centerIn: parent
+                        spacing: 0
+                        SmallToggle {
+                            visible: root.spotify
+                            icon: "queue_music"
+                            lit: root.queueOn || root.connectOpen
+                            onClicked: root.openQueue()
+                        }
+                        SmallToggle {
+                            icon: "lyrics"
+                            lit: root.lyricsOn
+                            onClicked: {
+                                root.media.cardLyrics = !root.media.cardLyrics;
+                                if (root.media.cardLyrics) { root.media.cardQueue = false; root.connectOpen = false; root.media.updateLyricIndex(); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Item { Layout.fillHeight: true }
+
+            // Playback: shuffle, back, play, next, repeat
+            Row {
+                Layout.alignment: Qt.AlignRight
+                spacing: 10
+                SmallToggle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "shuffle"
+                    lit: !!(root.media && root.media.shuffle)
+                    enabled: !!(root.player && root.player.shuffleSupported)
+                    onClicked: root.media.toggleShuffle()
+                }
+                SmallToggle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "skip_previous"
+                    iconSize: 26
+                    plain: true
+                    onClicked: root.media.previous()
+                }
+                IconButton {
+                    theme: root.theme
+                    filled: true
+                    size: 44
+                    icon: root.media && root.media.playing ? "pause" : "play_arrow"
+                    onClicked: root.media.toggle()
+                }
+                SmallToggle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "skip_next"
+                    iconSize: 26
+                    plain: true
+                    onClicked: root.media.next()
+                }
+                // repeat: off → playlist → this song
+                SmallToggle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    readonly property int loop: root.media ? root.media.loop : MprisLoopState.None
+                    icon: loop === MprisLoopState.Track ? "repeat_one" : "repeat"
+                    lit: loop !== MprisLoopState.None
+                    enabled: !!(root.player && root.player.loopSupported)
+                    onClicked: root.media.cycleLoop()
+                }
             }
         }
     }
 
-    // Progress; click to seek
-    ColumnLayout {
+    // Progress: time played, the bar (click to seek), time left
+    RowLayout {
         Layout.fillWidth: true
         visible: root.length > 0
-        spacing: 4
+        spacing: 10
 
+        Text {
+            text: root.time(root.position)
+            color: root.theme.fg1
+            font { family: root.theme.font; pixelSize: 12; features: { "tnum": 1 } }
+        }
         Rectangle {
             Layout.fillWidth: true
-            height: 6
-            radius: 3
+            height: 5
+            radius: 2.5
             color: root.theme.surfaceAlt
             Rectangle {
                 width: parent.width * Math.min(1, root.position / root.length)
                 height: parent.height
-                radius: 3
+                radius: 2.5
                 color: root.theme.accent
-                Behavior on width {
-                    NumberAnimation {
-                        duration: 900
-                    }
-                }
+                Behavior on width { NumberAnimation { duration: 900 } }
             }
             MouseArea {
                 anchors.fill: parent
-                anchors.margins: -6
+                anchors.margins: -8
                 cursorShape: Qt.PointingHandCursor
                 enabled: !!(root.player && root.player.canSeek)
                 onClicked: e => {
-                    root.player.position = root.length * Math.max(0, Math.min(1, e.x / width));
+                    root.player.position = root.length * Math.max(0, Math.min(1, (e.x - 8) / (width - 16)));
                     root.position = root.player.position;
                 }
             }
         }
-        RowLayout {
-            Layout.fillWidth: true
-            Text {
-                text: root.time(root.position)
-                color: root.theme.fg1
-                font {
-                    family: root.theme.font
-                    pixelSize: 11
-                    features: {
-                        "tnum": 1
-                    }
-                }
-            }
-            Item {
-                Layout.fillWidth: true
-            }
-            Text {
-                text: root.time(root.length)
-                color: root.theme.fg1
-                font {
-                    family: root.theme.font
-                    pixelSize: 11
-                    features: {
-                        "tnum": 1
-                    }
-                }
-            }
-        }
-    }
-
-    // Controls, with the lyrics button at the right
-    Item {
-        Layout.fillWidth: true
-        implicitHeight: controls.height
-    Row {
-        id: controls
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 12
-        SmallToggle {
-            anchors.verticalCenter: parent.verticalCenter
-            icon: "shuffle"
-            lit: !!(root.media && root.media.shuffle)
-            enabled: !!(root.player && root.player.shuffleSupported)
-            onClicked: root.media.toggleShuffle()
-        }
-        IconButton {
-            anchors.verticalCenter: parent.verticalCenter
-            theme: root.theme
-            icon: "skip_previous"
-            size: 40
-            onClicked: root.media.previous()
-        }
-        IconButton {
-            theme: root.theme
-            filled: true
-            size: 48
-            icon: root.media && root.media.playing ? "pause" : "play_arrow"
-            onClicked: root.media.toggle()
-        }
-        IconButton {
-            anchors.verticalCenter: parent.verticalCenter
-            theme: root.theme
-            icon: "skip_next"
-            size: 40
-            onClicked: root.media.next()
-        }
-        // repeat: off → playlist → this song
-        SmallToggle {
-            anchors.verticalCenter: parent.verticalCenter
-            readonly property int loop: root.media ? root.media.loop : MprisLoopState.None
-            icon: loop === MprisLoopState.Track ? "repeat_one" : "repeat"
-            lit: loop !== MprisLoopState.None
-            enabled: !!(root.player && root.player.loopSupported)
-            onClicked: root.media.cycleLoop()
-        }
-    }
-        IconButton {
-            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-            visible: root.spotify
-            theme: root.theme
-            icon: "queue_music"
-            size: 34
-            filled: root.queueOn || root.connectOpen
-            onClicked: root.openQueue()
-        }
-        IconButton {
-            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            theme: root.theme
-            icon: "lyrics"
-            size: 34
-            filled: root.lyricsOn
-            onClicked: {
-                root.media.cardLyrics = !root.media.cardLyrics;
-                if (root.media.cardLyrics) { root.media.cardQueue = false; root.connectOpen = false; root.media.updateLyricIndex(); }
-            }
+        Text {
+            text: "-" + root.time(root.length - root.position)
+            color: root.theme.fg1
+            font { family: root.theme.font; pixelSize: 12; features: { "tnum": 1 } }
         }
     }
 
@@ -474,6 +475,8 @@ ColumnLayout {
         id: st
         property string icon
         property bool lit: false
+        property int iconSize: 19
+        property bool plain: false          // back / next: brighter, never lit
         signal clicked()
         implicitWidth: 32
         implicitHeight: 32
@@ -484,8 +487,8 @@ ColumnLayout {
         Text {
             anchors.centerIn: parent
             text: st.icon
-            color: st.lit ? root.theme.accent : root.theme.fg1
-            font { family: "Material Symbols Outlined"; pixelSize: 19 }
+            color: st.lit ? root.theme.accent : st.plain ? root.theme.fg : root.theme.fg1
+            font { family: "Material Symbols Outlined"; pixelSize: st.iconSize; variableAxes: { "FILL": st.plain ? 1 : 0 } }
         }
         Rectangle {
             width: 4; height: 4; radius: 2

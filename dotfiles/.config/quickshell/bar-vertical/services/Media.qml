@@ -21,6 +21,7 @@ Item {
     readonly property string title: player ? (player.trackTitle || "") : ""
     readonly property string artist: player ? (player.trackArtist || "") : ""
     readonly property string artUrl: player ? (player.trackArtUrl || "") : ""
+    readonly property string album: player ? (player.trackAlbum || "") : ""
 
     readonly property real length: player && player.lengthSupported ? player.length : 0
     readonly property string identity: player ? (player.identity || "") : ""
