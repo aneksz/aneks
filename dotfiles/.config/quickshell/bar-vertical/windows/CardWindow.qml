@@ -64,7 +64,7 @@ PanelWindow {
     }
 
     // While the bar's being dragged: a ghost bar at each edge it can go to,
-    // faint on the way, solid on the one it'd go to if let go now
+    // faint on the way, solid on the one it'd go to if let go now (no text)
     Repeater {
         model: ["left", "right", "top", "bottom"]
         Rectangle {
@@ -82,14 +82,6 @@ PanelWindow {
             color: Qt.alpha(root.theme.accent, hot ? 0.28 : 0.1)
             border.width: 2
             border.color: Qt.alpha(root.theme.accent, hot ? 0.9 : 0.45)
-            Text {
-                anchors.centerIn: parent
-                rotation: parent.flat ? 0 : -90
-                visible: parent.hot
-                text: "Let go to move the bar here"
-                color: root.theme.fg
-                font { family: root.theme.font; pixelSize: 13; weight: Font.DemiBold }
-            }
         }
     }
 
