@@ -61,13 +61,13 @@ ColumnLayout {
 
     // ── Cover colour ──
     // The progress bar takes the most vivid colour in the cover, made light
-    // or dark enough to stand out on the card; the theme's accent until the
-    // cover's been read, or when it has nothing vivid (black and white).
+    // or dark enough (and colourful enough) to stand out on the card; the
+    // theme's accent until the cover's been read, or for a grey cover.
     ColorQuantizer {
         id: coverColours
         // a file on disk: it can't read web addresses (services/Media.qml saves them)
         source: root.media ? root.media.artFile : ""
-        depth: 3                        // up to 8 colours
+        depth: 4                        // up to 16 colours, so small vivid bits survive
         rescaleSize: 64                 // read a small copy; plenty for colour
     }
     readonly property bool darkCard: (theme.bg.r * 0.299 + theme.bg.g * 0.587 + theme.bg.b * 0.114) < 0.5
@@ -77,10 +77,12 @@ ColumnLayout {
             const score = c.hslSaturation * (1 - Math.abs(c.hslLightness - 0.5) * 1.4);
             if (score > bestScore) { bestScore = score; best = c; }
         }
-        if (best === null || best.hslSaturation < 0.25)
+        // only a truly grey cover (black and white) keeps the accent; muted
+        // colours are lifted so they still read as a colour on the bar
+        if (best === null || best.hslSaturation < 0.08)
             return theme.accent;
-        const l = darkCard ? Math.max(best.hslLightness, 0.58) : Math.min(best.hslLightness, 0.42);
-        return Qt.hsla(best.hslHue, Math.max(best.hslSaturation, 0.5), l, 1);
+        const l = darkCard ? Math.max(best.hslLightness, 0.6) : Math.min(best.hslLightness, 0.42);
+        return Qt.hsla(best.hslHue, Math.max(best.hslSaturation, 0.55), Math.min(l, 0.75), 1);
     }
 
     // ── Look: change these to taste ──
