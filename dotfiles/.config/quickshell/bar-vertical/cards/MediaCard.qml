@@ -9,6 +9,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
+import Quickshell.Widgets
 
 ColumnLayout {
     id: root
@@ -57,6 +58,10 @@ ColumnLayout {
     }
     Component.onDestruction: if (media) { media.cardLyricsShown = false; media.queueWanted = false; }
 
+    // ── Look: change these to taste ──
+    property int coverSize: 140         // the cover's width and height
+    property int coverRadius: 22        // how round the cover's corners are (half coverSize = a circle)
+
     spacing: 14
     width: 420
 
@@ -67,13 +72,14 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 16
 
-        Rectangle {
+        // ClippingRectangle, so the picture itself gets the round corners
+        // (a plain Rectangle's clip cuts square)
+        ClippingRectangle {
             Layout.alignment: Qt.AlignTop
-            implicitWidth: 140
-            implicitHeight: 140
-            radius: 14
+            implicitWidth: root.coverSize
+            implicitHeight: root.coverSize
+            radius: root.coverRadius
             color: root.theme.surfaceAlt
-            clip: true
 
             Image {
                 anchors.fill: parent
@@ -94,7 +100,7 @@ ColumnLayout {
 
         ColumnLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 140
+            Layout.preferredHeight: root.coverSize
             spacing: 0
 
             // Title + heart, artist, album; queue and lyrics top right
