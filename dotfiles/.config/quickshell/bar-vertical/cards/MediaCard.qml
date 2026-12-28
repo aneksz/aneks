@@ -8,6 +8,7 @@
 // next (Spotify's Web API; the first time, the card shows how to connect).
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Services.Mpris
 import Quickshell.Widgets
 
@@ -58,6 +59,29 @@ ColumnLayout {
     }
     Component.onDestruction: if (media) { media.cardLyricsShown = false; media.queueWanted = false; }
 
+    // ── Cover colour ──
+    // The progress bar takes the most vivid colour in the cover, made light
+    // or dark enough to stand out on the card; the theme's accent until the
+    // cover's been read, or when it has nothing vivid (black and white).
+    ColorQuantizer {
+        id: coverColours
+        source: root.media && root.media.artUrl !== "" ? root.media.artUrl : ""
+        depth: 3                        // up to 8 colours
+        rescaleSize: 64                 // read a small copy; plenty for colour
+    }
+    readonly property bool darkCard: (theme.bg.r * 0.299 + theme.bg.g * 0.587 + theme.bg.b * 0.114) < 0.5
+    readonly property color coverColour: {
+        let best = null, bestScore = 0;
+        for (const c of coverColours.colors) {
+            const score = c.hslSaturation * (1 - Math.abs(c.hslLightness - 0.5) * 1.4);
+            if (score > bestScore) { bestScore = score; best = c; }
+        }
+        if (best === null || best.hslSaturation < 0.25)
+            return theme.accent;
+        const l = darkCard ? Math.max(best.hslLightness, 0.58) : Math.min(best.hslLightness, 0.42);
+        return Qt.hsla(best.hslHue, Math.max(best.hslSaturation, 0.5), l, 1);
+    }
+
     // ── Look: change these to taste ──
     property int coverSize: 140         // the cover's width and height
     property int coverRadius: 22        // how round the cover's corners are (half coverSize = a circle)
@@ -102,7 +126,7 @@ ColumnLayout {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.preferredWidth: 1         // take the space that's left, never ask for more
-            Layout.preferredHeight: root.coverSize
+            Layout.minimumHeight: root.coverSize     // grows if the title takes two lines
             spacing: 0
 
             // Title + heart, artist, album; queue and lyrics top right
@@ -128,12 +152,17 @@ ColumnLayout {
                             Layout.preferredWidth: Math.min(implicitWidth, textCol.width - (heart.visible ? heart.width + 4 : 0))
                             text: root.media && root.media.title !== "" ? root.media.title : "Nothing playing"
                             color: root.theme.fg
+                            // long titles wrap onto a second line, then end in "…"
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
                             elide: Text.ElideRight
+                            lineHeight: 0.95
                             font { family: root.theme.font; pixelSize: 17; weight: Font.Bold }
                         }
                         // Like (Spotify)
                         MouseArea {
                             id: heart
+                            Layout.alignment: Qt.AlignTop
                             visible: root.spotify
                             implicitWidth: 24
                             implicitHeight: 24
@@ -274,8 +303,9 @@ ColumnLayout {
                         width: parent.width * Math.min(1, root.position / root.length)
                         height: parent.height
                         radius: 2.5
-                        color: root.theme.accent
+                        color: root.coverColour
                         Behavior on width { NumberAnimation { duration: 900 } }
+                        Behavior on color { ColorAnimation { duration: 400 } }
                     }
                     MouseArea {
                         anchors.fill: parent
