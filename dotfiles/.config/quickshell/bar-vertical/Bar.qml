@@ -46,6 +46,22 @@ PanelWindow {
     // remembers it), anywhere else to leave it where it is.
     property bool docking: false
     property string dockTarget: ""        // the edge it'd go to if let go now, or ""
+    // Over an empty workspace Hyprland can take the pointer away from the bar
+    // mid-drag. Then CardWindow (full screen while docking) carries on: it
+    // follows the pointer (dockHover), and letting go or clicking near an
+    // edge moves the bar (dockDrop); anywhere else cancels (dockCancel).
+    function dockHover(sx, sy) { if (docking) dockTarget = dockTargetAt(sx, sy); }
+    function dockDrop() { finishDock(docking ? dockTarget : ""); }
+    function dockCancel() { finishDock(""); }
+    function finishDock(t) {
+        docking = false;
+        dockTarget = "";
+        if (t !== "")
+            Quickshell.execDetached(["setsid", "-f", "bash", Quickshell.env("HOME") + "/.config/quickshell/bar-switch.sh",
+                                     ({ left: "bar-vertical", right: "bar-right", top: "bar-top", bottom: "bar-bottom" })[t]]);
+    }
+    // never left half-way: a drag that goes nowhere for 10 s is dropped
+    Timer { interval: 10000; running: bar.docking; onTriggered: bar.dockCancel() }
     // the pointer in screen coordinates: the bar's window starts at the
     // screen's top-left, except on the right (or bottom) edge
     function screenPoint(wx, wy) {
@@ -353,26 +369,31 @@ PanelWindow {
             cursorShape: bar.docking ? Qt.ClosedHandCursor : Qt.ArrowCursor
             property real sx: 0
             property real sy: 0
-            onPressed: e => { sx = e.x; sy = e.y; }
+            // the drag starts after a short hold or a small move, while the
+            // pointer's still on the bar (the bar's only ~42 px thick, and
+            // over an empty workspace leaving it can lose the pointer)
+            Timer { id: holdTimer; interval: 320; onTriggered: bar.docking = true }
+            onPressed: e => { sx = e.x; sy = e.y; holdTimer.restart(); }
             onPositionChanged: e => {
-                // the press keeps the pointer even outside the bar, so this
-                // follows it across the screen (window coordinates)
+                // the press keeps the pointer even outside the bar (usually),
+                // so this follows it across the screen (window coordinates)
                 const w = mapToItem(null, e.x, e.y);
                 const p = bar.screenPoint(w.x, w.y);
-                if (!bar.docking && Math.hypot(e.x - sx, e.y - sy) > 28)
+                if (!bar.docking && Math.hypot(e.x - sx, e.y - sy) > 10)
                     bar.docking = true;
                 if (bar.docking)
                     bar.dockTarget = bar.dockTargetAt(p.x, p.y);
             }
             onReleased: {
-                const t = bar.docking ? bar.dockTarget : "";
-                bar.docking = false;
-                bar.dockTarget = "";
-                if (t !== "")
-                    Quickshell.execDetached(["setsid", "-f", "bash", Quickshell.env("HOME") + "/.config/quickshell/bar-switch.sh",
-                                             ({ left: "bar-vertical", right: "bar-right", top: "bar-top", bottom: "bar-bottom" })[t]]);
+                holdTimer.stop();
+                bar.finishDock(bar.docking ? bar.dockTarget : "");
             }
-            onCanceled: { bar.docking = false; bar.dockTarget = ""; }
+            // the pointer was taken away mid-drag: CardWindow carries on
+            // (see dockHover); a plain press that never became a drag just ends
+            onCanceled: {
+                holdTimer.stop();
+                if (!bar.docking) bar.dockTarget = "";
+            }
         }
 
         // ── Start (top of the side bar, left of the top bar) ───

@@ -27,6 +27,11 @@ PanelWindow {
     property string dockTarget: ""       // while dragging: the edge it'd go to if let go now
     // dragging the bar to the other edge (Bar.qml): show where it'd go
     property bool docking: false
+    // while docking, this window takes the pointer over the whole screen, in
+    // case the bar lost it mid-drag (Bar.qml's dockHover / dockDrop / dockCancel)
+    signal dockMoved(real x, real y)
+    signal dockDropped()
+    signal dockCancelled()
     property int barGap: 10
     property int barThickness: 42
     readonly property alias morph: morph
@@ -40,7 +45,7 @@ PanelWindow {
 
     // Idle: just the card. Pinned: everything except the bar, plus the card.
     mask: Region {
-        item: morph.pinned ? clickAway : morph.region
+        item: root.docking ? dockCatcher : morph.pinned ? clickAway : morph.region
         Region {
             item: morph.pinned ? barHole : null
             intersection: Intersection.Subtract
@@ -82,6 +87,26 @@ PanelWindow {
             color: Qt.alpha(root.theme.accent, hot ? 0.28 : 0.1)
             border.width: 2
             border.color: Qt.alpha(root.theme.accent, hot ? 0.9 : 0.45)
+        }
+    }
+
+    // Docking: the whole screen follows the pointer and takes the drop
+    MouseArea {
+        id: dockCatcher
+        anchors.fill: parent
+        z: 100
+        enabled: root.docking
+        visible: root.docking
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        cursorShape: Qt.ClosedHandCursor
+        onPositionChanged: e => root.dockMoved(e.x, e.y)
+        // a release that reaches here, or a click: near an edge moves the bar
+        // there (the hovered ghost), anywhere else cancels
+        onReleased: e => {
+            root.dockMoved(e.x, e.y);
+            if (root.dockTarget !== "" && e.button === Qt.LeftButton) root.dockDropped();
+            else root.dockCancelled();
         }
     }
 

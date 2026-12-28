@@ -64,6 +64,9 @@ ShellRoot {
         barRect: bar.background
         docking: bar.docking
         dockTarget: bar.dockTarget
+        onDockMoved: (x, y) => bar.dockHover(x, y)
+        onDockDropped: bar.dockDrop()
+        onDockCancelled: bar.dockCancel()
         barGap: bar.gap
         barThickness: bar.barWidth
     }
