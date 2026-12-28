@@ -60,7 +60,7 @@ ColumnLayout {
     Component.onDestruction: if (media) { media.cardLyricsShown = false; media.queueWanted = false; }
 
     // ── Cover colour ──
-    // The progress bar takes the most vivid colour in the cover, made light
+    // The progress bar and play button take the most vivid colour in the cover, made light
     // or dark enough (and colourful enough) to stand out on the card; the
     // theme's accent until the cover's been read, or for a grey cover.
     ColorQuantizer {
@@ -263,6 +263,7 @@ ColumnLayout {
                 IconButton {
                     theme: root.theme
                     filled: true
+                    fillColor: root.coverColour      // follows the cover, like the progress bar
                     size: 44
                     icon: root.media && root.media.playing ? "pause" : "play_arrow"
                     onClicked: root.media.toggle()
