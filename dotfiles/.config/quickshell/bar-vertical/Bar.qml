@@ -69,26 +69,46 @@ PanelWindow {
     readonly property int gap: settings ? settings.gap : 10              // distance from the screen edges
     readonly property int barWidth: settings ? settings.thickness : 42   // thickness, whichever way the bar runs
 
-    // A top or bottom bar's ends line up with the windows: Hyprland's outer
-    // gap (general:gaps_out, left and right), read at start; the bar's own
-    // gap until then, or if Hyprland can't be asked
+    // A top or bottom bar's ends line up with the windows' sides. Hyprland
+    // puts windows its outer gap (general:gaps_out) in from the screen's
+    // sides; the scrolling layout adds the inner gap (gaps_in) round each
+    // column too. Read at start; the bar's own gap until then, or if
+    // Hyprland can't be asked.
     property int windowGapLeft: gap
     property int windowGapRight: gap
+    function gapNumbers(json) {
+        try {
+            const o = JSON.parse(json);
+            // "css": "top right bottom left" (or "custom", or one "int" for
+            // all, depending on the Hyprland version)
+            const raw = String(o.css ?? o.custom ?? o.int ?? "").trim();
+            return raw === "" ? [] : raw.split(/\s+/).filter(v => /^\d+(\.\d+)?$/.test(v)).map(Number);
+        } catch (e) {
+            return [];
+        }
+    }
     Process {
         running: true
-        command: ["hyprctl", "getoption", "general:gaps_out", "-j"]
+        // three answers, one per line
+        command: ["sh", "-c", "for o in general:gaps_out general:gaps_in general:layout; do hyprctl getoption $o -j | tr -d '\\n'; echo; done"]
         stdout: StdioCollector {
             onStreamFinished: {
-                try {
-                    const o = JSON.parse(text);
-                    // "css": "top right bottom left" (or "custom", or one "int" for all,
-                    // depending on the Hyprland version); anything else: keep the bar's gap
-                    const raw = String(o.css ?? o.custom ?? o.int ?? "").trim();
-                    const n = raw === "" ? [] : raw.split(/\s+/).filter(v => /^\d+(\.\d+)?$/.test(v)).map(Number);
-                    if (n.length === 0) return;
-                    bar.windowGapRight = n.length > 1 ? n[1] : n[0];
-                    bar.windowGapLeft = n.length > 3 ? n[3] : n.length > 1 ? n[1] : n[0];
-                } catch (e) {}
+                const lines = text.split("\n");
+                const out = bar.gapNumbers(lines[0] || "");
+                if (out.length === 0) return;
+                let left = out.length > 3 ? out[3] : out.length > 1 ? out[1] : out[0];
+                let right = out.length > 1 ? out[1] : out[0];
+                let layout = "";
+                try { layout = String(JSON.parse(lines[2] || "{}").str ?? ""); } catch (e) {}
+                if (layout === "scrolling") {
+                    const inner = bar.gapNumbers(lines[1] || "");
+                    if (inner.length > 0) {
+                        left += inner.length > 3 ? inner[3] : inner.length > 1 ? inner[1] : inner[0];
+                        right += inner.length > 1 ? inner[1] : inner[0];
+                    }
+                }
+                bar.windowGapLeft = left;
+                bar.windowGapRight = right;
             }
         }
     }
