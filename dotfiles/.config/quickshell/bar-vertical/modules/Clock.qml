@@ -27,9 +27,8 @@ Item {
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 
-    // Top bar: "16:41", then the short day over the date, lined up with the
-    // time: the day starts level with the top of the digits and the date
-    // sits on the time's baseline
+    // Top bar: "16:41", then the short day over the date, a small gap
+    // between them, the pair centred on the time's digits
     Row {
         id: row
         visible: root.horizontal
@@ -66,20 +65,26 @@ Item {
             // the day ~3 px above the digits
             TextMetrics { id: timeInk; font: hh.font; text: hh.text }
             TextMetrics { id: dayInk; font: dayText.font; text: dayText.text }
-            // top of the time's digits, in this item's coordinates (same height and y as the time)
+            TextMetrics { id: dateInk; font: dateText.font; text: dateText.text }
+            // the time's digits, in this item's coordinates (same height and y as the time)
             readonly property real digitsTop: hh.baselineOffset + timeInk.tightBoundingRect.y
+            readonly property real digitsMiddle: digitsTop + timeInk.tightBoundingRect.height / 2
+            // the day and date as one block, a small gap between, centred on the digits
+            readonly property real lineGap: 3
+            readonly property real dayInkH: dayInk.tightBoundingRect.height
+            readonly property real dateInkH: dateInk.tightBoundingRect.height
+            readonly property real pairTop: digitsMiddle - (dayInkH + lineGap + dateInkH) / 2
 
             Text {
                 id: dayText
-                // the day's letters start level with the top of the digits
-                y: dateBlock.digitsTop - (baselineOffset + dayInk.tightBoundingRect.y)
+                y: dateBlock.pairTop - (baselineOffset + dayInk.tightBoundingRect.y)
                 text: Qt.formatDate(clock.date, "ddd")
                 color: root.theme.fg
                 font { family: root.theme.font; pixelSize: 9; weight: Font.Bold; capitalization: Font.AllUppercase; letterSpacing: 0.4 }
             }
             Text {
                 id: dateText
-                y: hh.baselineOffset - baselineOffset
+                y: dateBlock.pairTop + dateBlock.dayInkH + dateBlock.lineGap - (baselineOffset + dateInk.tightBoundingRect.y)
                 text: Qt.formatDate(clock.date, "d MMM")
                 color: root.theme.fg1
                 font { family: root.theme.font; pixelSize: 9; weight: Font.DemiBold; features: { "tnum": 1 } }
