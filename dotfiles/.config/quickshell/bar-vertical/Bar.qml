@@ -384,9 +384,20 @@ PanelWindow {
                 if (bar.docking)
                     bar.dockTarget = bar.dockTargetAt(p.x, p.y);
             }
-            onReleased: {
+            onReleased: e => {
                 holdTimer.stop();
-                bar.finishDock(bar.docking ? bar.dockTarget : "");
+                if (!bar.docking) return;
+                // When Hyprland takes the pointer away mid-drag (over an empty
+                // workspace), Qt sends a pretend release right where the
+                // pointer left: still on the bar, with no edge chosen. A real
+                // release happens out where you dragged to. So a release on the
+                // bar with nothing chosen keeps the drag going, and CardWindow
+                // (now taking the whole screen) finishes it: let go or click
+                // near an edge to move the bar, anywhere else to cancel.
+                const onBar = e.x >= -2 && e.y >= -2 && e.x <= width + 2 && e.y <= height + 2;
+                if (onBar && bar.dockTarget === "")
+                    return;
+                bar.finishDock(bar.dockTarget);
             }
             // the pointer was taken away mid-drag: CardWindow carries on
             // (see dockHover); a plain press that never became a drag just ends

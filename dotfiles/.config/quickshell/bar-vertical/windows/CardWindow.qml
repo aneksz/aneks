@@ -101,9 +101,11 @@ PanelWindow {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.ClosedHandCursor
         onPositionChanged: e => root.dockMoved(e.x, e.y)
-        // a release that reaches here, or a click: near an edge moves the bar
-        // there (the hovered ghost), anywhere else cancels
-        onReleased: e => {
+        // Taking over from the bar, the button's usually still down from
+        // the drag, and its release doesn't count here; so a press does:
+        // near an edge moves the bar there (the lit ghost), anywhere else
+        // cancels. A press-and-release here works the same.
+        onPressed: e => {
             root.dockMoved(e.x, e.y);
             if (root.dockTarget !== "" && e.button === Qt.LeftButton) root.dockDropped();
             else root.dockCancelled();
