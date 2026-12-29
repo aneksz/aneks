@@ -31,6 +31,38 @@ Item {
     property string activeDns: "unknown"
 
     // ============================================================
+    // NETWORKING ON / OFF (the switch in the header)
+    // nmcli networking on|off: every connection, wired and Wi-Fi, the
+    // same as the network switch in most desktops
+    // ============================================================
+    property bool networkingOn: true
+    property bool networkingBusy: false
+
+    function setNetworking(on) {
+        if (root.networkingBusy) return
+        root.networkingBusy = true
+        root.networkingOn = on              // show it straight away
+        networkingSet.command = ["nmcli", "networking", on ? "on" : "off"]
+        networkingSet.running = true
+    }
+    Process {
+        id: networkingSet
+        onExited: (exitCode, exitStatus) => {
+            root.networkingBusy = false
+            networkingRead.running = true   // what it really is now
+            deviceDetect.running = true
+        }
+    }
+    Process {
+        id: networkingRead
+        running: true
+        command: ["nmcli", "networking"]
+        stdout: SplitParser {
+            onRead: line => root.networkingOn = line.trim() !== "disabled"
+        }
+    }
+
+    // ============================================================
     // SPEED TEST STATE
     // ============================================================
     property bool speedTestRunning: false
@@ -260,7 +292,8 @@ Item {
                     font { family: root.theme.font; pixelSize: 20; bold: true }
                 }
                 Text {
-                    text: root.connected ? "ETHERNET CONNECTION ACTIVE" : "CABLE DISCONNECTED"
+                    text: !root.networkingOn ? "NETWORKING TURNED OFF"
+                        : root.connected ? "ETHERNET CONNECTION ACTIVE" : "CABLE DISCONNECTED"
                     color: root.theme.fg1
                     font { family: root.theme.font; pixelSize: 11; bold: true }
                 }
@@ -295,6 +328,33 @@ Item {
                         duration: 900
                         onStopped: parent.rotation = 0
                     }
+                }
+            }
+
+            // ---- NETWORKING SWITCH ----
+            Rectangle {
+                id: netSwitch
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: 44
+                implicitHeight: 24
+                radius: 12
+                color: root.networkingOn ? root.theme.accent : root.theme.surfaceAlt
+                opacity: root.networkingBusy ? 0.6 : 1
+                Behavior on color { ColorAnimation { duration: 150 } }
+
+                Rectangle {
+                    width: 18
+                    height: 18
+                    radius: 9
+                    y: 3
+                    x: root.networkingOn ? netSwitch.width - width - 3 : 3
+                    color: root.networkingOn ? root.theme.bg : root.theme.fg1
+                    Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.setNetworking(!root.networkingOn)
                 }
             }
         }
