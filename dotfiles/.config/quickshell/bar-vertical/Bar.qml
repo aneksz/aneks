@@ -31,6 +31,7 @@ PanelWindow {
     property var notifications           // services/Notifications.qml
     property var toggles                 // services/Toggles.qml
     property var morph                   // CardMorph inside windows/CardWindow.qml
+    property var capture                 // services/Capture.qml
     property var timer                   // services/TimerService.qml (bar2's countdown)
     property var repo                    // services/Repo.qml
     property var peripherals             // services/Peripherals.qml (mouse + keyboard battery)
@@ -282,6 +283,21 @@ PanelWindow {
             if (!(morph.pinned && morph.kind === "control") || morph.controlTab !== tab)
                 morph.openControl(tab || "home", controlCell);
         }
+    }
+
+    // Capture (screenshots + recording), for keybinds through bar-call.sh:
+    //   bar-call.sh capture toggle            the capture card
+    //   bar-call.sh capture shot region       screen | region | window
+    //   bar-call.sh capture edit region       the same, opened in satty
+    //   bar-call.sh capture record screen     start (screen | region | window), or stop
+    //   bar-call.sh capture stop
+    IpcHandler {
+        target: "capture"
+        function toggle(): void { morph.toggle("capture", captureCell); }
+        function shot(mode: string): void { bar.capture.screenshot(mode || "screen", false, 0); }
+        function edit(mode: string): void { bar.capture.screenshot(mode || "region", true, 0); }
+        function record(mode: string): void { bar.capture.toggleRecording(mode || "screen"); }
+        function stop(): void { bar.capture.stop(); }
     }
 
     // Keybind: qs ipc -p ~/.config/quickshell/bar-vertical call launcher toggle
@@ -709,6 +725,21 @@ PanelWindow {
                     onHoveredChanged: bar.peek(batteryCell, "battery")
                     onClicked: morph.toggle("battery", batteryCell)
                 }
+                // Screenshots + recording. While recording: red, with the time;
+                // a click stops it (right-click still opens the card)
+                BarCell {
+                    id: captureCell
+                    readonly property bool rec: !!bar.capture && bar.capture.recording
+                    visible: bar.shows("capture") || rec
+                    theme: bar.theme
+                    inline: bar.horizontal
+                    icon: rec ? "stop_circle" : "screenshot_region"
+                    value: rec ? bar.capture.elapsedText : ""
+                    tone: rec ? bar.theme.error : bar.theme.fg1
+                    active: morph?.kind === "capture"
+                    onClicked: rec ? bar.capture.stop() : morph.toggle("capture", captureCell)
+                    onRightClicked: morph.toggle("capture", captureCell)
+                }
             }
 
             Rectangle {
@@ -717,7 +748,7 @@ PanelWindow {
                 color: bar.theme.inactive
                 opacity: 0.4
                 // only after a group that has something in it
-                visible: bar.shows("tray") || bar.shows("updates") || bar.shows("git") || bar.shows("battery")
+                visible: bar.shows("tray") || bar.shows("updates") || bar.shows("git") || bar.shows("battery") || bar.shows("capture")
             }
 
             // Status

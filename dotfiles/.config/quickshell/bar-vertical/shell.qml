@@ -27,6 +27,7 @@ ShellRoot {
     Services.BarSettings { id: barSettings }      // control centre → Bar tab
     Services.Repo { id: repo }
     Services.TimerService { id: timerService }   // bar2's countdown (SUPER+T)
+    Services.Capture { id: capture }             // screenshots + screen recording
     Services.BluetoothAudio {}                   // audio for reconnecting headphones
     Services.Peripherals { id: peripherals }     // mouse + keyboard battery (Solaar)
 
@@ -42,6 +43,7 @@ ShellRoot {
         notifications: notifications
         toggles: toggles
         timer: timerService
+        capture: capture
         settings: barSettings
         peripherals: peripherals
         edge: root.edge
@@ -60,6 +62,7 @@ ShellRoot {
         barSettings: barSettings
         repo: repo
         timer: timerService
+        capture: capture
         edge: root.edge
         barRect: bar.background
         docking: bar.docking

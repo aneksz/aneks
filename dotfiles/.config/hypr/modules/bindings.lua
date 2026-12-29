@@ -39,6 +39,10 @@ hl.bind("SUPER + T", hl.dsp.exec_cmd(bar_call .. "timer open"))
 hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m region | satty --filename -"))
 hl.bind("CONTROL + ALT + Print", hl.dsp.exec_cmd("hyprshot -m window"))
+-- The bar's capture card (screenshots, Satty, recording), and start / stop
+-- recording the screen straight away (the bar button turns red with the time)
+bind_exec("SUPER + Print", bar_call .. "capture toggle")
+bind_exec("SUPER + ALT + Print", bar_call .. "capture record screen")
 
 -- Window Management
 hl.bind("SUPER + N", hl.dsp.window.float({ action = "toggle" }))

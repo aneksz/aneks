@@ -22,6 +22,7 @@ PanelWindow {
     property var barSettings
     property var repo
     property var timer                   // services/TimerService.qml
+    property var capture                 // services/Capture.qml
     property Item barRect                // the bar's background (in the bar's window)
     property string edge: "left"         // which edge the bar is on: "left", "right", "top" or "bottom"
     property string dockTarget: ""       // while dragging: the edge it'd go to if let go now
@@ -153,6 +154,7 @@ PanelWindow {
         barSettings: root.barSettings
         repo: root.repo
         timer: root.timer
+        capture: root.capture
         barRect: barArea
         barOriginX: root.barOriginX
         barOriginY: root.barOriginY

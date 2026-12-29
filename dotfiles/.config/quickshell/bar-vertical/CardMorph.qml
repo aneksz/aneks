@@ -28,6 +28,7 @@ Item {
     readonly property real bgOpacity: barSettings ? barSettings.bgOpacity : 1
     property var repo                    // services/Repo.qml (git + update counts)
     property var timer                   // services/TimerService.qml
+    property var capture                 // services/Capture.qml
     property var polkit: null            // Bar's PolkitAgent, while it asks for a password
     property Item petPanel: null         // the cat's card content (meow/src/omarchy/KeyboardPanel.qml)
     property Item barRect                // the bar's background, for colour and bounds
@@ -301,7 +302,7 @@ Item {
                     control: controlCentre, git: gitPanel, updates: updatesPanel,
                     battery: batteryPanel,
                     launcher: launcherCard, osd: osdCard, nowplaying: nowPlayingCard, tray: trayCard, power: powerPanel, timer: timerPanel, auth: authPanel,
-                    pet: petCard, workspace: workspaceCard
+                    pet: petCard, workspace: workspaceCard, capture: captureCard
                 })[root.shownKind] ?? null
             }
         }
@@ -411,6 +412,10 @@ Item {
                 onCloseRequested: root.close()
             }
         }
+    }
+    Component {
+        id: captureCard
+        CaptureCard { theme: root.theme; capture: root.capture; onCloseRequested: root.close() }
     }
     Component {
         id: workspaceCard

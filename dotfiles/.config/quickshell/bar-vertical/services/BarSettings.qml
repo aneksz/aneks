@@ -42,6 +42,7 @@ Item {
         { id: "updates", label: "Updates", icon: "autorenew", group: "Tools" },
         { id: "git", label: "Git", icon: "commit", group: "Tools" },
         { id: "battery", label: "Battery", icon: "battery_full", group: "Tools" },
+        { id: "capture", label: "Capture", icon: "screenshot_region", group: "Tools" },
         { id: "network", label: "Network", icon: "lan", group: "Status" },
         { id: "bluetooth", label: "Bluetooth", icon: "bluetooth", group: "Status" },
         { id: "volume", label: "Volume", icon: "volume_up", group: "Status" },

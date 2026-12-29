@@ -4,6 +4,10 @@
   programs.localsend.enable = true;
   programs.steam.enable = true;     # also installs Steam itself
   programs.vlc.enable = true;
+  # The command-line recorder the bar's capture card uses, set up so it can
+  # capture the screen directly (the GTK app below is the same recorder
+  # with a window)
+  programs.gpu-screen-recorder.enable = true;
   programs.neovim.enable = true;
   programs.openvpn3.enable = true;
   programs.thunar.enable = true;
