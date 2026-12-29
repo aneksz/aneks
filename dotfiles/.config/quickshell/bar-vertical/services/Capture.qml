@@ -23,13 +23,20 @@ Item {
     readonly property string videoDir: Quickshell.env("HOME") + "/Videos/Recordings"
 
     // ── Recording state ──
-    readonly property bool recording: recorder.running
+    // The recording runs in scripts/screenrec.sh, in its own session, so a
+    // bar restart (switching themes) doesn't stop it. While it's running,
+    // $XDG_RUNTIME_DIR/screenrec.state holds "pid start-epoch file"; this
+    // reads it every second, so a restarted bar picks the recording up again.
+    property bool recording: false
     property string recordingFile: ""
+    property real startedAt: 0           // seconds since the epoch
     property int elapsed: 0              // seconds
     readonly property string elapsedText: {
         const m = Math.floor(elapsed / 60), s = elapsed % 60;
         return m + ":" + (s < 10 ? "0" : "") + s;
     }
+    readonly property string script: Quickshell.env("HOME") + "/.config/quickshell/scripts/screenrec.sh"
+    readonly property string stateFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/screenrec.state"
 
     // a moment for the card to close first, so it isn't in the picture
     readonly property real settle: 0.35
@@ -58,50 +65,43 @@ Item {
         const file = videoDir + "/Recording_" + stamp() + ".mp4";
         const audio = desktopAudio && microphone ? "default_output|default_input"
                     : desktopAudio ? "default_output" : microphone ? "default_input" : "";
-        const a = audio !== "" ? `-a ${q(audio)}` : "";
         const mon = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "screen";
-        const target = mode === "region" ? `-w region -region "$r"`
-                     : mode === "window" ? "-w portal"
-                     : `-w ${q(mon)}`;
-        // region: pick it first; cancelling (Esc) ends without recording
-        const pick = mode === "region" ? `r=$(slurp -f '%wx%h+%x+%y') || exit 3; ` : "";
-        recordingFile = file;
-        elapsed = 0;
-        recorder.command = ["sh", "-c",
-            `mkdir -p ${q(videoDir)}; sleep ${settle}; ${pick}exec gpu-screen-recorder ${target} -f 60 -k auto -c mp4 ${a} -o ${q(file)}`];
-        recorder.running = true;
+        // its own session (setsid), after a moment for the card to close
+        Quickshell.execDetached(["setsid", "-f", "sh", "-c", `sleep ${settle}; exec "$0" start "$1" "$2" "$3" "$4"`,
+                                 script, mode || "screen", mon, audio, file]);
+        stateCheck.restart();
     }
 
-    // stop (SIGINT, so it finishes writing the file)
+    // stop (the script sends SIGINT, so the file's finished properly)
     function stop() {
-        if (recorder.running) recorder.signal(2);
+        Quickshell.execDetached([script, "stop"]);
     }
     function toggleRecording(mode) {
         if (recording) stop(); else record(mode || "screen");
     }
 
-    Process {
-        id: recorder
-        stderr: StdioCollector { id: recErr }
-        onExited: (code, status) => {
-            const f = root.recordingFile;
-            root.recordingFile = "";
-            if (code === 3) return;      // region picking was cancelled
-            if (code === 0 || code === 130 || code === 2) {
-                Quickshell.execDetached(["notify-send", "-a", "Screen recorder", "-i", "video-x-generic",
-                    "Recording saved", f.replace(Quickshell.env("HOME"), "~")]);
-            } else {
-                const why = String(recErr.text || "").trim().split("\n").pop();
-                Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Screen recorder",
-                    "-i", "dialog-error", "Recording failed", why || ("gpu-screen-recorder exited with " + code)]);
-            }
-        }
+    FileView {
+        id: stateView
+        path: root.stateFile
+        printErrors: false
+        onLoaded: root.readState(text())
+        onLoadFailed: root.readState("")
     }
-
+    function readState(t) {
+        const parts = String(t).trim().split(" ");
+        const ok = parts.length >= 3 && parts[0] !== "";
+        recording = ok;
+        startedAt = ok ? Number(parts[1]) : 0;
+        recordingFile = ok ? parts.slice(2).join(" ") : "";
+        elapsed = ok ? Math.max(0, Math.round(Date.now() / 1000 - startedAt)) : 0;
+    }
+    // every second: is it still going, and for how long
     Timer {
+        id: stateCheck
         interval: 1000
         repeat: true
-        running: root.recording
-        onTriggered: root.elapsed += 1
+        running: true
+        triggeredOnStart: true
+        onTriggered: stateView.reload()
     }
 }
