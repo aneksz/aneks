@@ -37,6 +37,45 @@ Item {
     // nmcli networking on|off: every connection, wired and Wi-Fi, the
     // same as the network switch in most desktops
     // ============================================================
+    // ============================================================
+    // SPEED HISTORY (scripts/speedlog.sh, every 30 min by a user timer)
+    // ~/.local/state/aneks/speedlog.csv: epoch,mbps,ping_ms,link_mbps
+    // ============================================================
+    readonly property real slowMbps: 150        // same as the logger's SLOW_MBPS
+    property var speedLog: []                   // [{ t, mbps, ping, link }], oldest first
+    readonly property var lastDay: speedLog.filter(r => r.t > Date.now() / 1000 - 86400)
+    readonly property int slowToday: lastDay.filter(r => r.mbps > 0 && r.mbps < slowMbps).length
+    readonly property int slowWeek: speedLog.filter(r => r.t > Date.now() / 1000 - 7 * 86400 && r.mbps > 0 && r.mbps < slowMbps).length
+    readonly property var latest: speedLog.length > 0 ? speedLog[speedLog.length - 1] : null
+    // slow spells (runs of slow results in a row) this week: how often it happens
+    readonly property int slowSpellsWeek: {
+        let n = 0, prev = false;
+        for (const r of speedLog) {
+            if (r.t <= Date.now() / 1000 - 7 * 86400) continue;
+            const slow = r.mbps > 0 && r.mbps < slowMbps;
+            if (slow && !prev) n++;
+            prev = slow;
+        }
+        return n;
+    }
+    function readSpeedLog(text) {
+        const rows = [];
+        for (const line of String(text).split("\n")) {
+            const f = line.split(",");
+            if (f.length < 2 || !f[0]) continue;
+            rows.push({ t: Number(f[0]), mbps: Number(f[1]) || 0, ping: f[2] ? Number(f[2]) : -1, link: f[3] ? Number(f[3]) : -1 });
+        }
+        root.speedLog = rows;
+    }
+    FileView {
+        id: speedLogFile
+        path: Quickshell.env("HOME") + "/.local/state/aneks/speedlog.csv"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.readSpeedLog(text())
+    }
+
     property bool networkingOn: true
     property bool networkingBusy: false
 
@@ -473,6 +512,82 @@ Rectangle {
                         font { family: root.theme.font; pixelSize: 11 }
                         elide: Text.ElideRight
                     }
+                }
+            }
+        }
+
+        // ---- SPEED HISTORY (last 24 h) ----
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: historyCol.implicitHeight + 28
+            radius: 12
+            color: root.theme.bgAlt
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.05)
+
+            ColumnLayout {
+                id: historyCol
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+                spacing: 10
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text {
+                        text: "SPEED HISTORY · 24 H"
+                        color: root.theme.fg1
+                        font { family: root.theme.font; pixelSize: 11; bold: true }
+                    }
+                    Item { Layout.fillWidth: true }
+                    Text {
+                        visible: root.latest !== null
+                        text: root.latest ? "now " + Math.round(root.latest.mbps) + " Mbps" : ""
+                        color: root.latest && root.latest.mbps < root.slowMbps ? root.theme.error : root.theme.fg
+                        font { family: root.theme.font; pixelSize: 12; bold: true }
+                    }
+                }
+
+                // one bar per run, height by speed; slow ones in red, with
+                // a faint line at the slow mark
+                Canvas {
+                    id: historyChart
+                    Layout.fillWidth: true
+                    implicitHeight: 64
+                    visible: root.lastDay.length > 0
+                    property var rows: root.lastDay
+                    onRowsChanged: requestPaint()
+                    onWidthChanged: requestPaint()
+                    onPaint: {
+                        const g = getContext("2d");
+                        g.reset();
+                        const n = 48, w = width, h = height, gap = 2;
+                        const bw = Math.max(1, (w - gap * (n - 1)) / n);
+                        const top = Math.max(root.slowMbps * 2, ...rows.map(r => r.mbps), 1);
+                        const now = Date.now() / 1000;
+                        // place each run in its half-hour slot, newest on the right
+                        for (const r of rows) {
+                            const slot = n - 1 - Math.floor((now - r.t) / 1800);
+                            if (slot < 0 || slot >= n) continue;
+                            const bh = Math.max(2, h * Math.min(1, r.mbps / top));
+                            g.fillStyle = r.mbps > 0 && r.mbps < root.slowMbps ? String(root.theme.error) : String(root.theme.accent);
+                            g.fillRect(slot * (bw + gap), h - bh, bw, bh);
+                        }
+                        const y = h - h * Math.min(1, root.slowMbps / top);
+                        g.strokeStyle = Qt.rgba(root.theme.fg1.r, root.theme.fg1.g, root.theme.fg1.b, 0.35);
+                        g.setLineDash([3, 3]);
+                        g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: root.speedLog.length === 0
+                        ? "No checks yet: the first runs a few minutes after login, then every 30 minutes."
+                        : root.slowSpellsWeek === 0 ? "No slowdowns this week (under " + root.slowMbps + " Mbps counts as slow)."
+                        : root.slowToday + (root.slowToday === 1 ? " slow check" : " slow checks") + " today · "
+                          + root.slowSpellsWeek + (root.slowSpellsWeek === 1 ? " slowdown" : " slowdowns") + " this week"
+                    color: root.slowToday > 0 ? root.theme.error : root.theme.fg1
+                    font { family: root.theme.font; pixelSize: 12 }
                 }
             }
         }

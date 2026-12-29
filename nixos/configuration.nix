@@ -16,6 +16,7 @@
     ./modules/thunderbird.nix
     ./modules/hyprland-plugins.nix
     ./modules/webapps.nix
+    ./modules/speedlog.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
