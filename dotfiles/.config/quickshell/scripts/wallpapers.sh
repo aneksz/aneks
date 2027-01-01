@@ -43,7 +43,10 @@ if [[ ${1:-} == --thumbs ]]; then
 fi
 
 want="${1:-landscape}"
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/wallpaper-shapes.tsv"   # path<TAB>mtime<TAB>L|P
+# path<TAB>mtime<TAB>L|P, one file per folder: each run rewrites its cache
+# with only what it found, so a shared one lost the other folder's shapes
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/wallpaper-shapes.tsv"
+[[ $source == free ]] && cache="${cache%.tsv}-free.tsv"
 mkdir -p "${cache%/*}"
 
 declare -A seen_mtime seen_shape

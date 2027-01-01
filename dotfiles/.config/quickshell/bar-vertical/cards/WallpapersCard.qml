@@ -59,8 +59,17 @@ ColumnLayout {
     // this handler can run before a binding has caught up, which listed the
     // previous screen's folder (Portrait showed the 4K files). Likewise the
     // folder is worked out from free here, not read from `source`.
+    // A list still being made (the first run in a folder measures every
+    // picture) is stopped first and the new one started once it has exited;
+    // restarting straight away left nothing running, so the grid stayed empty.
+    property bool pending: false
     function load() {
-        listProc.running = false;
+        pending = true;
+        if (listProc.running) listProc.running = false;
+        else startList();
+    }
+    function startList() {
+        pending = false;
         listProc.command = [Quickshell.env("HOME") + "/.config/quickshell/scripts/wallpapers.sh", screens[screenIndex].shape, free ? "free" : "themes"];
         listProc.running = true;
     }
@@ -96,8 +105,10 @@ ColumnLayout {
 
     Process {
         id: listProc
+        onRunningChanged: if (!running && root.pending) root.startList()
         stdout: StdioCollector {
             onStreamFinished: {
+                if (root.pending || !text.includes("@@")) return;   // a stopped run's partial list
                 const [dirs, files] = text.split("@@");
                 root.folders = (dirs || "").trim().split("\n").filter(s => s !== "");
                 root.wallpapers = (files || "").trim().split("\n").filter(s => s !== "");
@@ -357,7 +368,8 @@ ColumnLayout {
 
     Text {
         visible: root.shown.length === 0 && !root.pickingFolder
-        text: root.query.trim() !== "" ? "Nothing matches \u201c" + root.query.trim() + "\u201d"
+        text: listProc.running || root.pending ? "Looking for wallpapers\u2026"
+            : root.query.trim() !== "" ? "Nothing matches \u201c" + root.query.trim() + "\u201d"
             : "No " + root.screen.shape + " wallpapers in ~/Pictures/Wallpapers/" + root.source + (root.folder !== "" ? "/" + root.folder : "")
         color: root.theme.fg1
         font { family: root.theme.font; pixelSize: 12 }
