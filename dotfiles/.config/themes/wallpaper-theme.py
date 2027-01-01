@@ -26,6 +26,8 @@ THEME_DIR = os.path.join(THEMES, "wallpaper")
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.join(HOME, ".local/state")), "aneks")
 DP3_FILE = os.path.join(STATE, "wallpaper-theme-dp3")
 PACK = os.path.join(HOME, "Projects/aneks/vscodium/aneks-themes")
+VSC_SETTINGS = os.path.join(HOME, ".config/VSCodium/User/settings.json")
+VSC_LABEL = "Aneks Wallpaper"
 
 
 # ── colour helpers ─────────────────────────────────────────────────────
@@ -170,10 +172,71 @@ wallpaper_dp3 = "{dp3}"
 
     # VSCodium: "Aneks Wallpaper" in the pack (package.json lists it)
     maker = os.path.join(PACK, "make-theme.py")
+    out = os.path.join(PACK, "themes/wallpaper-color-theme.json")
     if os.path.isfile(maker):
-        subprocess.run([sys.executable, maker, os.path.join(THEME_DIR, "colors.toml"),
-                        os.path.join(PACK, "themes/wallpaper-color-theme.json")],
+        subprocess.run([sys.executable, maker, os.path.join(THEME_DIR, "colors.toml"), out],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        vscodium_live(out)
+
+
+def strip_jsonc(text):
+    """settings.json may have // and /* */ comments and trailing commas."""
+    out, i, n, in_str = [], 0, len(text), False
+    while i < n:
+        ch = text[i]
+        if in_str:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1]); i += 1
+            elif ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True; out.append(ch)
+        elif text.startswith("//", i):
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            continue
+        else:
+            out.append(ch)
+        i += 1
+    import re
+    return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+
+
+def vscodium_live(theme_json):
+    """VSCodium reads a theme's file once per session, so a recolour wouldn't
+    show until it restarts. Colour customisations in settings.json, scoped to
+    this theme, are applied live, so the new colours go there too."""
+    if not os.path.isfile(VSC_SETTINGS) or not os.path.isfile(theme_json):
+        return
+    try:
+        with open(theme_json) as f:
+            theme = json.load(f)
+        with open(VSC_SETTINGS) as f:
+            raw = f.read()
+        try:
+            settings = json.loads(raw) if raw.strip() else {}
+        except json.JSONDecodeError:
+            settings = json.loads(strip_jsonc(raw))
+            # it had comments, which rewriting drops: keep the original once
+            backup = VSC_SETTINGS + ".with-comments"
+            if not os.path.exists(backup):
+                shutil.copy(VSC_SETTINGS, backup)
+    except (OSError, json.JSONDecodeError):
+        return
+    key = f"[{VSC_LABEL}]"
+    settings.setdefault("workbench.colorCustomizations", {})[key] = theme.get("colors", {})
+    settings.setdefault("editor.tokenColorCustomizations", {})[key] = {"textMateRules": theme.get("tokenColors", [])}
+    target = os.path.realpath(VSC_SETTINGS)     # write through a symlink, not over it
+    tmp = target + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(settings, f, indent=4, ensure_ascii=False)
+        f.write("\n")
+    os.replace(tmp, target)
 
 
 def main():
