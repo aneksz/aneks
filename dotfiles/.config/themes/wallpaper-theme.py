@@ -75,7 +75,10 @@ def icon_theme_for(hex_colour):
 def scheme(image):
     out = subprocess.run(
         ["matugen", "image", image, "--mode", "dark", "--type", "scheme-tonal-spot",
-         "--prefer", "saturation", "--json", "hex", "--dry-run", "--quiet"],
+         # Material's own ranking (how much of the picture a colour covers,
+         # weighted toward colourful ones); --prefer saturation overrode it
+         # and picked small bright patches
+         "--source-color-index", "0", "--json", "hex", "--dry-run", "--quiet"],
         capture_output=True, text=True)
     if out.returncode != 0 or not out.stdout.strip():
         sys.exit("matugen couldn't read the image: " + (out.stderr.strip().splitlines() or ["no output"])[-1])
