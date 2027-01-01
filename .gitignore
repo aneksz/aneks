@@ -26,3 +26,6 @@ dotfiles/.config/quickshell/bar-vertical/Colors.qml
 **/qbittorrent.conf
 **/.uuid
 dotfiles/.local/share/fonts/ttf/sf-compact-rounded/
+# Wallpaper theme: made from the current wallpaper by wallpaper-theme.py
+dotfiles/.config/themes/wallpaper/
+vscodium/aneks-themes/themes/wallpaper-color-theme.json

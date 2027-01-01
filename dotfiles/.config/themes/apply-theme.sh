@@ -114,14 +114,16 @@ fi
 # Editing colors.toml after the last pick means you chose a new default, so
 # the old pick is forgotten (the switcher thumbnail follows it too).
 REMEMBERED="${XDG_STATE_HOME:-$HOME/.local/state}/aneks/theme-wallpapers/$THEME"
-WALL_DP1="$WALL_DIR/${COLORS[wallpaper_dp1]:-}"
+# a full path (the wallpaper theme's pictures live anywhere) is used as it is
+wall_path() { [[ $1 == /* ]] && printf '%s' "$1" || printf '%s' "$WALL_DIR/$1"; }
+WALL_DP1="$(wall_path "${COLORS[wallpaper_dp1]:-}")"
 [[ -f $REMEMBERED && $COLORS_FILE -nt $REMEMBERED ]] && rm -f "$REMEMBERED"
 if [[ -f $REMEMBERED ]]; then
   last=$(head -n1 "$REMEMBERED")
   [[ -f $last ]] && WALL_DP1="$last"
 fi
 awww img "$WALL_DP1" --outputs DP-1 --transition-type any
-awww img "$WALL_DIR/${COLORS[wallpaper_dp3]}" --outputs DP-3 --transition-type any
+awww img "$(wall_path "${COLORS[wallpaper_dp3]:-}")" --outputs DP-3 --transition-type any
 ln -sf "$WALL_DP1" "$HYPR/background/current.png"
 
 

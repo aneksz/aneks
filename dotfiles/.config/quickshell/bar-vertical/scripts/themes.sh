@@ -27,7 +27,7 @@ for dir in "$themes"/*/; do
         src=""
         wall=$(get wallpaper_dp1 "$toml")
         if [ -n "$wall" ]; then
-            src="$walls/$name/$wall"
+            case $wall in /*) src=$wall ;; *) src="$walls/$name/$wall" ;; esac
             [ -f "$src" ] || src="$dir/wallpapers/$wall"     # older per-theme layout
         fi
     fi

@@ -169,6 +169,7 @@ systemd.services.greetd.serviceConfig = {
     socat
     curl
     imagemagick
+    matugen          # wallpaper-coloured theme (themes/wallpaper-theme.py)
     cava
     ddcutil
     pamixer

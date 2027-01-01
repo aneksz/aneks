@@ -3,6 +3,10 @@
 // ~/Pictures/Wallpapers/themes/<theme>/ (the ones apply-theme.sh uses),
 // via ~/.config/quickshell/scripts/wallpapers.sh. Landscape images go to
 // DP-1 (which also sets the lock screen picture), portrait ones to DP-3.
+//
+// "Recolour" switches to ~/Pictures/Wallpapers/free: any picture, and setting
+// one on DP-1 makes the "wallpaper" theme from its colours (matugen, via
+// ~/.config/themes/wallpaper-theme.py) and applies it. DP-3 just changes picture.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -25,6 +29,9 @@ ColumnLayout {
     property var folders: []
     property string folder: ""           // "" = all
     property string applied: ""          // last one set from here
+    property bool free: false            // the free folder + recolour, not the theme sets
+    readonly property string source: free ? "free" : "themes"
+    readonly property string marker: "/Wallpapers/" + source + "/"
 
     // Search: every word typed must appear in the file's name or its theme
     // folder ("tmnt leo" finds tmnt/leonardo-rooftop.png); - _ . count as spaces
@@ -32,8 +39,8 @@ ColumnLayout {
     function matches(path, q) {
         const words = q.toLowerCase().split(/\s+/).filter(w => w !== "");
         if (words.length === 0) return true;
-        const i = path.lastIndexOf("/themes/");
-        const hay = (i < 0 ? path.slice(path.lastIndexOf("/") + 1) : path.slice(i + 8))
+        const i = path.lastIndexOf(marker);
+        const hay = (i < 0 ? path.slice(path.lastIndexOf("/") + 1) : path.slice(i + marker.length))
             .replace(/\.[a-z0-9]+$/i, "").replace(/[\/_.\-]+/g, " ").toLowerCase();
         return words.every(w => hay.includes(w));
     }
@@ -53,22 +60,30 @@ ColumnLayout {
     // previous screen's folder (Portrait showed the 4K files).
     function load() {
         listProc.running = false;
-        listProc.command = [Quickshell.env("HOME") + "/.config/quickshell/scripts/wallpapers.sh", screens[screenIndex].shape];
+        listProc.command = [Quickshell.env("HOME") + "/.config/quickshell/scripts/wallpapers.sh", screens[screenIndex].shape, source];
         listProc.running = true;
     }
     onScreenIndexChanged: { folder = ""; pickingFolder = false; load(); }
+    onFreeChanged: { folder = ""; pickingFolder = false; wallpapers = []; load(); }
     focus: true
     Component.onCompleted: load()
 
     // Thumbnails made by scripts/wallpapers.sh: ~/.cache/wallpaper-thumbs/<theme>/<file>.jpg
-    readonly property string thumbDir: Quickshell.env("HOME") + "/.cache/wallpaper-thumbs/"
+    // (wallpaper-thumbs-free/<file>.jpg for the free folder)
+    readonly property string thumbDir: Quickshell.env("HOME") + "/.cache/wallpaper-thumbs" + (free ? "-free/" : "/")
     function thumbFor(path) {
-        const i = path.lastIndexOf("/themes/");
-        return i < 0 ? path : thumbDir + path.slice(i + 8) + ".jpg";
+        const i = path.lastIndexOf(marker);
+        return i < 0 ? path : thumbDir + path.slice(i + marker.length) + ".jpg";
     }
 
     function apply(path) {
         applied = path;
+        if (free) {
+            // DP-1: new colours from this picture; DP-3: just the picture
+            const script = Quickshell.env("HOME") + "/.config/themes/wallpaper-theme.py";
+            Quickshell.execDetached(screen.output === "DP-1" ? ["python3", script, path] : ["python3", script, "--dp3", path]);
+            return;
+        }
         Quickshell.execDetached(["sh", "-c",
             'awww img "$1" --outputs "$2" --transition-type any && ' +
             '{ [ "$2" != "DP-1" ] || { ln -sf "$1" "$HOME/.config/hypr/background/current.png"; ' +
@@ -188,6 +203,7 @@ ColumnLayout {
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
+                visible: chip.label !== ""
                 text: chip.label
                 color: chip.selected ? chip.theme.bg : chip.theme.fg
                 font { family: chip.theme.font; pixelSize: 12; weight: Font.DemiBold }
@@ -203,8 +219,9 @@ ColumnLayout {
         }
     }
 
-    // Which monitor
-    Row {
+    // Which monitor, and which pictures
+    RowLayout {
+        Layout.fillWidth: true
         spacing: 6
         Repeater {
             model: root.screens
@@ -217,6 +234,21 @@ ColumnLayout {
                 selected: root.screenIndex === index
                 onClicked: root.screenIndex = index
             }
+        }
+        Item { Layout.fillWidth: true }
+        Chip {
+            visible: root.free && root.shown.length > 0
+            theme: root.theme
+            icon: "shuffle"
+            label: ""
+            onClicked: root.apply(root.shown[Math.floor(Math.random() * root.shown.length)])
+        }
+        Chip {
+            theme: root.theme
+            icon: "palette"
+            label: "Recolour"
+            selected: root.free
+            onClicked: root.free = !root.free
         }
     }
 
@@ -325,7 +357,7 @@ ColumnLayout {
     Text {
         visible: root.shown.length === 0 && !root.pickingFolder
         text: root.query.trim() !== "" ? "Nothing matches \u201c" + root.query.trim() + "\u201d"
-            : "No " + root.screen.shape + " wallpapers in ~/Pictures/Wallpapers/themes" + (root.folder !== "" ? "/" + root.folder : "")
+            : "No " + root.screen.shape + " wallpapers in ~/Pictures/Wallpapers/" + root.source + (root.folder !== "" ? "/" + root.folder : "")
         color: root.theme.fg1
         font { family: root.theme.font; pixelSize: 12 }
     }

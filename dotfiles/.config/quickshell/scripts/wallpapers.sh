@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# wallpapers.sh <landscape|portrait>
+# wallpapers.sh <landscape|portrait> [themes|free]
 # Lists theme wallpapers for the pickers in both bars, from
 # ~/Pictures/Wallpapers/themes/<theme>/ (the same folders apply-theme.sh uses).
 # Prints the theme folders that have at least one matching image, then "@@",
@@ -13,8 +13,15 @@
 # It also keeps small thumbnails for the pickers' tiles in
 # ~/.cache/wallpaper-thumbs/<theme>/<file>.jpg, made in the background for
 # new or changed images (the pickers fall back to the full image until then).
-base="$HOME/Pictures/Wallpapers/themes"
+#
+# With "free" it lists ~/Pictures/Wallpapers/free instead (pictures for the
+# wallpaper-coloured theme): images straight in it, plus any subfolders,
+# thumbnails in ~/.cache/wallpaper-thumbs-free.
+source=themes
+[[ ${2:-} == free || ${3:-} == free ]] && source=free
+base="$HOME/Pictures/Wallpapers/$source"
 thumbs="$HOME/.cache/wallpaper-thumbs"
+[[ $source == free ]] && thumbs+="-free"
 
 # ImageMagick 7 (magick) or 6 (identify / convert)
 if command -v magick >/dev/null; then identify=(magick identify); convert=(magick)
@@ -60,13 +67,14 @@ while IFS=$'\t' read -r m f; do
         s=?
     fi
     new_cache+="$f"$'\t'"$m"$'\t'"$s"$'\n'
-    d=${f#"$base"/}; d=${d%%/*}
+    d=${f#"$base"/}
+    [[ $d == */* ]] && d=${d%%/*} || d="."    # "." = straight in the folder (free only)
     case $s in
         L) dir_L[$d]+="$f"$'\n' ;;
         P) dir_P[$d]+="$f"$'\n' ;;
         *) dir_any[$d]+="$f"$'\n' ;;
     esac
-done < <(find -L "$base" -mindepth 2 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) \
+done < <(find -L "$base" -mindepth $([[ $source == free ]] && echo 1 || echo 2) -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) \
            -not -path "*/.*" -printf '%T@\t%p\n' 2>/dev/null | sort -t $'\t' -k2)
 
 # Missing thumbnails: made by a detached copy of this script, so the list
@@ -75,7 +83,7 @@ if [[ -n $need_thumbs ]] && (( ${#convert[@]} )); then
     mkdir -p "$thumbs"
     todo=$(mktemp "$thumbs/.todo.XXXXXX")
     printf '%s' "$need_thumbs" > "$todo"
-    setsid -f "$0" --thumbs "$todo" </dev/null >/dev/null 2>&1
+    setsid -f "$0" --thumbs "$todo" "$source" </dev/null >/dev/null 2>&1
 fi
 
 (( ${#identify[@]} )) && printf '%s' "$new_cache" > "$cache.tmp" && mv -f "$cache.tmp" "$cache"
@@ -90,7 +98,8 @@ while IFS= read -r d; do
     fi
     list+=${dir_any[$d]:-}
     [[ -n $list ]] || continue
-    dirs+="$d"$'\n'; files+=$list
+    [[ $d == . ]] || dirs+="$d"$'\n'
+    files+=$list
 done < <(printf '%s\n' "${!dir_L[@]}" "${!dir_P[@]}" "${!dir_any[@]}" | sort -u)
 
 printf '%s' "$dirs"
