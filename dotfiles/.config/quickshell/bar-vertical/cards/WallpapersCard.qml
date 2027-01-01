@@ -57,10 +57,11 @@ ColumnLayout {
 
     // The command is set here rather than bound: when the screen changes,
     // this handler can run before a binding has caught up, which listed the
-    // previous screen's folder (Portrait showed the 4K files).
+    // previous screen's folder (Portrait showed the 4K files). Likewise the
+    // folder is worked out from free here, not read from `source`.
     function load() {
         listProc.running = false;
-        listProc.command = [Quickshell.env("HOME") + "/.config/quickshell/scripts/wallpapers.sh", screens[screenIndex].shape, source];
+        listProc.command = [Quickshell.env("HOME") + "/.config/quickshell/scripts/wallpapers.sh", screens[screenIndex].shape, free ? "free" : "themes"];
         listProc.running = true;
     }
     onScreenIndexChanged: { folder = ""; pickingFolder = false; load(); }
