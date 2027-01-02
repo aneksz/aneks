@@ -2,8 +2,8 @@
 // Month calendar, today highlighted; arrows or scroll change the month.
 // Days with events get a dot, public holidays a tinted number, and the
 // picked day's (else today's) events are listed underneath. Once the card is
-// pinned (click the clock), + adds an event to that day; the control
-// centre's Calendar page does the same. Both use scripts/events.py.
+// pinned (click the clock), + adds an event to that day and hovering an
+// event shows a delete icon; the control centre's Calendar page does the same. Both use scripts/events.py.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -60,6 +60,10 @@ ColumnLayout {
     }
     onShownChanged: loadEvents()
     Component.onCompleted: loadEvents()
+    Process {
+        id: delProc
+        onExited: root.loadEvents()
+    }
     Process {
         id: listProc
         onRunningChanged: if (!running && root.pending) root.startList()
@@ -218,9 +222,11 @@ ColumnLayout {
         Repeater {
             model: root.adding ? [] : root.listEvents.slice(0, 4)
             RowLayout {
+                id: evRow
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: 8
+                HoverHandler { id: rowHover }
                 Rectangle {
                     implicitWidth: 3
                     implicitHeight: 16
@@ -241,6 +247,24 @@ ColumnLayout {
                     color: root.theme.fg
                     elide: Text.ElideRight
                     font { family: root.theme.font; pixelSize: 12 }
+                }
+                // delete, once the card is clicked open (not for holidays)
+                Text {
+                    visible: root.pinned && !evRow.modelData.holiday
+                    opacity: rowHover.hovered ? 1 : 0
+                    text: "delete"
+                    color: delMouse.containsMouse ? root.theme.error : root.theme.fg1
+                    font { family: "Material Symbols Outlined"; pixelSize: 15 }
+                    MouseArea {
+                        id: delMouse
+                        anchors { fill: parent; margins: -4 }
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            delProc.command = ["python3", Quickshell.env("HOME") + "/.config/quickshell/scripts/events.py", "delete", evRow.modelData.uid];
+                            delProc.running = true;
+                        }
+                    }
                 }
             }
         }
