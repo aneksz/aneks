@@ -14,6 +14,10 @@ same folder later). Nothing leaves the PC.
 
 Repeating events: DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, COUNT and UNTIL
 are understood (enough for anything made here, and most simple imports).
+
+Victorian public holidays are worked out by rule and listed too (uid
+"holiday:<date>", "holiday": true; they can't be deleted). Set
+AN_CAL_HOLIDAYS=none to turn them off.
 """
 import calendar as cal
 import datetime as dt
@@ -155,23 +159,103 @@ def occurrences(ev, first, last):
             yield d
 
 
+# ── Victorian public holidays ──────────────────────────────────────────
+# The day before the AFL Grand Final is set each year by the government once
+# the AFL fixes the date. Known ones go here; otherwise it's the usual
+# Friday before the last Saturday in September, marked as not yet confirmed.
+GRAND_FINAL_FRIDAY = {2024: (9, 27), 2025: (9, 26), 2026: (9, 25)}
+
+
+def easter(y):
+    """Gregorian Easter Sunday (anonymous algorithm)."""
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = (h + l - 7 * m + 114) % 31 + 1
+    return dt.date(y, month, day)
+
+
+def nth_weekday(y, month, weekday, n):
+    d = dt.date(y, month, 1)
+    d += dt.timedelta(days=(weekday - d.weekday()) % 7)
+    return d + dt.timedelta(weeks=n - 1)
+
+
+def vic_holidays(y):
+    h = []
+    def add(d, name):
+        h.append((d, name))
+    ny = dt.date(y, 1, 1)
+    add(ny, "New Year's Day")
+    if ny.weekday() >= 5:
+        add(ny + dt.timedelta(days=7 - ny.weekday()), "New Year's Day (additional)")
+    au = dt.date(y, 1, 26)
+    add(au, "Australia Day")
+    if au.weekday() >= 5:
+        add(au + dt.timedelta(days=7 - au.weekday()), "Australia Day (additional)")
+    add(nth_weekday(y, 3, 0, 2), "Labour Day")
+    es = easter(y)
+    add(es - dt.timedelta(days=2), "Good Friday")
+    add(es - dt.timedelta(days=1), "Easter Saturday")
+    add(es, "Easter Sunday")
+    add(es + dt.timedelta(days=1), "Easter Monday")
+    add(dt.date(y, 4, 25), "Anzac Day")                 # Victoria adds no extra day
+    add(nth_weekday(y, 6, 0, 2), "King's Birthday")
+    if y in GRAND_FINAL_FRIDAY:
+        add(dt.date(y, *GRAND_FINAL_FRIDAY[y]), "AFL Grand Final Friday")
+    elif y >= 2015:
+        last_sat = dt.date(y, 9, 30) - dt.timedelta(days=(dt.date(y, 9, 30).weekday() - 5) % 7)
+        add(last_sat - dt.timedelta(days=1), "AFL Grand Final Friday (to be confirmed)")
+    add(nth_weekday(y, 11, 1, 1), "Melbourne Cup")
+    xmas, boxing = dt.date(y, 12, 25), dt.date(y, 12, 26)
+    add(xmas, "Christmas Day")
+    add(boxing, "Boxing Day")
+    wd = xmas.weekday()
+    if wd == 5:        # Sat/Sun: extra Monday and Tuesday
+        add(dt.date(y, 12, 27), "Christmas Day (additional)")
+        add(dt.date(y, 12, 28), "Boxing Day (additional)")
+    elif wd == 6:      # Sun/Mon: extra Tuesday
+        add(dt.date(y, 12, 27), "Christmas Day (additional)")
+    elif wd == 4:      # Fri/Sat: extra Monday
+        add(dt.date(y, 12, 28), "Boxing Day (additional)")
+    return h
+
+
+def holidays_between(first, last):
+    if os.environ.get("AN_CAL_HOLIDAYS", "vic").lower() == "none":
+        return []
+    out = []
+    for y in range(first.year, last.year + 1):
+        for d, name in vic_holidays(y):
+            if first <= d <= last:
+                out.append({"uid": f"holiday:{d.isoformat()}:{name}", "title": name, "date": d.isoformat(),
+                            "allDay": True, "repeat": "none", "start": "", "end": "", "holiday": True})
+    return out
+
+
 def cmd_list(a, b):
     first = dt.date.fromisoformat(a)
     last = dt.date.fromisoformat(b)
-    out = []
+    out = holidays_between(first, last)
     for ev in read_events():
         repeat = ev.get("rrule", {}).get("FREQ", "none").lower()
         for d in occurrences(ev, first, last):
             item = {"uid": ev.get("uid", ev["file"]), "title": ev.get("title", "(no title)"),
                     "date": d.isoformat(), "allDay": ev["allDay"], "repeat": repeat,
-                    "start": "", "end": ""}
+                    "start": "", "end": "", "holiday": False}
             if not ev["allDay"]:
                 item["start"] = ev["start"].strftime("%H:%M")
                 end = ev.get("end")
                 if isinstance(end, dt.datetime):
                     item["end"] = end.strftime("%H:%M")
             out.append(item)
-    out.sort(key=lambda e: (e["date"], not e["allDay"], e["start"], e["title"].lower()))
+    out.sort(key=lambda e: (e["date"], not e["holiday"], not e["allDay"], e["start"], e["title"].lower()))
     print(json.dumps(out))
 
 

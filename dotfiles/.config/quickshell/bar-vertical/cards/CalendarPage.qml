@@ -5,7 +5,8 @@
 // Arrows or scroll change the month; the middle button jumps back to today.
 // Click a day to choose it; + adds an event to it (title, optional times,
 // repeat). Days with events get a dot. Events are .ics files kept on this PC
-// (~/.local/share/calendars/personal) by scripts/events.py.
+// (~/.local/share/calendars/personal) by scripts/events.py, which also
+// lists Victorian public holidays (their day numbers are tinted).
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -37,8 +38,13 @@ ColumnLayout {
     function gridDate(i) { return new Date(shown.getFullYear(), shown.getMonth(), i - lead + 1); }
     readonly property var dayCounts: {
         const c = {};
-        for (const e of events) c[e.date] = (c[e.date] || 0) + 1;
+        for (const e of events) if (!e.holiday) c[e.date] = (c[e.date] || 0) + 1;
         return c;
+    }
+    readonly property var holidayDays: {
+        const h = {};
+        for (const e of events) if (e.holiday) h[e.date] = true;
+        return h;
     }
     readonly property var dayEvents: events.filter(e => e.date === iso(selected))
     // the chosen day may be outside the grid (today, after paging months)
@@ -311,6 +317,7 @@ ColumnLayout {
                         readonly property date when: root.gridDate(index)
                         readonly property bool isSelected: root.iso(when) === root.iso(root.selected)
                         readonly property int count: root.dayCounts[root.iso(when)] || 0
+                        readonly property bool holiday: !!root.holidayDays[root.iso(when)]
 
                         x: (index % 7) * grid.cellW
                         y: grid.headH + Math.floor(index / 7) * grid.cellH
@@ -341,7 +348,7 @@ ColumnLayout {
                             anchors.centerIn: parent
                             text: parent.shownDay
                             anchors.verticalCenterOffset: parent.count > 0 ? -2 : 0
-                            color: parent.isToday ? root.theme.bg : root.theme.fg0
+                            color: parent.isToday ? root.theme.bg : parent.holiday ? root.theme.warning : root.theme.fg0
                             opacity: parent.inMonth ? 1 : 0.3
                             font { family: root.theme.font; pixelSize: 13; weight: parent.isToday ? Font.Bold : Font.Medium; features: { "tnum": 1 } }
                         }
@@ -414,15 +421,15 @@ ColumnLayout {
                     width: 3
                     height: 20
                     radius: 2
-                    color: root.theme.accent
+                    color: row.modelData.holiday ? root.theme.warning : root.theme.accent
                 }
                 Text {
                     id: when
                     x: 16
                     width: 86
                     anchors.verticalCenter: parent.verticalCenter
-                    text: row.modelData.allDay ? "All day" : row.modelData.start + (row.modelData.end ? "–" + row.modelData.end : "")
-                    color: root.theme.accent
+                    text: row.modelData.holiday ? "Holiday" : row.modelData.allDay ? "All day" : row.modelData.start + (row.modelData.end ? "–" + row.modelData.end : "")
+                    color: row.modelData.holiday ? root.theme.warning : root.theme.accent
                     font { family: root.theme.font; pixelSize: 12; weight: Font.DemiBold; features: { "tnum": 1 } }
                 }
                 Text {
@@ -444,6 +451,7 @@ ColumnLayout {
                 Text {
                     id: del
                     anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    visible: !row.modelData.holiday
                     opacity: rowMouse.containsMouse || delMouse.containsMouse ? 1 : 0
                     text: "delete"
                     color: delMouse.containsMouse ? root.theme.error : root.theme.fg1

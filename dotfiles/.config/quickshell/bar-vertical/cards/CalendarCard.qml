@@ -1,8 +1,12 @@
 // cards/CalendarCard.qml
 // Month calendar, today highlighted; arrows or scroll change the month.
+// Days with events get a dot, public holidays a tinted number, and the
+// picked day's (else today's) events are listed underneath. Adding events is
+// on the control centre's Calendar page; both read scripts/events.py.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 
 ColumnLayout {
     id: root
@@ -21,6 +25,44 @@ ColumnLayout {
     // Monday-first grid: leading days from the previous month, then this month
     readonly property int lead: (shown.getDay() + 6) % 7
     readonly property int daysInMonth: new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate()
+
+    // ── Events ──────────────────────────────────────────────
+    function iso(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    readonly property date listDay: selected || today
+    property var events: []
+    readonly property var dayInfo: {
+        const c = {};
+        for (const e of events) {
+            const k = c[e.date] || (c[e.date] = { count: 0, holiday: false });
+            if (e.holiday) k.holiday = true; else k.count++;
+        }
+        return c;
+    }
+    readonly property var listEvents: events.filter(e => e.date === iso(listDay))
+    property bool pending: false
+    function loadEvents() {
+        pending = true;
+        if (!listProc.running) startList();
+    }
+    function startList() {
+        pending = false;
+        const a = new Date(shown.getFullYear(), shown.getMonth(), 1);
+        const b = new Date(shown.getFullYear(), shown.getMonth() + 1, 0);
+        const from = today < a ? today : a, to = today > b ? today : b;
+        listProc.command = ["python3", Quickshell.env("HOME") + "/.config/quickshell/scripts/events.py", "list", iso(from), iso(to)];
+        listProc.running = true;
+    }
+    onShownChanged: loadEvents()
+    Component.onCompleted: loadEvents()
+    Process {
+        id: listProc
+        onRunningChanged: if (!running && root.pending) root.startList()
+        stdout: StdioCollector {
+            onStreamFinished: { if (!root.pending) try { root.events = JSON.parse(text); } catch (e) {} }
+        }
+    }
 
     spacing: 12
     width: 300
@@ -76,6 +118,7 @@ ColumnLayout {
                 readonly property bool isToday: inMonth && root.monthOffset === 0 && day === root.today.getDate()
                 readonly property date date: new Date(root.shown.getFullYear(), root.shown.getMonth(), day)
                 readonly property bool isSelected: inMonth && root.sameDay(root.selected, date)
+                readonly property var info: inMonth ? root.dayInfo[root.iso(date)] : undefined
 
                 width: 36
                 height: 30
@@ -92,9 +135,21 @@ ColumnLayout {
 
                 Text {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: cell.info && cell.info.count > 0 ? -2 : 0
                     text: parent.inMonth ? parent.day : ""
-                    color: parent.isToday ? root.theme.bg : parent.isSelected ? root.theme.accent : index % 7 >= 5 ? root.theme.fg1 : root.theme.fg
+                    color: parent.isToday ? root.theme.bg : parent.isSelected ? root.theme.accent
+                         : cell.info && cell.info.holiday ? root.theme.warning
+                         : index % 7 >= 5 ? root.theme.fg1 : root.theme.fg
                     font { family: root.theme.font; pixelSize: 12; weight: parent.isToday || parent.isSelected ? Font.Bold : Font.Normal; features: { "tnum": 1 } }
+                }
+
+                Rectangle {
+                    visible: !!cell.info && cell.info.count > 0
+                    anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: 9 }
+                    width: 4
+                    height: 4
+                    radius: 2
+                    color: cell.isToday ? root.theme.bg : root.theme.accent
                 }
 
                 // Click to select a day, click it again to clear
@@ -112,5 +167,53 @@ ColumnLayout {
 
     WheelHandler {
         onWheel: e => root.monthOffset += e.angleDelta.y > 0 ? -1 : 1
+    }
+
+    // The picked day's (else today's) events
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 4
+        visible: root.listEvents.length > 0
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.theme.inactive; opacity: 0.4 }
+        Text {
+            text: root.selected ? Qt.formatDate(root.listDay, "dddd d MMMM") : "Today"
+            color: root.theme.fg1
+            font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+        }
+        Repeater {
+            model: root.listEvents.slice(0, 4)
+            RowLayout {
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 8
+                Rectangle {
+                    implicitWidth: 3
+                    implicitHeight: 16
+                    radius: 2
+                    color: parent.modelData.holiday ? root.theme.warning : root.theme.accent
+                }
+                Text {
+                    Layout.preferredWidth: 74
+                    text: parent.modelData.holiday ? "Holiday" : parent.modelData.allDay ? "All day"
+                        : parent.modelData.start + (parent.modelData.end ? "–" + parent.modelData.end : "")
+                    color: parent.modelData.holiday ? root.theme.warning : root.theme.accent
+                    font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold; features: { "tnum": 1 } }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: parent.modelData.title
+                    color: root.theme.fg
+                    elide: Text.ElideRight
+                    font { family: root.theme.font; pixelSize: 12 }
+                }
+            }
+        }
+        Text {
+            visible: root.listEvents.length > 4
+            text: "+" + (root.listEvents.length - 4) + " more"
+            color: root.theme.fg1
+            font { family: root.theme.font; pixelSize: 11 }
+        }
     }
 }
