@@ -11,6 +11,10 @@ same folder later). Nothing leaves the PC.
   events.py add <YYYY-MM-DD> <title> [--start HH:MM] [--end HH:MM]
                   [--repeat none|daily|weekly|monthly|yearly]
   events.py delete <uid>
+  events.py remind
+      Sends due reminders as notifications (the bar runs this every 30 s):
+      timed events 10 minutes before and when they start, all-day events at
+      9:00 that day. Each is sent once (kept in ~/.local/state/aneks).
 
 Repeating events: DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, COUNT and UNTIL
 are understood (enough for anything made here, and most simple imports).
@@ -323,6 +327,54 @@ def cmd_delete(uid):
     sys.exit(f"no event {uid}")
 
 
+# ── reminders ──────────────────────────────────────────────────────────
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")),
+                     "aneks", "event-reminders")
+SOON = dt.timedelta(minutes=10)
+LATE = dt.timedelta(minutes=5)       # a start missed by more than this (PC asleep) is skipped
+ALLDAY_AT = dt.time(9, 0)
+
+
+def cmd_remind():
+    import subprocess
+    now = dt.datetime.now().replace(microsecond=0)
+    today = now.date()
+    try:
+        with open(STATE) as f:
+            sent = set(l.strip() for l in f if l.strip())
+    except OSError:
+        sent = set()
+    # forget anything older than yesterday
+    keep = {k for k in sent if k.count("|") == 2 and k.split("|")[1] >= (today - dt.timedelta(days=1)).isoformat()}
+    due = []
+    for ev in read_events():
+        for d in occurrences(ev, today, today):
+            uid, title = ev.get("uid", ev["file"]), ev.get("title", "(no title)")
+            if ev["allDay"]:
+                if now.time() >= ALLDAY_AT:
+                    due.append((f"{uid}|{d}|day", title, "Today"))
+                continue
+            start = dt.datetime.combine(d, ev["start"].time())
+            end = ev.get("end")
+            span = start.strftime("%H:%M") + (f"–{end:%H:%M}" if isinstance(end, dt.datetime) else "")
+            if start - SOON <= now < start:
+                mins = max(1, round((start - now).total_seconds() / 60))
+                due.append((f"{uid}|{d}|soon", title, f"In {mins} min · {span}"))
+            elif start <= now < start + LATE:
+                due.append((f"{uid}|{d}|now", title, f"Now · {span}"))
+    for key, title, body in due:
+        if key in keep:
+            continue
+        keep.add(key)
+        subprocess.run(["notify-send", "-a", "Calendar", "-i", "x-office-calendar", title, body],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    tmp = STATE + ".tmp"
+    with open(tmp, "w") as f:
+        f.write("\n".join(sorted(keep)) + ("\n" if keep else ""))
+    os.replace(tmp, STATE)
+
+
 def main():
     a = sys.argv[1:]
     if len(a) >= 3 and a[0] == "list":
@@ -331,6 +383,8 @@ def main():
         cmd_add(a[1:])
     elif len(a) == 2 and a[0] == "delete":
         cmd_delete(a[1])
+    elif a == ["remind"]:
+        cmd_remind()
     else:
         sys.exit(__doc__)
 

@@ -30,6 +30,7 @@ ShellRoot {
     Services.Capture { id: capture }             // screenshots + screen recording
     Services.BluetoothAudio {}                   // audio for reconnecting headphones
     Services.Peripherals { id: peripherals }     // mouse + keyboard battery (Solaar)
+    Services.Reminders {}                        // calendar events → notifications
 
     Bar {
         id: bar

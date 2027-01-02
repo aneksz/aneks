@@ -4,7 +4,8 @@
 // chosen day's events underneath.
 // Arrows or scroll change the month; the middle button jumps back to today.
 // Click a day to choose it; + adds an event to it (title, optional times,
-// repeat). Days with events get a dot. Events are .ics files kept on this PC
+// repeat). Days with events get a dot, and they pop up as notifications
+// (services/Reminders.qml). Events are .ics files kept on this PC
 // (~/.local/share/calendars/personal) by scripts/events.py, which also
 // lists Victorian public holidays (their day numbers are tinted).
 import QtQuick
