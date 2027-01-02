@@ -388,7 +388,7 @@ Item {
     }
 
     // ── Cards ───────────────────────────────────────────────────
-    Component { id: calendarCard; CalendarCard { theme: root.theme } }
+    Component { id: calendarCard; CalendarCard { theme: root.theme; pinned: root.pinned } }
     Component { id: weatherCard; WeatherCard { theme: root.theme; weather: root.weather } }
     Component { id: systemCard; SystemCard { theme: root.theme; stats: root.stats } }
     Component { id: mediaCard; MediaCard { theme: root.theme; media: root.media } }

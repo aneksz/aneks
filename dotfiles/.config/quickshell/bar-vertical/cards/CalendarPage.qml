@@ -76,32 +76,11 @@ ColumnLayout {
         id: writeProc
         onExited: root.loadEvents()
     }
-    // "9", "930", "9:30", "14" → "09:30"-style, "" if empty, null if nonsense
-    function normTime(t) {
-        t = t.trim();
-        if (t === "") return "";
-        const m = t.match(/^(\d{1,2})(?::?(\d{2}))?$/);
-        if (!m) return null;
-        const h = +m[1], mi = m[2] ? +m[2] : 0;
-        if (h > 23 || mi > 59) return null;
-        return String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
-    }
     function startAdding() {
-        titleF.input.text = ""; startF.input.text = ""; endF.input.text = ""; form.repeat = "none";
         adding = true;
-        Qt.callLater(() => titleF.input.forceActiveFocus());
+        form.begin(selected);
     }
-    function save() {
-        const st = normTime(startF.input.text), en = normTime(endF.input.text);
-        if (titleF.input.text.trim() === "" || st === null || en === null || (en !== "" && st === "")) return;
-        const cmd = ["python3", script, "add", iso(selected), titleF.input.text.trim()];
-        if (st !== "") cmd.push("--start", st);
-        if (en !== "") cmd.push("--end", en);
-        cmd.push("--repeat", form.repeat);
-        writeProc.command = cmd;
-        writeProc.running = true;
-        adding = false;
-    }
+    function save() { form.save(); }
     function remove(uid) {
         writeProc.command = ["python3", script, "delete", uid];
         writeProc.running = true;
@@ -475,103 +454,13 @@ ColumnLayout {
             }
         }
 
-        // form
-        ColumnLayout {
+        EventForm {
             id: form
             visible: root.adding
-            property string repeat: "none"
+            theme: root.theme
             anchors { left: parent.left; right: parent.right; top: evHead.bottom; margins: 10; topMargin: 8 }
-            spacing: 8
-
-            component Field: Rectangle {
-                id: fld
-                property alias input: ti
-                property string hint
-                property bool bad: false
-                property Item next
-                implicitHeight: 32
-                radius: 16
-                color: Qt.lighter(root.theme.surfaceAlt, 1.2)
-                border { width: ti.activeFocus || bad ? 1 : 0; color: bad ? root.theme.error : Qt.alpha(root.theme.accent, 0.7) }
-                TextInput {
-                    id: ti
-                    anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
-                    verticalAlignment: TextInput.AlignVCenter
-                    color: root.theme.fg0
-                    selectionColor: root.theme.accent
-                    selectedTextColor: root.theme.bg
-                    clip: true
-                    font { family: root.theme.font; pixelSize: 13 }
-                    KeyNavigation.tab: fld.next
-                    Keys.onReturnPressed: root.save()
-                    Keys.onEnterPressed: root.save()
-                    Keys.onEscapePressed: e => { root.adding = false; e.accepted = true; }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: ti.text === ""
-                        text: fld.hint
-                        color: root.theme.fg1
-                        opacity: 0.7
-                        font: ti.font
-                    }
-                }
-            }
-
-            Field { id: titleF; Layout.fillWidth: true; hint: "Title"; next: startF.input }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
-                Field {
-                    id: startF
-                    Layout.fillWidth: true
-                    hint: "Start (e.g. 9:30)"
-                    bad: root.normTime(input.text) === null
-                    next: endF.input
-                }
-                Field {
-                    id: endF
-                    Layout.fillWidth: true
-                    hint: "End"
-                    bad: root.normTime(input.text) === null || (input.text.trim() !== "" && startF.input.text.trim() === "")
-                    next: titleF.input
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 6
-                Text {
-                    text: startF.input.text.trim() === "" ? "All day" : ""
-                    Layout.preferredWidth: 52
-                    color: root.theme.fg1
-                    font { family: root.theme.font; pixelSize: 12 }
-                }
-                Item { Layout.fillWidth: true }
-                Repeater {
-                    model: [["none", "Once"], ["weekly", "Weekly"], ["monthly", "Monthly"], ["yearly", "Yearly"]]
-                    Rectangle {
-                        required property var modelData
-                        readonly property bool on: form.repeat === modelData[0]
-                        implicitHeight: 26
-                        implicitWidth: lbl.implicitWidth + 20
-                        radius: 13
-                        color: on ? root.theme.accent : chipMouse.containsMouse ? Qt.lighter(root.theme.surfaceAlt, 1.35) : Qt.lighter(root.theme.surfaceAlt, 1.2)
-                        Text {
-                            id: lbl
-                            anchors.centerIn: parent
-                            text: parent.modelData[1]
-                            color: parent.on ? root.theme.bg : root.theme.fg0
-                            font { family: root.theme.font; pixelSize: 12; weight: Font.Medium }
-                        }
-                        MouseArea {
-                            id: chipMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: form.repeat = parent.modelData[0]
-                        }
-                    }
-                }
-            }
+            onCancelled: root.adding = false
+            onSaved: { root.adding = false; root.loadEvents(); }
         }
     }
 }

@@ -1,8 +1,9 @@
 // cards/CalendarCard.qml
 // Month calendar, today highlighted; arrows or scroll change the month.
 // Days with events get a dot, public holidays a tinted number, and the
-// picked day's (else today's) events are listed underneath. Adding events is
-// on the control centre's Calendar page; both read scripts/events.py.
+// picked day's (else today's) events are listed underneath. Once the card is
+// pinned (click the clock), + adds an event to that day; the control
+// centre's Calendar page does the same. Both use scripts/events.py.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -11,6 +12,9 @@ import Quickshell.Io
 ColumnLayout {
     id: root
     property var theme
+    property bool pinned: false          // clicked open: has the keyboard, so it can take typing
+    property bool adding: false
+    onPinnedChanged: if (!pinned) adding = false
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
@@ -169,19 +173,50 @@ ColumnLayout {
         onWheel: e => root.monthOffset += e.angleDelta.y > 0 ? -1 : 1
     }
 
-    // The picked day's (else today's) events
+    // The picked day's (else today's) events, or the new-event form
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 4
-        visible: root.listEvents.length > 0
+        visible: root.listEvents.length > 0 || root.pinned
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.theme.inactive; opacity: 0.4 }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 4
+            Text {
+                Layout.fillWidth: true
+                text: (root.adding ? "New event · " : "") + (root.selected ? Qt.formatDate(root.listDay, "dddd d MMMM") : "Today")
+                color: root.theme.fg1
+                elide: Text.ElideRight
+                font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+            }
+            IconButton { visible: root.adding; theme: root.theme; icon: "close"; size: 24; onClicked: root.adding = false }
+            IconButton {
+                visible: root.pinned
+                theme: root.theme; size: 24
+                icon: root.adding ? "check" : "add"
+                onClicked: {
+                    if (root.adding) form.save();
+                    else { root.adding = true; form.begin(root.listDay); }
+                }
+            }
+        }
+        EventForm {
+            id: form
+            visible: root.adding
+            Layout.fillWidth: true
+            theme: root.theme
+            onCancelled: root.adding = false
+            onSaved: { root.adding = false; root.loadEvents(); }
+        }
         Text {
-            text: root.selected ? Qt.formatDate(root.listDay, "dddd d MMMM") : "Today"
+            visible: !root.adding && root.listEvents.length === 0
+            text: "Nothing on"
             color: root.theme.fg1
-            font { family: root.theme.font; pixelSize: 11; weight: Font.DemiBold }
+            opacity: 0.8
+            font { family: root.theme.font; pixelSize: 12 }
         }
         Repeater {
-            model: root.listEvents.slice(0, 4)
+            model: root.adding ? [] : root.listEvents.slice(0, 4)
             RowLayout {
                 required property var modelData
                 Layout.fillWidth: true
@@ -210,7 +245,7 @@ ColumnLayout {
             }
         }
         Text {
-            visible: root.listEvents.length > 4
+            visible: !root.adding && root.listEvents.length > 4
             text: "+" + (root.listEvents.length - 4) + " more"
             color: root.theme.fg1
             font { family: root.theme.font; pixelSize: 11 }
