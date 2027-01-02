@@ -132,7 +132,7 @@ Item {
     FastBlur {
         anchors.fill: parent
         source: wallpaper
-        radius: 64
+        radius: 0
     }
 
     Rectangle {
