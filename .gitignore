@@ -29,3 +29,5 @@ dotfiles/.local/share/fonts/ttf/sf-compact-rounded/
 # Wallpaper theme: made from the current wallpaper by wallpaper-theme.py
 dotfiles/.config/themes/wallpaper/
 vscodium/aneks-themes/themes/wallpaper-color-theme.json
+
+__pycache__/
