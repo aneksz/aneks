@@ -16,7 +16,9 @@
 #
 # With "free" it lists ~/Pictures/Wallpapers/free instead (pictures for the
 # wallpaper-coloured theme): images straight in it, plus any subfolders,
-# thumbnails in ~/.cache/wallpaper-thumbs-free.
+# thumbnails in ~/.cache/wallpaper-thumbs-free. These are listed newest
+# first (by modification time), across all its folders, so new downloads are
+# at the top; theme wallpapers stay in name order.
 source=themes
 [[ ${2:-} == free || ${3:-} == free ]] && source=free
 base="$HOME/Pictures/Wallpapers/$source"
@@ -54,7 +56,7 @@ if [[ -f $cache ]]; then
     while IFS=$'\t' read -r p m s; do seen_mtime[$p]=$m; seen_shape[$p]=$s; done < "$cache"
 fi
 
-new_cache="" need_thumbs=""
+new_cache="" need_thumbs="" order=()
 declare -A dir_L dir_P dir_any    # per theme folder: its landscape / portrait / unknown images
 # find prints each file's modification time with it (one process for all)
 while IFS=$'\t' read -r m f; do
@@ -70,6 +72,7 @@ while IFS=$'\t' read -r m f; do
         s=?
     fi
     new_cache+="$f"$'\t'"$m"$'\t'"$s"$'\n'
+    order+=("$f")
     d=${f#"$base"/}
     [[ $d == */* ]] && d=${d%%/*} || d="."    # "." = straight in the folder (free only)
     case $s in
@@ -78,7 +81,8 @@ while IFS=$'\t' read -r m f; do
         *) dir_any[$d]+="$f"$'\n' ;;
     esac
 done < <(find -L "$base" -mindepth $([[ $source == free ]] && echo 1 || echo 2) -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) \
-           -not -path "*/.*" -printf '%T@\t%p\n' 2>/dev/null | sort -t $'\t' -k2)
+           -not -path "*/.*" -printf '%T@\t%p\n' 2>/dev/null \
+           | if [[ $source == free ]]; then sort -t $'\t' -k1,1gr -k2; else sort -t $'\t' -k2; fi)
 
 # Missing thumbnails: made by a detached copy of this script, so the list
 # below comes back straight away
@@ -104,6 +108,14 @@ while IFS= read -r d; do
     [[ $d == . ]] || dirs+="$d"$'\n'
     files+=$list
 done < <(printf '%s\n' "${!dir_L[@]}" "${!dir_P[@]}" "${!dir_any[@]}" | sort -u)
+
+# free: the chosen files again, in newest-first order rather than by folder
+if [[ $source == free ]]; then
+    declare -A pick
+    while IFS= read -r f; do [[ -n $f ]] && pick[$f]=1; done <<< "$files"
+    files=""
+    for f in "${order[@]}"; do [[ -n ${pick[$f]:-} ]] && files+="$f"$'\n'; done
+fi
 
 printf '%s' "$dirs"
 echo "@@"
